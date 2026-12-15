@@ -672,7 +672,7 @@
       // feste Reihenfolge: je Karte Vorderseite, dann Rückseite (toBlob kann in beliebiger Reihenfolge fertig werden)
       pages.sort(function (a, b) { return a.job - b.job || (a.side === 'back' ? 1 : 0) - (b.side === 'back' ? 1 : 0); });
       var backs = pages.filter(function (p) { return p.side === 'back'; });
-      // Einseitiger Drucker (z. B. ZC31…): erst alle Vorderseiten, Karten wenden lassen, dann die Rückseiten
+      // Einseitiger Drucker (ohne Wendemodul): erst alle Vorderseiten, Karten wenden lassen, dann die Rückseiten
       if (s.manualDuplex && backs.length && !opts.noManualDuplex) {
         var fronts = pages.filter(function (p) { return p.side === 'front'; });
         return sendPages(fronts, s).then(function () {
@@ -886,10 +886,10 @@
         BF.h('h3', { text: 'Druckqualität', style: 'margin-top:14px' }),
         crispIn(),
         vecIn(),
-        BF.h('p', { class: 'muted', style: 'font-size:12px;margin:-4px 0 8px', text: 'Schrift, Barcode-Striche und QR-Module zeichnet der Treiber selbst in voller Auflösung, wie bei ID Works; Striche und Module liegen auf ganzen Druckpunkten. Schwarzer Text, Linien und Codes gehen in reinem Schwarz an das K-Panel statt aus Farbe gemischt. Fotos und Bilder bleiben unverändert.' }),
+        BF.h('p', { class: 'muted', style: 'font-size:12px;margin:-4px 0 8px', text: 'Schrift, Barcode-Striche und QR-Module zeichnet der Treiber selbst in voller Auflösung, wie bei professioneller Ausweissoftware; Striche und Module liegen auf ganzen Druckpunkten. Schwarzer Text, Linien und Codes gehen in reinem Schwarz an das Schwarz-Panel (K) statt aus Farbe gemischt. Fotos und Bilder bleiben unverändert.' }),
         BF.h('h3', { text: 'Beidseitige Ausweise', style: 'margin-top:14px' }),
         chkIn('manualDuplex', 'Drucker druckt nur einseitig (Karte von Hand wenden)'),
-        BF.h('p', { class: 'muted', style: 'font-size:12px;margin:-4px 0 8px', text: 'Für einseitige Drucker wie den ZC300 mit Teilenummer ZC31…: BadgeHub druckt erst alle Vorderseiten, fordert dann zum Wenden auf und druckt danach die Rückseiten. Bei Druckern mit Wendemodul (ZC32…) aus lassen und im Treiber „Print on both sides“ einschalten.' }),
+        BF.h('p', { class: 'muted', style: 'font-size:12px;margin:-4px 0 8px', text: 'Für Drucker ohne Wendemodul: BadgeHub druckt erst alle Vorderseiten, fordert dann zum Wenden auf und druckt danach die Rückseiten. Bei Druckern mit Wendemodul aus lassen und im Druckertreiber den beidseitigen Druck einschalten.' }),
         BF.h('div', { class: 'row', style: 'margin-top:8px' }, [
           BF.h('button', { class: 'btn primary', text: '🖨 Kalibrierkarte drucken', onclick: P.printCalibration })
         ])
@@ -906,15 +906,15 @@
     ].forEach(function (x) { setupGrid.appendChild(x); });
 
     setupGrid.appendChild(BF.h('div', { class: 'card-panel setup-guide', html:
-      '<h3>Zebra ZC300 einrichten (einmalig pro PC)</h3>' +
+      '<h3>Kartendrucker einrichten (einmalig pro PC)</h3>' +
       '<ol>' +
-      '<li>Zebra-Treiber für den <b>ZC300</b> installieren (Windows-Treiber „ZXP/ZC Series“ von zebra.com, Version für ZC100/ZC300).</li>' +
-      '<li>In Windows unter <i>Drucker &amp; Scanner → ZC300 → Druckeinstellungen</i>: Kartenformat <b>CR80</b>, Ausrichtung passend zur Vorlage (meist <b>Querformat</b>), bei beidseitigen Vorlagen und einem Drucker mit Wendemodul (Teilenummer ZC32…) unter <i>Setup</i> <b>Print on both sides</b> einschalten. Einseitige Drucker (ZC31…): links „Drucker druckt nur einseitig“ anhaken. Farbband (z. B. YMCKO) wählen.</li>' +
-      '<li>Im Browser-Druckdialog beim ersten Mal: Drucker <b>ZC300</b>, unter „Weitere Einstellungen“ <b>Ränder: Keine</b>, <b>Skalierung: Standard / 100 %</b>, <b>Kopf- und Fußzeilen aus</b>. Edge/Chrome merken sich diese Einstellungen.</li>' +
+      '<li>Den Windows-Treiber deines Kartendruckers von der Webseite des Herstellers installieren.</li>' +
+      '<li>In Windows unter <i>Drucker &amp; Scanner → (dein Drucker) → Druckeinstellungen</i>: Kartenformat <b>CR80</b>, Ausrichtung passend zur Vorlage (meist <b>Querformat</b>), Farbband (z. B. YMCKO) wählen. Bei beidseitigen Vorlagen und einem Drucker mit Wendemodul den beidseitigen Druck einschalten. Drucker ohne Wendemodul: links „Drucker druckt nur einseitig“ anhaken. Bietet der Treiber eine Schwarz-Extraktion für das K-Panel, diese einschalten.</li>' +
+      '<li>Im Browser-Druckdialog beim ersten Mal: deinen Kartendrucker wählen, unter „Weitere Einstellungen“ <b>Ränder: Keine</b>, <b>Skalierung: Standard / 100 %</b>, <b>Kopf- und Fußzeilen aus</b>. Edge/Chrome merken sich diese Einstellungen.</li>' +
       '<li>Kalibrierkarte drucken. Sind die Rahmen ungleichmäßig, den Versatz unter „Druckposition“ eintragen und erneut prüfen.</li>' +
       '</ol>' +
       '<h3>Drucken ohne Druckdialog (optional)</h3>' +
-      '<p>Edge und Chrome können direkt auf den <b>Standarddrucker</b> drucken, wenn sie mit dem Parameter <code>--kiosk-printing</code> gestartet werden. Dafür unter Zahnrad ⚙ → Reiter <b>Verknüpfung</b> die Variante <b>Direktdruck</b> wählen und damit eine Verknüpfung anlegen. Voraussetzungen: Der ZC300 ist in Windows als Standarddrucker gesetzt, und Edge war vorher komplett geschlossen (auch im Infobereich; ggf. „Startup-Boost“ in den Edge-Einstellungen ausschalten).</p>'
+      '<p>Edge und Chrome können direkt auf den <b>Standarddrucker</b> drucken, wenn sie mit dem Parameter <code>--kiosk-printing</code> gestartet werden. Dafür unter Zahnrad ⚙ → Reiter <b>Verknüpfung</b> die Variante <b>Direktdruck</b> wählen und damit eine Verknüpfung anlegen. Voraussetzungen: Der Kartendrucker ist in Windows als Standarddrucker gesetzt, und Edge war vorher komplett geschlossen (auch im Infobereich; ggf. „Startup-Boost“ in den Edge-Einstellungen ausschalten).</p>'
     }));
     root.appendChild(page);
   }

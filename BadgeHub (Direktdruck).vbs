@@ -1,5 +1,5 @@
 ' BadgeHub starten ñ im eigenen Fenster, MIT DIREKTDRUCK (ohne Druckdialog)
-' Jeder Druck geht sofort an den Windows-Standarddrucker (den ZC300 als Standarddrucker festlegen).
+' Jeder Druck geht sofort an den Windows-Standarddrucker (den Kartendrucker als Standarddrucker festlegen).
 ' Wichtig: Vorher Edge komplett schlieﬂen (alle Fenster), sonst gilt die Einstellung nicht.
 ' (c) 2026 Stephan Beier (stbkde) - MIT-Lizenz
 Option Explicit

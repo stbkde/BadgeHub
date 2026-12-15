@@ -2,7 +2,7 @@
 
 **Mitarbeiter-, Dienstleister- und Besucherausweise gestalten und drucken – komplett lokal im Browser.**
 
-BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf dem **Zebra ZC300** (CR80-Karten, 300 dpi, randlos). Sie läuft direkt aus einem Ordner in Edge oder Chrome: ohne Installation, ohne Server, ohne Internet, ohne Anmeldung und ohne Build-Schritt.
+BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendruckern** (Scheckkartenformat CR80, 300 dpi, randlos). Sie läuft direkt aus einem Ordner in Edge oder Chrome: ohne Installation, ohne Server, ohne Internet, ohne Anmeldung und ohne Build-Schritt.
 
 <p align="center">
   <img src="docs/app-tour.gif" alt="Kurze Tour durch BadgeHub: Ausweis wählen, Person drucken, Verwaltung, Vorlagen-Editor, dunkler Modus" width="880">
@@ -64,7 +64,7 @@ Alle Beispieldaten und Vorlagen verwenden eine erfundene Firma („Musterwerk Gm
 ## Voraussetzungen
 
 - Windows 10/11 mit Microsoft Edge oder Google Chrome
-- Zebra ZC300 mit Windows-Treiber (andere Kartendrucker mit CR80-Format funktionieren meist ebenfalls)
+- Ein Kartendrucker mit Windows-Treiber für das Format CR80 (85,6 × 54 mm), ein- oder beidseitig
 
 ## Lizenz
 

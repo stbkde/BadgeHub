@@ -563,7 +563,7 @@
     return c;
   };
 
-  /* Druck: Schwarz „rein“ machen. Kartendrucker wie der ZC300 drucken nur reines Schwarz mit dem K-Panel
+  /* Druck: Schwarz „rein“ machen. Viele Kartendrucker drucken nur reines Schwarz mit dem K-Panel
      (scharf). Graue Kantenpixel aus der Kantenglättung setzt der Treiber aus Gelb/Magenta/Cyan zusammen,
      die leicht versetzt aufliegen: Text wirkt doppelt/unscharf. Deshalb außerhalb von Fotos/Bildern:
      neutrale dunkle Pixel -> #000, helle neutrale Kantenpixel zwischen Schwarz und Weiß -> #fff.
