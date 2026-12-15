@@ -1,3 +1,4 @@
 *.vbs text eol=crlf
 *.cmd text eol=crlf
 *.txt text eol=crlf
+*.sh text eol=lf
