@@ -1,0 +1,54 @@
+# Veröffentlicht automatisch ein GitHub-Release, sobald eine neue Datei
+# docs/releases/vX.Y.md auf main liegt. Der Dateiname ist die Version,
+# der Inhalt sind die Release Notes. Das Asset BadgeHub.zip enthält nur
+# die App (ohne README, docs/, website/, .github/ und Git-Dateien).
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/releases/*.md'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Neue Versionen veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(ls docs/releases/v*.md | sed 's#.*/##; s#\.md$##' | sort -V | tail -n1)
+          for notes in $(ls docs/releases/v*.md | sort -V); do
+            tag=$(basename "$notes" .md)
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag gibt es schon, übersprungen."
+              continue
+            fi
+            echo "Baue $tag …"
+            rm -rf build && mkdir -p build
+            git archive --format=tar --prefix=BadgeHub/ HEAD | tar -x -C build
+            ( cd build/BadgeHub && rm -rf README.md docs website .github .gitignore .gitattributes )
+            ( cd build && zip -qr -X BadgeHub.zip BadgeHub )
+            flags=""
+            if [ "$tag" = "$latest" ]; then flags="--latest"; else flags="--latest=false"; fi
+            gh release create "$tag" build/BadgeHub.zip \
+              --target "$GITHUB_SHA" \
+              --title "BadgeHub ${tag#v}" \
+              --notes-file "$notes" \
+              $flags
+          done
