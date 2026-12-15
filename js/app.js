@@ -297,44 +297,13 @@
     return ask();
   }
 
-  /* ---------- Online-Demo (GitHub Pages) ----------
-     Auf der Webseite läuft BadgeHub als Demo: Daten bleiben nur im Browser des Besuchers,
-     oben steht ein Hinweis mit Download und „Demo zurücksetzen“. Lokal (file://) ändert sich nichts. */
-  App.isDemo = /(^|\.)github\.io$/i.test(location.hostname) || /[?&]demo\b/.test(location.search);
+  /* ---------- Online-Version (GitHub Pages) ----------
+     BadgeHub läuft auch direkt von der Webseite. Ohne Unterschied zur lokalen Version; nur die Verknüpfung
+     zeigt dann auf die Internetadresse (siehe shortcutCard). */
   App.WEBSITE = 'https://stbkde.github.io/BadgeHub/';
+  App.ONLINE = App.WEBSITE + 'app/';
   App.DOWNLOAD = 'https://github.com/stbkde/BadgeHub/releases/latest';
-  function demoBanner(b) {
-    b.innerHTML = '';
-    b.classList.add('demo');
-    b.appendChild(BF.h('span', { class: 'demo-tag', text: 'Online-Demo' }));
-    b.appendChild(BF.h('span', { text: 'Probier alles aus: Deine Eingaben bleiben nur in diesem Browser und werden nirgends hochgeladen. Für den echten Einsatz BadgeHub herunterladen und lokal starten.' }));
-    b.appendChild(BF.h('span', { class: 'spacer' }));
-    b.appendChild(BF.h('a', { class: 'btn small primary', href: App.DOWNLOAD, target: '_blank', rel: 'noopener', text: 'Herunterladen' }));
-    b.appendChild(BF.h('a', { class: 'btn small', href: 'Anleitung.html', target: '_blank', text: 'Anleitung' }));
-    b.appendChild(BF.h('button', { class: 'btn small', text: 'Demo zurücksetzen', title: 'Alle Daten dieser Demo löschen und neu beginnen', onclick: function () {
-      BF.confirm('Demo zurücksetzen', 'Alle Daten dieser Demo in deinem Browser löschen und mit dem Willkommensdialog neu beginnen?', 'Zurücksetzen', true).then(function (ok) {
-        if (ok) App.resetDemo();
-      });
-    } }));
-    b.classList.remove('hidden');
-  }
-  /* Zurücksetzen: Merker setzen und neu laden; gelöscht wird vor dem Öffnen der Datenbank (siehe start) */
-  App.resetDemo = function () {
-    try {
-      Object.keys(localStorage).forEach(function (k) { if (/^bf-/.test(k)) localStorage.removeItem(k); });
-      localStorage.setItem('bf-demo-reset', '1');
-    } catch (e) {}
-    location.reload();
-  };
-  function demoResetPending() {
-    var flag = null; try { flag = localStorage.getItem('bf-demo-reset'); } catch (e) {}
-    if (!App.isDemo || !flag) return Promise.resolve();
-    try { localStorage.removeItem('bf-demo-reset'); } catch (e) {}
-    return new Promise(function (res) {
-      var req = indexedDB.deleteDatabase('BadgeFlow');
-      req.onsuccess = req.onerror = req.onblocked = function () { res(); };
-    });
-  }
+  App.ONLINE_SCRIPT = App.WEBSITE + 'BadgeHub-Online-Verknuepfung.cmd';
 
   /* ---------- Hilfe: Anleitung öffnen (Fragezeichen oben rechts, F1) ---------- */
   App.help = function (anchor) {
@@ -355,7 +324,7 @@
     var items = [
       ['book', 'Anleitung', 'Im Programmordner, auch ohne Internet · F1', function () { App.help(); }],
       ['globe', 'Anleitung online', 'Immer die neueste Fassung', App.WEBSITE + 'app/Anleitung.html'],
-      ['web', 'Webseite', 'stbkde.github.io/BadgeHub mit Live-Demo', App.WEBSITE],
+      ['web', 'Webseite', 'stbkde.github.io/BadgeHub, auch zum Starten im Browser', App.WEBSITE],
       ['down', 'Neue Version herunterladen', 'Aktuelle Version auf GitHub', App.DOWNLOAD],
       ['gh', 'GitHub', 'Quellcode, Fehler melden, Wünsche', 'https://github.com/stbkde/BadgeHub']
     ];
@@ -384,7 +353,6 @@
   /* ---------- Export-Erinnerung ---------- */
   App.checkReminder = function () {
     var s = BF.state.settings, b = BF.$('#banner');
-    if (App.isDemo) { demoBanner(b); return; }
     if (BF.Share.configured()) { b.classList.add('hidden'); return; } // gemeinsamer Ordner sichert täglich selbst
     var days = s.exportReminderDays == null || s.exportReminderDays === '' ? 7 : +s.exportReminderDays;
     var since = s.lastExport || s.firstStart || Date.now();
@@ -718,7 +686,7 @@
     var loc = App.appLocation();
     var card = BF.h('div', { class: 'card-panel', style: 'margin-top:16px' }, [BF.h('h3', { text: '🖥 Desktop-Verknüpfung (ohne Skripte)' })]);
     card.appendChild(BF.h('p', { class: 'muted', text: 'BadgeHub startet über die Verknüpfung im eigenen Fenster mit Herz-Symbol, ganz ohne Skripte. Sie zeigt auf den Ort, von dem BadgeHub gerade geöffnet ist.' }));
-    if (!loc.file) return card;
+    if (!loc.file) return onlineShortcut(card, loc);
     if (loc.drive) card.appendChild(BF.h('div', { class: 'notice warn', text: 'BadgeHub ist gerade über das Laufwerk ' + loc.drive + ': geöffnet. Liegt BadgeHub auf einem Netzlaufwerk, das an anderen PCs einen anderen Buchstaben hat, BadgeHub einmal über den Netzwerkpfad öffnen (z. B. \\\\server\\freigabe\\BadgeHub\\index.html). Dann steht hier der Netzwerkpfad, der überall funktioniert.' }));
     var mode = BF.select([{ value: '', label: 'Normal (mit Druckdialog)' }, { value: 'k', label: 'Direktdruck (ohne Druckdialog)' }], '');
     var target = copyField(App.shortcutTarget(false));
@@ -740,6 +708,35 @@
       BF.h('li', { html: 'Rechtsklick auf die neue Verknüpfung → <b>Eigenschaften → Anderes Symbol…</b> → den Symbol-Pfad von oben einfügen → <b>OK</b> → <b>OK</b>.' })
     ]));
     card.appendChild(BF.h('p', { class: 'muted', style: 'font-size:12px', html: '<b>Für alle Kolleginnen und Kollegen:</b> Die Verknüpfung zeigt auf den Pfad, unter dem BadgeHub auf diesem PC geöffnet ist. Ist der Ordner bei allen unter demselben Pfad eingehängt, die fertige Verknüpfung einfach in den BadgeHub-Ordner legen, dann zieht jeder sie nur noch auf den eigenen Desktop. Sind die Pfade verschieden, öffnet jede Person BadgeHub einmal über index.html und lädt sich hier ihre eigene Verknüpfung herunter. Für viele PCs kann die IT sie mit demselben Ziel und Symbol per Gruppenrichtlinie verteilen. Ist Edge an einem anderen Ort installiert (selten), den Pfad am Anfang des Ziels anpassen. Für Google Chrome: <code>C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe</code>.' }));
+    return card;
+  }
+
+  /* Online-Version: Verknüpfung auf die Internetadresse (eigenes App-Fenster, Windows-Name wird übergeben).
+     Ein Symbol-Pfad geht hier nicht (kein Programmordner), deshalb zusätzlich das Skript mit Herz-Symbol. */
+  function onlineShortcut(card, loc) {
+    card.querySelector('p').textContent = 'BadgeHub läuft gerade online von ' + loc.url.replace(/^https?:\/\//, '') + '. Mit einer Verknüpfung öffnet es sich wie ein eigenes Programm: eigenes Fenster ohne Adressleiste, und „Gedruckt von“ wird automatisch mit dem Windows-Anmeldenamen gefüllt.';
+    card.querySelector('h3').textContent = '🖥 Verknüpfung zur Online-Version';
+    card.appendChild(BF.h('div', { class: 'row', style: 'margin:4px 0 6px' }, [
+      BF.h('a', { class: 'btn primary', style: 'text-decoration:none', href: App.ONLINE_SCRIPT, download: 'BadgeHub-Online-Verknuepfung.cmd', text: '⬇ Skript herunterladen (empfohlen, mit Herz-Symbol)' })
+    ]));
+    var mode = BF.select([{ value: '', label: 'Normal (mit Druckdialog)' }, { value: 'k', label: 'Direktdruck (ohne Druckdialog)' }], '');
+    card.appendChild(BF.h('div', { class: 'row', style: 'gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px' }, [
+      BF.field('Ohne Skript: Variante', mode),
+      BF.h('button', { class: 'btn', style: 'margin-bottom:12px', text: 'Nur Verknüpfung (.lnk)', title: 'Ohne Skript; zeigt das Edge-Symbol', onclick: function () {
+        var direct = !!mode.value;
+        BF.download(direct ? 'BadgeHub Online (Direktdruck).lnk' : 'BadgeHub Online.lnk', BF.makeLnk({
+          target: EDGE, args: App.shortcutArgs(direct), description: 'BadgeHub - Ausweise gestalten und drucken (Online-Version)' + (direct ? ' (Direktdruck)' : '')
+        }), 'application/x-ms-shortcut');
+      } })
+    ]));
+    card.appendChild(BF.h('p', { style: 'margin-top:0', html: '<b>Skript:</b> Die Datei <b>BadgeHub-Online-Verknuepfung.cmd</b> doppelklicken. Es legt „BadgeHub“ mit Herz-Symbol auf dem Desktop und im Startmenü an und fragt, ob mit oder ohne Druckdialog gedruckt werden soll. Zeigt Windows „Der Computer wurde durch Windows geschützt“: <b>Weitere Informationen → Trotzdem ausführen</b>.<br><b>Nur Verknüpfung:</b> Die Datei aus dem Download-Ordner auf den Desktop ziehen. Das Symbol ist dann das von Edge.' }));
+    var target = copyField(App.shortcutTarget(false));
+    mode.onchange = function () { target.input.value = App.shortcutTarget(!!mode.value); };
+    var manual = BF.h('details', { class: 'about-lic' }, [BF.h('summary', { text: 'Verknüpfung von Hand anlegen' })]);
+    manual.appendChild(BF.field('Ziel der Verknüpfung', target.row));
+    manual.appendChild(BF.h('p', { class: 'muted', style: 'font-size:12px', text: 'Rechtsklick auf den Desktop → Neu → Verknüpfung → Ziel einfügen → Weiter → Name „BadgeHub“ → Fertig stellen.' }));
+    card.appendChild(manual);
+    card.appendChild(BF.h('p', { class: 'muted', style: 'font-size:12px', text: 'Die Online-Version braucht zum Starten Internet und ist immer auf dem neuesten Stand. Daten bleiben im Browser dieses PCs oder im gemeinsamen Datenordner, sie werden nicht hochgeladen. Online und lokal sind getrennte Datenbestände, außer beide nutzen denselben Datenordner.' }));
     return card;
   }
 
@@ -893,7 +890,7 @@
 
   /* ---------- Start ---------- */
   function start() {
-    demoResetPending().then(BF.DB.open).then(BF.loadState).then(function () {
+    BF.DB.open().then(BF.loadState).then(function () {
       return BF.Share.init().catch(function (e) { console.warn(e); return 'error'; });
     }).then(function (shareState) {
       if (shareState === 'permission') return askPermission();

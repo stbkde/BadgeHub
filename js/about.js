@@ -51,7 +51,7 @@
       BF.h('table', { class: 'about-table' }, [
         row('Copyright', ['© 2026 ', BF.h('a', { href: 'https://github.com/stbkde', target: '_blank', rel: 'noopener noreferrer', class: 'about-gh', title: 'GitHub-Profil von Stephan Beier öffnen', text: 'Stephan Beier (stbkde)' })]),
         row('Hilfe', [BF.h('a', { href: 'Anleitung.html', target: 'badgehub-anleitung', title: 'Anleitung öffnen (F1)', text: 'Anleitung' }), ' · ',
-          BF.h('a', { href: 'https://stbkde.github.io/BadgeHub/', target: '_blank', rel: 'noopener noreferrer', title: 'Webseite mit Online-Demo', text: 'Webseite' }), ' · ',
+          BF.h('a', { href: 'https://stbkde.github.io/BadgeHub/', target: '_blank', rel: 'noopener noreferrer', title: 'Webseite, auch zum Starten im Browser', text: 'Webseite' }), ' · ',
           BF.h('a', { href: 'https://github.com/stbkde/BadgeHub', target: '_blank', rel: 'noopener noreferrer', title: 'Quellcode und neue Versionen auf GitHub', text: 'GitHub' })]),
         row('Lizenz', 'MIT – Open Source. Freie Nutzung, Änderung und Weitergabe, auch kommerziell, solange der Copyright-Hinweis und der Lizenztext erhalten bleiben.'),
         row('', [BF.h('span', {}, ['Made with ', BF.h('span', { style: 'color:#e25555', text: '♥' }), ' in Fulda'])])
