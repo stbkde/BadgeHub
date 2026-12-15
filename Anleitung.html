@@ -260,6 +260,23 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
 </table>
 <p>Startest du über eine Startdatei oder die Verknüpfung, trägt BadgeHub automatisch deinen <b>Windows-Anmeldenamen</b> und den <b>PC-Namen</b> ins Druckprotokoll ein (siehe <a href="#protokoll">Druckprotokoll</a>).</p>
 
+<h3 id="linux">Unter Linux starten</h3>
+<p>Für Linux liegt <code>BadgeHub-Linux.sh</code> im Ordner. Das Skript öffnet BadgeHub in Chromium, Google Chrome oder Microsoft Edge im eigenen Fenster, mit eigenem Symbol in der Taskleiste und eigenem Browserprofil (<code>~/.local/share/badgehub/browser</code>). Anmeldename und Rechnername gibt es wie unter Windows an „Gedruckt von“ und „Name dieses PCs“ weiter.</p>
+<ol>
+  <li>Terminal im BadgeHub-Ordner öffnen.</li>
+  <li>Einmalig ausführbar machen: <code>chmod +x BadgeHub-Linux.sh</code></li>
+  <li>Eintrag im Anwendungsmenü und auf dem Desktop anlegen: <code>./BadgeHub-Linux.sh --installieren</code></li>
+</ol>
+<p>Danach startest du BadgeHub wie jedes andere Programm über das Menü. Weitere Möglichkeiten:</p>
+<table>
+  <tr><th>Aufruf</th><th>Wofür</th></tr>
+  <tr><td><code>./BadgeHub-Linux.sh</code></td><td>Einfach starten, ohne etwas einzurichten</td></tr>
+  <tr><td><code>--direktdruck</code></td><td>Jeder Druck geht ohne Druckdialog an den Standarddrucker (auch zusammen mit <code>--installieren</code>)</td></tr>
+  <tr><td><code>--online</code></td><td>Die <a href="#online">Online-Version</a> starten statt der Kopie im Ordner. Lädst du nur das Skript von der Webseite, startet es automatisch online.</td></tr>
+  <tr><td><code>--entfernen</code></td><td>Menü- und Desktop-Eintrag wieder entfernen (die Daten im Browserprofil bleiben)</td></tr>
+</table>
+<div class="box"><b>Drucken unter Linux</b>Gedruckt wird über den Druckdienst (CUPS). Das klappt, wenn es für deinen Kartendrucker einen Linux-Treiber gibt. Kalibrierung und Versatz funktionieren genauso wie unter Windows. Auf dem GNOME-Desktop musst du die Desktop-Verknüpfung beim ersten Mal eventuell per Rechtsklick → „Start erlauben“ freigeben.</div>
+
 <div class="box"><b>Gut zu wissen</b>
 <ul>
   <li>BadgeHub nutzt in Edge ein eigenes Profil. Daten und Ordnerfreigabe sind damit vom normalen Surfen getrennt. Starte deshalb immer über die Verknüpfung: Wird <code>index.html</code> im normalen Edge geöffnet, ist das ein anderes Profil. Mit <a href="#datenordner">gemeinsamem Datenordner</a> ist das egal, ohne Datenordner siehst du dort einen anderen lokalen Datenbestand.</li>
@@ -743,6 +760,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
   <tr><td><code>index.html</code></td><td>Die App</td></tr>
   <tr><td><code>Anleitung.html</code></td><td>Diese Anleitung</td></tr>
   <tr><td><code>BadgeHub.vbs</code>, <code>BadgeHub (Direktdruck).vbs</code>, <code>Verknuepfung anlegen.vbs</code>, <code>BadgeHub (ohne VBScript).cmd</code></td><td>Startdateien (<a href="#startskripte">siehe oben</a>)</td></tr>
+  <tr><td><code>BadgeHub-Linux.sh</code></td><td>Startskript für Linux (<a href="#linux">siehe oben</a>)</td></tr>
   <tr><td><code>Daten/</code></td><td>Gemeinsamer Datenordner. Wird beim Einrichten gefüllt, bei Updates nicht löschen.</td></tr>
   <tr><td><code>LICENSE.txt</code></td><td>Lizenz (MIT)</td></tr>
   <tr><td><code>img/</code></td><td>Programmsymbol und Bilder dieser Anleitung</td></tr>

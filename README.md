@@ -48,11 +48,13 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendru
 2. `BadgeHub.vbs` doppelklicken. Für Druck ohne Druckdialog gibt es `BadgeHub (Direktdruck).vbs`, ohne VBScript `BadgeHub (ohne VBScript).cmd`.
 3. Optional mit `Verknuepfung anlegen.vbs` eine Desktop-Verknüpfung erstellen.
 
+**Linux:** `chmod +x BadgeHub-Linux.sh` und `./BadgeHub-Linux.sh --installieren` legen einen Eintrag im Anwendungsmenü an. BadgeHub startet dann in Chromium, Chrome oder Edge im eigenen Fenster (`--direktdruck` für Druck ohne Dialog, `--online` für die Online-Version, `--entfernen` zum Aufräumen).
+
 Alternativ lässt sich `index.html` direkt in Edge oder Chrome öffnen. Die ausführliche Anleitung mit Bildern und Suche steht in [`Anleitung.html`](Anleitung.html) (in der App über **?** oder **F1**) und [online](https://stbkde.github.io/BadgeHub/app/Anleitung.html).
 
 ## Webseite und Online-Version
 
-Unter **[stbkde.github.io/BadgeHub](https://stbkde.github.io/BadgeHub/)** gibt es eine Webseite mit Video, Funktionen und Download. Unter [`/app/`](https://stbkde.github.io/BadgeHub/app/) läuft die komplette App direkt im Browser, ohne Download und immer auf dem neuesten Stand. Daten bleiben im Browser des Nutzers oder im eigenen Datenordner. Das Skript [`BadgeHub-Online-Verknuepfung.cmd`](https://stbkde.github.io/BadgeHub/BadgeHub-Online-Verknuepfung.cmd) legt eine Verknüpfung an, die die Online-Version wie ein eigenes Programm öffnet und den Windows-Anmeldenamen übergibt.
+Unter **[stbkde.github.io/BadgeHub](https://stbkde.github.io/BadgeHub/)** gibt es eine Webseite mit Video, Funktionen und Download. Unter [`/app/`](https://stbkde.github.io/BadgeHub/app/) läuft die komplette App direkt im Browser, ohne Download und immer auf dem neuesten Stand. Daten bleiben im Browser des Nutzers oder im eigenen Datenordner. Das Skript [`BadgeHub-Online-Verknuepfung.cmd`](https://stbkde.github.io/BadgeHub/BadgeHub-Online-Verknuepfung.cmd) legt eine Verknüpfung an, die die Online-Version wie ein eigenes Programm öffnet und den Windows-Anmeldenamen übergibt. Unter Linux macht das [`BadgeHub-Linux.sh`](https://stbkde.github.io/BadgeHub/app/BadgeHub-Linux.sh): einzeln heruntergeladen startet es automatisch die Online-Version.
 
 Die Seite wird bei jedem Push auf `main` von [`.github/workflows/pages.yml`](.github/workflows/pages.yml) gebaut: `website/` wird zur Startseite, die App landet unter `/app/`.
 
@@ -74,8 +76,8 @@ Alle Beispieldaten und Vorlagen verwenden eine erfundene Firma („Musterwerk Gm
 
 ## Voraussetzungen
 
-- Windows 10/11 mit Microsoft Edge oder Google Chrome
-- Ein Kartendrucker mit Windows-Treiber für das Format CR80 (85,6 × 54 mm), ein- oder beidseitig
+- Windows 10/11 mit Microsoft Edge oder Google Chrome, oder Linux mit Chromium, Chrome oder Edge
+- Ein Kartendrucker mit Treiber (Windows, unter Linux CUPS) für das Format CR80 (85,6 × 54 mm), ein- oder beidseitig
 
 ## Lizenz
 
