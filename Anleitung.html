@@ -2,126 +2,981 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>BadgeHub – Kurzanleitung</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BadgeHub – Anleitung</title>
+<meta name="description" content="Anleitung für BadgeHub: Ausweise für Mitarbeiter, Dienstleister und Besucher gestalten und auf Kartendruckern drucken.">
 <link rel="icon" type="image/svg+xml" href="img/icon-klein.svg">
+<script>
+/* Hell/Dunkel wie in der App: gespeicherte Wahl, sonst Windows-Einstellung */
+(function () {
+  var t = null; try { t = localStorage.getItem('bf-theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <style>
-  body { font: 15px/1.55 "Segoe UI", Arial, sans-serif; color: #1d2733; max-width: 860px; margin: 30px auto; padding: 0 24px; }
-  h1 { color: #16324f; margin-bottom: 4px; } h2 { color: #16324f; border-bottom: 2px solid #f2a516; padding-bottom: 4px; margin-top: 34px; }
-  code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
-  .box { background: #e7f0f9; border: 1px solid #c5dbf0; border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
-  .warn { background: #fff4d6; border-color: #f0d48a; }
-  li { margin-bottom: 5px; }
-  table { border-collapse: collapse; } td, th { border: 1px solid #dde2e8; padding: 4px 10px; text-align: left; }
+  :root {
+    --bg: #f3f5f8; --panel: #fff; --line: #dde2e8; --text: #1d2733; --muted: #5f6b7a; --head: #16324f;
+    --accent: #1f6fb2; --accent-l: #e7f0f9; --red: #c8323c; --gold: #f2a516;
+    --tip-bg: #e7f0f9; --tip-line: #c5dbf0; --warn-bg: #fff4d6; --warn-line: #f0d48a; --ok-bg: #e6f4ea; --ok-line: #b9dfc4;
+    --code: #eef1f5; --mark: #ffe58a; --shadow: 0 1px 2px rgba(16,40,70,.06), 0 6px 20px rgba(16,40,70,.07);
+  }
+  html[data-theme=dark] {
+    --bg: #111821; --panel: #18212c; --line: #2a3644; --text: #dde5ee; --muted: #93a1b2; --head: #e8eef5;
+    --accent: #6cb2f0; --accent-l: #1b2d42; --tip-bg: #172a3e; --tip-line: #284766; --warn-bg: #33290f; --warn-line: #5c4a1c; --ok-bg: #12301f; --ok-line: #23523a;
+    --code: #223040; --mark: #8a6d0b; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; font: 15.5px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--text); background: var(--bg); }
+  a { color: var(--accent); }
+  code, kbd { font-family: Consolas, "Cascadia Mono", monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 6px; font-size: 12.5px; white-space: nowrap; }
+
+  /* Kopfzeile */
+  .top { position: sticky; top: 0; z-index: 20; height: 60px; display: flex; align-items: center; gap: 18px; padding: 0 20px;
+    background: linear-gradient(180deg, #1d3d61, #16324f 60%, #122a43); color: #fff; box-shadow: 0 2px 10px rgba(10,25,45,.2); }
+  .top .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; color: #fff; text-decoration: none; white-space: nowrap; }
+  .top .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  .top .brand b { color: #ff8b93; }
+  .top .brand span.sub { font-weight: 400; opacity: .75; font-size: 15px; margin-left: 4px; }
+  .search { position: relative; flex: 1; max-width: 560px; margin-left: auto; }
+  .search input { width: 100%; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.1); color: #fff;
+    padding: 0 76px 0 40px; font: inherit; font-size: 15px; outline: none; transition: background .15s, border-color .15s; }
+  .search input::placeholder { color: rgba(255,255,255,.65); }
+  .search input:focus { background: #fff; color: #1d2733; border-color: #fff; }
+  .search input:focus::placeholder { color: #8090a2; }
+  .search svg { position: absolute; left: 12px; top: 11px; width: 18px; height: 18px; stroke: rgba(255,255,255,.75); fill: none; stroke-width: 2; pointer-events: none; }
+  .search input:focus ~ svg { stroke: #6a7686; }
+  .search .hint { position: absolute; right: 10px; top: 9px; font-size: 12px; color: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.3); border-radius: 5px; padding: 1px 6px; pointer-events: none; }
+  .search input:focus ~ .hint { display: none; }
+  .search .clear { position: absolute; right: 8px; top: 7px; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: #6a7686; font-size: 18px; cursor: pointer; display: none; }
+  .search.has .clear { display: block; } .search.has .hint { display: none; }
+  .results { position: absolute; top: 48px; left: 0; right: 0; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 18px 50px rgba(10,25,45,.28); max-height: min(70vh, 560px); overflow: auto; display: none; padding: 6px; }
+  .results.on { display: block; }
+  .results .count { font-size: 12.5px; color: var(--muted); padding: 6px 10px 4px; }
+  .results a { display: block; padding: 8px 10px; border-radius: 8px; text-decoration: none; color: inherit; }
+  .results a .t { font-weight: 600; color: var(--head); }
+  .results a .p { font-size: 12px; color: var(--muted); }
+  .results a .s { font-size: 13.5px; color: var(--muted); display: block; margin-top: 2px; }
+  .results a.sel, .results a:hover { background: var(--accent-l); }
+  .results .none { padding: 14px 12px; color: var(--muted); }
+  .results mark, .content mark.hl { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .top .icon-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: #fff; cursor: pointer; display: grid; place-items: center; flex: none; }
+  .top .icon-btn:hover { background: rgba(255,255,255,.18); }
+  .top .icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  html[data-theme=dark] .top .sun, html:not([data-theme=dark]) .top .moon { display: none; }
+  .menu-btn { display: none !important; }
+
+  /* Aufbau */
+  .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; gap: 34px; padding: 0 24px; }
+  nav.toc { position: sticky; top: 60px; align-self: start; max-height: calc(100vh - 60px); overflow: auto; padding: 22px 4px 30px 0; font-size: 14px; }
+  nav.toc .lbl { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 0 0 8px 10px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  nav.toc > ol > li { counter-increment: toc; }
+  nav.toc a { display: block; padding: 5px 10px; border-radius: 7px; color: var(--text); text-decoration: none; line-height: 1.35; }
+  nav.toc > ol > li > a::before { content: counter(toc) ". "; color: var(--muted); }
+  nav.toc a:hover { background: var(--panel); }
+  nav.toc a.active { background: var(--accent-l); color: var(--accent); font-weight: 600; }
+  nav.toc ol ol { padding-left: 14px; display: none; }
+  nav.toc li.open > ol { display: block; }
+  nav.toc ol ol a { font-size: 13.5px; color: var(--muted); padding: 3px 10px; }
+  nav.toc li.dim > a { opacity: .35; }
+  .content { padding: 26px 0 60px; min-width: 0; }
+
+  /* Inhalt */
+  .hero { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px 30px; box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+  .hero h1 { margin: 0 0 6px; font-size: 30px; color: var(--head); letter-spacing: -.01em; }
+  .hero p { margin: 0 0 8px; color: var(--muted); max-width: 640px; }
+  .hero .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  html[data-theme=dark] .btn.primary { color: #0d1620; }
+  .hero img.logo { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 30px rgba(200,50,60,.25); }
+  section.chap { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 8px 30px 22px; margin-top: 22px; box-shadow: var(--shadow); }
+  h2 { font-size: 23px; color: var(--head); margin: 22px 0 10px; display: flex; align-items: baseline; gap: 10px; }
+  h2 .no { display: inline-grid; place-items: center; min-width: 32px; height: 32px; border-radius: 9px; background: var(--red); color: #fff; font-size: 16px; transform: translateY(-2px); }
+  h3 { font-size: 18px; color: var(--head); margin: 26px 0 6px; padding-top: 4px; }
+  h2 a.anchor, h3 a.anchor { opacity: 0; text-decoration: none; color: var(--muted); font-weight: 400; margin-left: 4px; font-size: .8em; }
+  h2:hover a.anchor, h3:hover a.anchor { opacity: 1; }
+  p, ul, ol { margin: 8px 0; }
+  li { margin-bottom: 4px; }
+  .lead { font-size: 16.5px; color: var(--muted); }
+  figure { margin: 16px 0 18px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 2px 12px rgba(16,40,70,.10); cursor: zoom-in; background: #fff; }
+  figure.half { max-width: 760px; }
+  figcaption { font-size: 13.5px; color: var(--muted); margin-top: 7px; padding-left: 2px; }
+  figcaption b { color: var(--text); }
+  .box { border: 1px solid var(--tip-line); background: var(--tip-bg); border-radius: 10px; padding: 11px 16px; margin: 14px 0; }
+  .box.warn { background: var(--warn-bg); border-color: var(--warn-line); }
+  .box.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .box > b:first-child { display: block; margin-bottom: 2px; }
+  .box ul { margin: 4px 0; padding-left: 20px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14.5px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .steps { counter-reset: st; list-style: none; padding: 0; }
+  .steps > li { counter-increment: st; position: relative; padding-left: 42px; margin-bottom: 10px; }
+  .steps > li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-l); color: var(--accent); font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid2 figure { margin: 8px 0; }
+  details.faq { border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; margin: 8px 0; background: var(--panel); }
+  details.faq summary { cursor: pointer; padding: 11px 0; font-weight: 600; color: var(--head); list-style: none; }
+  details.faq summary::before { content: "▸"; display: inline-block; width: 18px; color: var(--muted); transition: transform .15s; }
+  details.faq[open] summary::before { transform: rotate(90deg); }
+  details.faq > *:not(summary) { margin-top: 0; }
+  details.faq[open] { padding-bottom: 10px; }
+  .foot { text-align: center; color: var(--muted); font-size: 13px; margin: 40px 0 10px; }
+  .foot .heart { color: #e25555; }
+  .totop { position: fixed; right: 22px; bottom: 22px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text); box-shadow: var(--shadow); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; font-size: 18px; }
+  .totop.on { opacity: 1; pointer-events: auto; }
+  .nohit-msg { display: none; }
+
+  /* Bild groß */
+  .zoom { position: fixed; inset: 0; z-index: 50; background: rgba(8,15,25,.86); display: none; align-items: center; justify-content: center; padding: 30px; cursor: zoom-out; }
+  .zoom.on { display: flex; }
+  .zoom img { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.5); background: #fff; }
+  .zoom .cap { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #dfe7f0; font-size: 14px; }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; padding: 0 14px; }
+    nav.toc { position: fixed; top: 60px; left: 0; bottom: 0; width: 290px; max-height: none; background: var(--bg); z-index: 15; padding: 18px 10px; border-right: 1px solid var(--line); transform: translateX(-105%); transition: transform .2s; }
+    body.menu nav.toc { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+    .menu-btn { display: grid !important; }
+    .top .brand span.sub { display: none; }
+    section.chap { padding: 6px 18px 18px; }
+    .hero { grid-template-columns: 1fr; } .hero img.logo { display: none; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) { .top .brand span:not(.sub) { display: none; } .search .hint { display: none; } }
+  @media print {
+    .top, nav.toc, .totop { display: none !important; }
+    .layout { display: block; padding: 0; } section.chap { box-shadow: none; break-inside: auto; }
+    figure { break-inside: avoid; } figure img { max-width: 80%; }
+  }
 </style>
 </head>
 <body>
-<h1><img src="img/icon.svg" alt="" style="width:40px;height:40px;vertical-align:-8px;margin-right:10px">BadgeHub – Kurzanleitung</h1>
-<p>Mitarbeiterausweise gestalten und auf dem Zebra ZC300 drucken. Läuft komplett lokal im Browser – ohne Installation, ohne Server, ohne Internet, ohne Anmeldung.</p>
-<p class="muted" style="font-size:13px">Früher hieß das Programm <b>BadgeFlow</b>. Vorhandene Daten, Datenordner, Sicherungen und <code>.badgeflow</code>-Dateien funktionieren unverändert weiter. Neue Exporte heißen <code>.badgehub</code>. Alte Desktop-Verknüpfungen „BadgeFlow“ zeigen noch auf den alten Ordnerpfad: Liegt BadgeHub in einem neuen Ordner, die Verknüpfung einmal neu herunterladen (Zahnrad ⚙ → Verknüpfung).</p>
+<header class="top">
+  <button class="icon-btn menu-btn" id="menu-btn" title="Inhaltsverzeichnis" aria-label="Inhaltsverzeichnis"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="#top"><img src="img/icon.svg" alt=""><span>Badge<b>Hub</b></span><span class="sub">Anleitung</span></a>
+  <div class="search" id="search">
+    <input id="q" type="text" placeholder="Anleitung durchsuchen, z. B. Kalibrierung, Foto, CSV…" autocomplete="off" spellcheck="false" aria-label="Anleitung durchsuchen" aria-controls="results">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <span class="hint">Strg+K</span>
+    <button class="clear" id="q-clear" title="Suche leeren" aria-label="Suche leeren">×</button>
+    <div class="results" id="results" role="listbox"></div>
+  </div>
+  <button class="icon-btn" id="theme-btn" title="Hell oder dunkel" aria-label="Hell oder dunkel umschalten"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+</header>
 
-<h2>1. Einrichten und starten</h2>
-<ol>
-  <li>Den Ordner <b>BadgeHub</b> auf ein Netzlaufwerk legen, auf das die zuständigen Kolleginnen und Kollegen Zugriff haben (z. B. <code>\\server\Ausweise\BadgeHub</code>). Für einen einzelnen PC geht auch <code>C:\BadgeHub</code>.</li>
-  <li>Einmal <b>index.html</b> per Doppelklick in Microsoft Edge öffnen, am besten über den Netzwerkpfad (<code>\\server\…</code>), nicht über einen Laufwerksbuchstaben.</li>
-  <li>Zahnrad ⚙ oben rechts → Reiter <b>🖥 Verknüpfung</b> → <b>⬇ Verknüpfung herunterladen</b>. BadgeHub erzeugt eine fertige Verknüpfung mit Herz-Symbol, die auf genau den Ort zeigt, von dem es gerade geöffnet ist. Die Datei aus dem Download-Ordner auf den Desktop ziehen. Fragt Edge nach, ob die Datei behalten werden soll: <b>Behalten</b>.</li>
-  <li>Sind die Netzlaufwerke an allen PCs unter demselben Pfad eingehängt, die Verknüpfung in den BadgeHub-Ordner legen. Alle anderen ziehen sie nur noch auf den Desktop. Sind die Pfade je nach Abteilung verschieden, öffnet jede Person BadgeHub einmal über index.html und lädt sich dort ihre eigene Verknüpfung herunter.</li>
-  <li>Falls das Herunterladen blockiert wird: In derselben Karte „Verknüpfung von Hand anlegen“ aufklappen. Dort stehen Ziel und Symbolpfad zum Kopieren, dazu die vier Handgriffe (Rechtsklick auf den Desktop → Neu → Verknüpfung …).</li>
-  <li>Beim ersten Start legt BadgeHub die Vorlagen an (u. a. <b>„Mitarbeiter-Ausweis“</b>) und begrüßt dich mit einem Willkommensdialog. Links stellt er die wichtigsten Funktionen vor, rechts wählst du, wie es weitergeht: <b>mit Beispieldaten ausprobieren</b>, <b>gemeinsamen Datenordner verbinden</b> (siehe Abschnitt 5), <b>Sicherung oder Export laden</b> (z. B. eine .badgehub-Datei von einem anderen PC, mit Vorschau vor dem Übernehmen) oder <b>leer starten</b>. Unter der gewählten Option steht jeweils, was genau passiert.</li>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Inhalt"><div class="lbl">Inhalt</div></nav>
+
+<main class="content" id="top">
+
+<div class="hero">
+  <div>
+    <h1>BadgeHub – Anleitung</h1>
+    <p>Mit BadgeHub gestaltest und druckst du Ausweise für Mitarbeiter, Dienstleister und Besucher im Scheckkartenformat (CR80) und druckst sie auf deinem <b>Kartendrucker</b>. Alles läuft lokal im Browser: ohne Installation, ohne Server, ohne Internet und ohne Anmeldung.</p>
+    <p>Oben findest du die <b>Suche</b> (<kbd>Strg</kbd>+<kbd>K</kbd>), links das Inhaltsverzeichnis. Ein Klick auf ein Bild zeigt es groß.</p>
+    <div class="links">
+      <a class="btn primary" href="#schnellstart">Schnellstart</a>
+      <a class="btn" href="#drucken">Ausweise drucken</a>
+      <a class="btn" href="#kartendrucker">Drucker einrichten</a>
+      <a class="btn" href="#faq">Häufige Fragen</a>
+    </div>
+  </div>
+  <img class="logo" src="img/icon.svg" alt="BadgeHub-Logo">
+</div>
+
+<!-- ===================================================================== -->
+<section class="chap" id="schnellstart">
+<h2>Schnellstart in fünf Minuten</h2>
+<p class="lead">Die wichtigsten Schritte vom ersten Start bis zum ersten gedruckten Ausweis.</p>
+<ol class="steps">
+  <li><b>Ordner ablegen:</b> Den Ordner <code>BadgeHub</code> an einen festen Ort kopieren, für mehrere PCs auf ein Netzlaufwerk (z. B. <code>\\server\Ausweise\BadgeHub</code>), für einen einzelnen PC z. B. nach <code>C:\BadgeHub</code>.</li>
+  <li><b>Starten:</b> <code>index.html</code> in Microsoft Edge oder Google Chrome öffnen. Wie du BadgeHub dauerhaft als eigenes Programmfenster startest, steht unter <a href="#einrichten">Einrichten und starten</a>.</li>
+  <li><b>Willkommensdialog:</b> Beim ersten Start wählst du, wie es losgeht: mit <b>Beispieldaten</b> ausprobieren, einen <b>gemeinsamen Datenordner</b> verbinden, eine <b>Sicherung laden</b> oder <b>leer starten</b>. Die mitgelieferten Ausweisvorlagen sind immer dabei.</li>
+  <li><b>Logo einsetzen:</b> Unter <b>Vorlagen bearbeiten</b> dein Firmenlogo in das gestrichelte Logo-Feld der Vorlage einfügen und speichern (<a href="#logo">so geht’s</a>).</li>
+  <li><b>Drucker einrichten und drucken:</b> Den <a href="#kartendrucker">Kartendrucker einrichten</a>, einmal die <a href="#kalibrierung">Kalibrierkarte</a> drucken und dann unter <b>Drucken</b> Ausweis und Person wählen.</li>
 </ol>
-<p>So sieht das Ziel der Verknüpfung aus (Pfad zu BadgeHub anpassen):<br>
+<figure>
+  <img src="img/anleitung/willkommen.webp" alt="Willkommensdialog beim ersten Start" loading="lazy" width="1280" height="800">
+  <figcaption><b>Willkommensdialog:</b> Links die wichtigsten Funktionen, rechts die Startoptionen. Unter der gewählten Option steht jeweils, was genau passiert.</figcaption>
+</figure>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="einrichten">
+<h2>Einrichten und starten</h2>
+
+<h3 id="verknuepfung">Desktop-Verknüpfung (empfohlen)</h3>
+<p>Am bequemsten startest du BadgeHub über eine Verknüpfung. Sie öffnet BadgeHub wie ein eigenes Programm: eigenes Fenster ohne Adressleiste, Herz-Symbol in der Taskleiste. Gebraucht wird nur Edge, das bei jedem Windows dabei ist.</p>
+<ol class="steps">
+  <li>Einmal <code>index.html</code> per Doppelklick in Edge öffnen, am besten über den Netzwerkpfad (<code>\\server\…</code>) statt über einen Laufwerksbuchstaben.</li>
+  <li>Zahnrad ⚙ oben rechts → Reiter <b>Verknüpfung</b> → <b>Verknüpfung herunterladen</b>. BadgeHub erzeugt eine fertige Verknüpfung, die genau auf den Ort zeigt, von dem es gerade geöffnet ist.</li>
+  <li>Die Datei aus dem Download-Ordner auf den Desktop ziehen. Fragt Edge, ob die Datei behalten werden soll: <b>Behalten</b>.</li>
+</ol>
+<figure>
+  <img src="img/anleitung/einstellungen-verknuepfung.webp" alt="Reiter Verknüpfung in Daten und Einstellungen" loading="lazy" width="1280" height="487">
+  <figcaption><b>Zahnrad → Verknüpfung:</b> Hier lädst du die Desktop-Verknüpfung herunter.</figcaption>
+</figure>
+<ul>
+  <li>Sind die Netzlaufwerke an allen PCs unter demselben Pfad eingehängt, leg die Verknüpfung in den BadgeHub-Ordner. Alle anderen ziehen sie nur noch auf ihren Desktop.</li>
+  <li>Sind die Pfade je nach Abteilung verschieden, öffnet jede Person BadgeHub einmal über <code>index.html</code> und lädt sich dort ihre eigene Verknüpfung herunter.</li>
+  <li>Wird das Herunterladen blockiert, klapp in derselben Karte <b>„Verknüpfung von Hand anlegen“</b> auf. Dort stehen Ziel und Symbolpfad zum Kopieren und die Handgriffe (Rechtsklick auf den Desktop → Neu → Verknüpfung …).</li>
+</ul>
+<p>So sieht das Ziel einer Verknüpfung aus (Pfad anpassen):<br>
 <code>"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app="file://server/Ausweise/BadgeHub/index.html" --profile-directory=BadgeFlow</code><br>
-Für Direktdruck ohne Druckdialog hinten <code>--kiosk-printing</code> anhängen.</p>
-<div class="box"><b>Gut zu wissen zum Start:</b>
-<ul>
-  <li>Die Verknüpfung öffnet BadgeHub wie ein eigenes Programm: eigenes Fenster ohne Adressleiste, Herz-Symbol in der Taskleiste. Es wird nur Edge gebraucht, das bei jedem Windows dabei ist.</li>
-  <li>BadgeHub nutzt in Edge ein eigenes Profil „BadgeHub“. Daten und Datenordner-Freigabe sind damit vom normalen Surfen getrennt. Immer über die Verknüpfung starten: Wird <code>index.html</code> direkt im normalen Edge geöffnet, ist das ein anderes Profil. Mit gemeinsamem Datenordner ist das egal, ohne Datenordner sieht man dort einen anderen lokalen Datenbestand.</li>
-  <li>Wer BadgeHub bisher ohne Datenordner über index.html benutzt hat: vorher dort über das Zahnrad ⚙ → Reiter <b>💾 Sicherung</b> → <b>Exportieren…</b> (Haken „Alles“) eine Sicherung speichern und im App-Fenster unter „Importieren…“ einlesen. Oder gleich den gemeinsamen Datenordner verbinden.</li>
-  <li>Alternativ zur Verknüpfung liegen Startskripte bei (<code>BadgeHub.vbs</code>, <code>BadgeHub (Direktdruck).vbs</code>, <code>Verknuepfung anlegen.vbs</code>, <code>BadgeHub (ohne VBScript).cmd</code>). Sie sind nur nötig, wo Skripte erlaubt sind.</li>
-  <li>Eine echte installierbare Web-App (PWA) ist mit einer Datei auf dem Netzlaufwerk technisch nicht möglich, weil dafür ein Webserver nötig wäre. Das App-Fenster verhält sich für die Benutzer aber genauso.</li>
-</ul></div>
-<div class="box warn"><b>Wichtig zu den Daten:</b> Mit gemeinsamem Datenordner (Abschnitt 5) liegen alle Daten im Unterordner <code>Daten</code> und werden dort täglich gesichert. <b>Ohne</b> Datenordner gilt: Mitarbeiter, Fotos, Abteilungen und Vorlagen werden <b>im Browser dieses PCs</b> gespeichert (pro Windows-Benutzer und Browser). Immer denselben Browser verwenden, nicht im InPrivate-/Inkognito-Fenster arbeiten und beim Löschen des Browserverlaufs „Cookies und Websitedaten“ <b>nicht</b> mitlöschen. Regelmäßig über das Zahnrad ⚙ (oben rechts) → <b>Komplettsicherung herunterladen</b> eine Sicherung speichern – BadgeHub erinnert nach 7 Tagen.</div>
+Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kiosk-printing</code> anhängen.</p>
 
-<h2>2. Logo einsetzen (einmalig)</h2>
-<ol>
-  <li>Ansicht <b>Bearbeiten</b> → Vorlage „Mitarbeiter-Ausweis“.</li>
-  <li>Oben rechts auf das gestrichelte Feld <b>„Logo – Bild einfügen“</b> doppelklicken (oder anklicken → rechts „Bild wählen…“) und die Logo-Datei auswählen (PNG mit transparentem Hintergrund ist ideal).</li>
-  <li><b>Speichern</b> klicken. Die Vorlage bekommt dabei automatisch eine neue Versionsnummer.</li>
-</ol>
-
-<h2>3. Zebra ZC300 einrichten</h2>
-<ol>
-  <li>Den Windows-Treiber für den <b>ZC300</b> von zebra.com installieren (ZC100/ZC300-Treiber).</li>
-  <li>Windows: <i>Einstellungen → Drucker &amp; Scanner → ZC300 → Druckeinstellungen</i>:
-    Kartengröße <b>CR80</b>, Ausrichtung <b>Querformat</b> (bzw. Hochformat bei Hochformat-Vorlagen), bei Vorlagen mit Rückseite <b>beidseitiger Druck</b> aktivieren, passendes Farbband wählen.</li>
-  <li>In BadgeHub einen Ausweis drucken. Im Druckdialog von Edge/Chrome einmalig einstellen: Drucker <b>ZC300</b>, unter „Weitere Einstellungen“ <b>Ränder: Keine</b>, <b>Skalierung: Standard (100 %)</b>, <b>Kopf- und Fußzeilen: aus</b>. Der Browser merkt sich das.</li>
-  <li>Ansicht <b>Drucken → Drucker &amp; Kalibrierung → Kalibrierkarte drucken</b>. Der schwarze Rahmen liegt 1 mm, der rote 2 mm vom Kartenrand. Sitzen sie nicht gleichmäßig, dort den <b>Versatz X/Y in mm</b> eintragen (rechts/unten = positiv) und erneut prüfen. Gegen weiße Ränder beim randlosen Druck hilft „Überfüllung“ 0,3–0,5 mm.</li>
-</ol>
-<div class="box"><b>Ohne Druckdialog drucken (optional):</b> Den ZC300 in Windows als <b>Standarddrucker</b> festlegen, eine Verknüpfung mit der Variante <b>„Direktdruck“</b> anlegen (Zahnrad ⚙ → Reiter Verknüpfung; das Ziel endet dann auf <code>--kiosk-printing</code>). Edge vorher komplett schließen (alle Fenster, auch im Infobereich) und BadgeHub über diese Verknüpfung starten. Dann geht jeder Druck sofort an den Standarddrucker. Falls es nicht greift: In Edge unter Einstellungen → System „Startup-Boost“ ausschalten.</div>
-
-<h2>4. Arbeiten im Alltag</h2>
+<h3 id="startskripte">Startskripte</h3>
+<p>Alternativ zur Verknüpfung liegen Startdateien im Ordner. Sie sind nur nötig, wo Skripte erlaubt sind:</p>
 <table>
-  <tr><th>Ansicht</th><th>Wofür</th></tr>
-  <tr><td><b>Drucken</b></td><td>BadgeHub startet hier. <b>1. Ausweis wählen</b> (eine Spalte je Kategorie, Klick auf den Spaltenkopf klappt ein, die Nadel heftet eine Kategorie nach vorne; oben „Häufig gedruckt“; Suche über alle Spalten; ein gewählter Ausweis bleibt auch nach Neuladen offen, „Anderen Ausweis wählen“ führt zurück zur Übersicht). <b>2. Person wählen</b>: Name/Nummer suchen (Enter wählt den ersten Treffer), Vorschau prüfen, drucken. Mehrere Kästchen = Stapeldruck mit diesem Ausweis. Strg+P druckt. <b>Besucherausweise</b> (nicht personalisierte Vorlagen): Anzahl eingeben, jede Karte bekommt eine fortlaufende Besuchernummer (Präfix, Stellen und nächste Nummer einstellbar, gilt für alle PCs am Datenordner); Name/Firma können vorab eingetragen oder leer gelassen werden. Das Druckprotokoll vermerkt jede Besuchernummer. Fehlt ein Foto, fragt BadgeHub: hochladen, Webcam, Platzhalter oder leer lassen. Reiter „Druckprotokoll“ zeigt, wer wann mit welcher Vorlage gedruckt wurde. Wer gedruckt hat und an welchem PC, steht unter „Drucker &amp; Kalibrierung“ → Arbeitsplatz. Startet BadgeHub über <b>BadgeHub (ohne VBScript).cmd</b>, <b>BadgeHub.vbs</b> oder die Desktop-Verknüpfung, trägt es dort automatisch den Windows-Anmeldenamen und den PC-Namen ein. „Gedruckt von“ ist immer der Windows-Anmeldename und lässt sich nicht von Hand ändern; den PC-Namen kannst du anpassen. Reiter <b>„Statistik“</b> wertet das Protokoll aus: Zeitraum (30 Tage bis Gesamt) und Art wählen, dann zeigt BadgeHub gedruckte Karten, bedruckte Seiten (beidseitig zählt doppelt), Ø pro Monat mit Hochrechnung, Karten pro Monat sowie Ranglisten nach Abteilung/Firma, Vorlage, Art des Drucks und Arbeitsplatz. Wer in der Kachel „Farbband“ einträgt, wie viele Bilder eine Farbband-Rolle laut Verpackung schafft, sieht auch den Farbband-Verbrauch und wie lange eine Rolle reicht. Testdrucke aus dem Editor zählen nur mit, wenn das Häkchen gesetzt ist. „Als CSV exportieren“ liefert die Zahlen pro Monat für Excel.</td></tr>
-  <tr><td><b>Mitarbeiter</b></td><td>Links die Abteilungen (Klick filtert, Zahl = Anzahl), in der Mitte die Liste, rechts die Detailspalte der gewählten Person. Schalter <b>„Nur aktive“</b> ist beim Start an und blendet ausgeschiedene aus. Pfeiltasten ↑ ↓ blättern, Doppelklick bearbeitet. In der Detailspalte: Ausweis wählen (BadgeHub merkt sich die Wahl), Vorschau (Klick zeigt die Rückseite, falls vorhanden) und <b>„Ausweis drucken“</b> direkt, ohne in den Reiter „Drucken“ zu wechseln; danach steht der Druck sofort im Druckverlauf darunter. Dort auch Bearbeiten, Foto (hochladen, Webcam, Zwischenablage, zuschneiden, entfernen) und Löschen. Kästchen in der Liste öffnen unten die Leiste für Stapeldruck, Abteilung ändern, „ausgeschieden“ setzen oder löschen. CSV-Import/-Export links unten. „Speichern &amp; drucken“ im Dialog und Strg+P drucken ebenfalls direkt.</td></tr>
-  <tr><td><b>Dienstleister</b></td><td>Gleiche Aufteilung wie bei den Mitarbeitern, statt Abteilungen gibt es Firmen-Filterknöpfe über der Liste. Felder: Firma, Einsatzbereich, Ansprechpartner, gültig ab/bis (ein Enddatum mit Schnellknöpfen +1 Woche … Jahresende oder der Haken <b>„unbegrenzt gültig“</b>; auf dem Ausweis steht dann „Unbegrenzt gültig“, in der CSV „unbegrenzt“). Ausweisnummern werden automatisch fortlaufend vergeben (DL-0001 …). Bei gewählter Firma druckt „Ganze Firma drucken“ alle aktiven Ausweise der Firma. „Nur aktive“ blendet beendete aus. Die Detailspalte zeigt Firmenanschrift und die restliche Gültigkeit als Balken. Stapelleiste: Gültig bis setzen, unbegrenzt setzen, beenden, löschen. Eigener CSV-Import/-Export.</td></tr>
-  <tr><td><b>Abteilungen</b></td><td>Liste mit Suche (Name oder Kürzel). Rechts für die gewählte Abteilung der <b>Handlungsbedarf</b>: aktive, ausgeschiedene, ohne Foto, noch nie gedruckt, Ausweis läuft ab. Ein Klick auf eine Zeile öffnet die Mitarbeiterliste genau mit diesem Filter (Filter „Nur: …“ oben, mit × entfernen). Darunter die Drucke der letzten 12 Monate je Monat, dann Stapeldruck, Bearbeiten, Löschen. Name, Kürzel und Farbe; Umbenennen wirkt für alle Mitarbeiter. Löschen nur, wenn leer (sonst werden die Mitarbeiter vorher verschoben).</td></tr>
-  <tr><td><b>Vorlagen</b></td><td>Bibliothek mit Kategorien. Jede Vorlage als <b>.ausweis</b>-Datei herunterladen und verschicken (Bilder sind enthalten), per „Vorlage laden…“ oder Drag &amp; Drop einlesen. Mehrere als Paket exportieren.</td></tr>
-  <tr><td><b>Vorlagen bearbeiten</b></td><td>Editor für Vorder- und Rückseite. Unter „Karte / Vorlage“ → <b>Verwendung</b> legt „Personalisiert“ fest, ob beim Drucken eine Person gewählt wird (aus = z. B. Besucherausweis mit Anzahl und Platzhalter <code>{Besuchernummer}</code>, auch als Barcode/QR-Code). Texte, Platzhalter wie <code>{Vorname}</code> <code>{Nachname}</code> <code>{Mitarbeiternummer}</code> <code>{Abteilung}</code> <code>{Eintrittsdatum}</code> <code>{GueltigBis}</code>, für Dienstleister <code>{Firma}</code> <code>{Einsatzbereich}</code> <code>{Ansprechpartner}</code> <code>{FirmaAdresse}</code> (Firma, Straße, PLZ/Ort, Telefon) <code>{GueltigAb}</code>, Zugangsdaten <code>{Zugangsdaten}</code> <code>{Login}</code> <code>{Passwort}</code>, Mitarbeiterfoto, Bilder, Formen, Linien, Barcode, QR-Code, Abteilungsfarbe. Raster, Einrasten, Sicherheitsrand, Rückgängig. <b>Mehrfachauswahl</b> per Strg/Umschalt-Klick, Auswahlrahmen oder Strg+A: mehrere Elemente gemeinsam verschieben, ausrichten, verteilen, skalieren, kopieren oder löschen.</td></tr>
+  <tr><th>Datei</th><th>Wofür</th></tr>
+  <tr><td><code>BadgeHub.vbs</code></td><td>Start im eigenen Fenster</td></tr>
+  <tr><td><code>BadgeHub (Direktdruck).vbs</code></td><td>Wie oben, aber jeder Druck geht ohne Druckdialog sofort an den Standarddrucker</td></tr>
+  <tr><td><code>Verknuepfung anlegen.vbs</code></td><td>Legt die Verknüpfung „BadgeHub“ mit Herz-Symbol auf Desktop und im Startmenü an</td></tr>
+  <tr><td><code>BadgeHub (ohne VBScript).cmd</code></td><td>Ersatz, falls VBScript abgeschaltet ist (Direktdruck mit Parameter <code>/direktdruck</code>)</td></tr>
 </table>
-<h3>Beidseitig drucken mit einem einseitigen Drucker</h3>
-<p>Ob dein ZC300 ein Wendemodul hat, zeigt die Teilenummer auf dem Typenschild: <b>ZC31…</b> druckt nur einseitig, <b>ZC32…</b> beidseitig. Beim ZC32 im Treiber unter Druckeinstellungen → Setup <b>Print on both sides</b> einschalten. Beim ZC31 unter Drucken → Drucker &amp; Kalibrierung <b>„Drucker druckt nur einseitig“</b> anhaken (gilt nur für diesen PC). Dann druckt BadgeHub bei beidseitigen Vorlagen erst alle Vorderseiten und fordert dich auf, die Karten über die lange Kante zu wenden und wieder einzulegen. Danach druckt es die Rückseiten. Beim Stapeldruck zeigt der Dialog die Reihenfolge; liegt der Stapel verkehrt herum, den Haken „umgekehrte Reihenfolge“ setzen (wird gemerkt). Steht die Rückseite auf dem Kopf, „Nur die Rückseite um 180° drehen“ anhaken.</p>
-<h3>Login und Passwort als Barcode</h3>
-<p>Im Mitarbeiter-Formular gibt es den Block <b>„Zugangsdaten“</b> mit Login und Passwort. Bleibt das Passwort leer, gilt das <b>Standard-Passwort</b> unter Zahnrad → Allgemein → „Zugangsdaten“. Dort legst du auch fest, was der Scanner tippt: standardmäßig Login, Tab, Passwort, Enter. Die Vorschauzeile zeigt das Ergebnis. Standard-Passwort und Format gelten für alle PCs am Datenordner.</p>
-<p>Gedruckt werden die Zugangsdaten nur mit einer Vorlage, die den Platzhalter <code>{Zugangsdaten}</code> in einem Barcode oder QR-Code enthält (einzeln auch <code>{Login}</code> und <code>{Passwort}</code>). Die mitgelieferte Vorlage <b>„Mitarbeiter-Ausweis mit Zugang“</b> hat ihn als Barcode auf der Rückseite. Fehlt der Login, warnt BadgeHub vor dem Druck. Ein Code-128-Barcode wird mit jedem Zeichen breiter: Login und Passwort zusammen sollten unter etwa 30 Zeichen bleiben, sonst besser einen QR-Code nehmen. Ob Tab und Enter beim PC ankommen, hängt von der Einstellung des Scanners ab, deshalb einmal mit einem Testausweis prüfen. Im Druckprotokoll stehen nie Login oder Passwort. In der CSV heißen die Spalten „Login“ und „Passwort“; leere Zellen überschreiben nichts.</p>
-<p>Beim Feld <b>„vom“</b> der Vorlage „Mitarbeiter-Ausweis“ steht der Platzhalter <code>{Datum}</code>. Im Editor das Feld anklicken und rechts unter <b>„{Datum} zeigt“</b> wählen: Eintrittsdatum oder Ausstellungsdatum (Druckdatum).</p>
+<p>Startest du über eine Startdatei oder die Verknüpfung, trägt BadgeHub automatisch deinen <b>Windows-Anmeldenamen</b> und den <b>PC-Namen</b> ins Druckprotokoll ein (siehe <a href="#protokoll">Druckprotokoll</a>).</p>
 
-<p><b>Dienstleister mit Firmenanschrift:</b> Im Dienstleister-Dialog Straße, PLZ/Ort und Telefon der Firma eintragen. Bei einer bereits bekannten Firma wird die Anschrift automatisch übernommen; ändert sie sich, bietet BadgeHub an, sie bei allen Dienstleistern dieser Firma zu aktualisieren. Die Vorlage <b>„Dienstleister-Ausweis (Firmenadresse)“</b> zeigt oben links „Mitarbeiter der Firma:“ mit Name, Anschrift und Telefon.</p>
+<div class="box"><b>Gut zu wissen</b>
+<ul>
+  <li>BadgeHub nutzt in Edge ein eigenes Profil. Daten und Ordnerfreigabe sind damit vom normalen Surfen getrennt. Starte deshalb immer über die Verknüpfung: Wird <code>index.html</code> im normalen Edge geöffnet, ist das ein anderes Profil. Mit <a href="#datenordner">gemeinsamem Datenordner</a> ist das egal, ohne Datenordner siehst du dort einen anderen lokalen Datenbestand.</li>
+  <li>Eine installierbare Web-App (PWA) ist mit einer Datei auf dem Netzlaufwerk technisch nicht möglich, weil dafür ein Webserver nötig wäre. Das App-Fenster verhält sich aber genauso.</li>
+</ul></div>
+<div class="box warn"><b>Wichtig zu den Daten</b>Mit <a href="#datenordner">gemeinsamem Datenordner</a> liegen alle Daten im Unterordner <code>Daten</code> und werden dort täglich gesichert. <b>Ohne</b> Datenordner speichert BadgeHub alles <b>im Browser dieses PCs</b> (pro Windows-Benutzer und Browser). Dann gilt: immer denselben Browser verwenden, nicht im InPrivate-Fenster arbeiten und beim Löschen des Browserverlaufs „Cookies und Websitedaten“ <b>nicht</b> mitlöschen. Sichere regelmäßig über das Zahnrad ⚙ (<a href="#sicherung">Sicherung</a>), BadgeHub erinnert nach 7 Tagen.</div>
+</section>
 
-<h2>5. Gemeinsamer Datenordner (mehrere PCs, ein Datenbestand)</h2>
-<p>Liegt BadgeHub auf einem Netzlaufwerk, arbeiten alle PCs mit denselben Mitarbeitern, Dienstleistern, Fotos, Abteilungen, Vorlagen und demselben Druckprotokoll. Nichts muss hin- und herkopiert werden.</p>
-<ol>
-  <li><b>Erster PC:</b> BadgeHub öffnen → <b>⚙ (Zahnrad oben rechts) → Reiter 📁 Datenspeicher → Datenordner verbinden oder einrichten…</b> → im Auswahlfenster den <b>BadgeHub-Ordner</b> (der mit <code>index.html</code>) wählen → Browserfrage „Änderungen zulassen“ bestätigen → <b>Einrichten</b>. Die Daten dieses PCs werden in den Unterordner <code>Daten</code> kopiert.</li>
-  <li><b>Jeder weitere PC:</b> <b>BadgeHub.vbs</b> vom Netzlaufwerk starten → im Willkommensdialog <b>„Gemeinsamen Datenordner verbinden“</b> wählen und auf <b>„Datenordner auswählen…“</b> klicken (oder später über das Zahnrad ⚙ oben rechts) → denselben BadgeHub-Ordner wählen. Hatte der PC schon eigene Daten, fragt BadgeHub: <i>Ordnerdaten verwenden</i> oder <i>Zusammenführen</i> (neuere Fassung gewinnt).</li>
-  <li><b>Im Alltag:</b> Nach dem Start fragt der Browser einmal, ob BadgeHub auf den Ordner zugreifen darf → <b>Zugriff erlauben</b>. Bietet der Browser „Bei jedem Besuch zulassen“ an, entfällt die Frage künftig. Oben rechts zeigt <b>● Datenordner</b> den Zustand (grün = verbunden, orange = Zugriff erlauben, rot = nicht erreichbar).</li>
+<!-- ===================================================================== -->
+<section class="chap" id="oberflaeche">
+<h2>Die Oberfläche</h2>
+<p>Oben läuft die Kopfzeile mit allen Bereichen. BadgeHub startet immer im Bereich <b>Drucken</b>, weil das im Alltag am häufigsten gebraucht wird.</p>
+<table>
+  <tr><th>Element</th><th>Funktion</th></tr>
+  <tr><td><b>Logo „BadgeHub“</b></td><td>Führt aus jedem Bereich zurück zur Übersicht aller Ausweise im Bereich Drucken.</td></tr>
+  <tr><td><b>Drucken</b></td><td>Ausweis wählen, Person wählen, drucken. Dazu Druckprotokoll, Statistik und Drucker-Einstellungen. <a href="#drucken">Mehr</a></td></tr>
+  <tr><td><b>Mitarbeiter · Dienstleister · Abteilungen</b></td><td>Personen und Abteilungen verwalten, mit Foto, Gültigkeit und Status. <a href="#mitarbeiter">Mehr</a></td></tr>
+  <tr><td><b>Vorlagen</b></td><td>Bibliothek aller Ausweisvorlagen, Vorlagen als Datei weitergeben. <a href="#vorlagen">Mehr</a></td></tr>
+  <tr><td><b>Vorlagen bearbeiten</b></td><td>Der Editor für Vorder- und Rückseite. <a href="#editor">Mehr</a></td></tr>
+  <tr><td><b>Made with ♥ in Fulda</b></td><td>Öffnet „Über BadgeHub“ mit Version, Lizenz und Links. <a href="#ueber">Mehr</a></td></tr>
+  <tr><td><b>● Datenordner</b></td><td>Erscheint, wenn ein gemeinsamer Datenordner verbunden ist: grün = verbunden, orange = Zugriff erlauben, rot = nicht erreichbar.</td></tr>
+  <tr><td><b>?</b></td><td>Öffnet diese Anleitung (auch mit <kbd>F1</kbd>).</td></tr>
+  <tr><td><b>Sonne / Mond</b></td><td>Schaltet zwischen hellem und dunklem Design um. <a href="#darstellung">Mehr</a></td></tr>
+  <tr><td><b>Zahnrad ⚙</b></td><td>Daten &amp; Einstellungen: Datenordner, Sicherung, Import/Export, Allgemein, Verknüpfung, Wartung. <a href="#einstellungen">Mehr</a></td></tr>
+</table>
+<p>Ist das Fenster schmaler als etwa 1100 Pixel, zeigt die Kopfzeile nur noch die Symbole. Fährst du mit der Maus darüber, erscheint der Name.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="drucken">
+<h2>Ausweise drucken</h2>
+<p class="lead">Drucken geht immer in zwei Schritten: erst den Ausweis (die Vorlage) wählen, dann die Person.</p>
+
+<h3 id="ausweis-waehlen">1. Ausweis wählen</h3>
+<figure>
+  <img src="img/anleitung/drucken-ausweis-waehlen.webp" alt="Übersicht aller Ausweise im Bereich Drucken" loading="lazy" width="1280" height="800">
+  <figcaption><b>Ausweis wählen:</b> Eine Spalte je Kategorie, oben die häufig gedruckten Ausweise.</figcaption>
+</figure>
+<ul>
+  <li>Jede Kategorie (z. B. Mitarbeiter, Dienstleister, Besucher) hat eine eigene Spalte mit großen Vorschaukacheln.</li>
+  <li>Ein Klick auf den Spaltenkopf klappt die Kategorie ein, die <b>Nadel</b> heftet sie nach vorne. BadgeHub merkt sich das.</li>
+  <li><b>„Häufig gedruckt“</b> zeigt die fünf Ausweise, die in den letzten 90 Tagen am meisten gedruckt wurden.</li>
+  <li>Das Suchfeld rechts durchsucht Namen und Kategorien aller Vorlagen.</li>
+  <li>Ein gewählter Ausweis bleibt auch nach Neuladen offen. <b>„Anderen Ausweis wählen“</b> oder ein Klick auf das Logo führt zurück zur Übersicht.</li>
+</ul>
+
+<h3 id="person-waehlen">2. Person wählen und drucken</h3>
+<figure>
+  <img src="img/anleitung/drucken-person.webp" alt="Person wählen und Vorschau des Ausweises" loading="lazy" width="1280" height="800">
+  <figcaption><b>Person wählen:</b> Links suchen und auswählen, rechts die Vorschau prüfen und drucken.</figcaption>
+</figure>
+<ol class="steps">
+  <li>Links nach Name oder Nummer suchen. <kbd>Enter</kbd> wählt den ersten Treffer. Mit den Reitern <b>Alle / Mitarbeiter / Dienstleister</b> und der Abteilungsauswahl grenzt du die Liste ein.</li>
+  <li>Rechts die Vorschau prüfen. Ein Klick auf die Karte zeigt die Rückseite, falls die Vorlage eine hat.</li>
+  <li><b>Ausweis drucken</b> klicken oder <kbd>Strg</kbd>+<kbd>P</kbd> drücken.</li>
+</ol>
+<p>Der Schalter <b>„Heute angelegt“</b> zeigt nur Personen, die heute neu angelegt wurden: praktisch, wenn neue Kolleginnen und Kollegen am ersten Tag ihren Ausweis bekommen. <b>„Inaktive zeigen“</b> blendet auch ausgeschiedene Personen ein.</p>
+
+<h3 id="stapeldruck">Stapeldruck</h3>
+<p>Setzt du in der Personenliste mehrere Häkchen, druckt BadgeHub alle gewählten Personen in einem Rutsch mit dem gewählten Ausweis. Stapeldruck geht auch direkt aus der Mitarbeiterliste, aus einer Abteilung (<a href="#abteilungen">Abteilungen</a>) oder für eine ganze Dienstleister-Firma.</p>
+
+<h3 id="fehlendes-foto">Fehlendes Foto</h3>
+<p>Enthält die Vorlage ein Mitarbeiterfoto und die Person hat noch keins, fragt BadgeHub vor dem Druck: <b>Foto hochladen</b>, <b>Webcam</b>, <b>Platzhalter drucken</b> oder <b>Feld leer lassen</b>.</p>
+
+<h3 id="besucher">Besucherausweise</h3>
+<figure>
+  <img src="img/anleitung/drucken-besucher.webp" alt="Besucherausweise mit fortlaufender Nummer drucken" loading="lazy" width="1280" height="800">
+  <figcaption><b>Besucherausweise:</b> Anzahl eingeben, jede Karte bekommt eine fortlaufende Nummer.</figcaption>
+</figure>
+<p>Besucherausweise sind <b>nicht personalisiert</b>: Es wird keine Person ausgewählt. Stattdessen gibst du die <b>Anzahl</b> ein, und jede Karte bekommt eine fortlaufende <b>Besuchernummer</b> (Platzhalter <code>{Besuchernummer}</code>, auch als Barcode oder QR-Code).</p>
+<ul>
+  <li>Präfix (z. B. <code>B-</code>), Stellenzahl und nächste Nummer sind einstellbar. Mit gemeinsamem Datenordner zählen alle PCs gemeinsam weiter.</li>
+  <li>Name und Firma können vorab eingetragen oder leer gelassen werden, z. B. um sie am Empfang von Hand einzutragen.</li>
+  <li>Das Druckprotokoll vermerkt jede vergebene Besuchernummer.</li>
+  <li>Ob eine Vorlage personalisiert ist, stellst du im Editor unter <b>Karte / Vorlage → Verwendung</b> ein.</li>
+</ul>
+
+<h3 id="protokoll">Druckprotokoll</h3>
+<figure>
+  <img src="img/anleitung/druckprotokoll.webp" alt="Druckprotokoll" loading="lazy" width="1280" height="800">
+  <figcaption><b>Druckprotokoll:</b> Wer hat wann was mit welcher Vorlage an welchem PC gedruckt.</figcaption>
+</figure>
+<p>Jeder Druck wird mit Zeitpunkt, Person, Art (Einzel, Stapel, Besucher, Testdruck), Vorlage samt Version, Seitenzahl, Foto-Status und „Gedruckt von“ vermerkt. Das Protokoll lässt sich durchsuchen und als CSV exportieren. Login und Passwort stehen nie im Protokoll.</p>
+<p><b>„Gedruckt von“</b> ist immer der Windows-Anmeldename und lässt sich nicht von Hand ändern. Er wird von der Verknüpfung oder den Startdateien übergeben. Den <b>PC-Namen</b> kannst du unter <b>Drucker &amp; Kalibrierung → Arbeitsplatz</b> anpassen.</p>
+
+<h3 id="statistik">Statistik</h3>
+<figure>
+  <img src="img/anleitung/statistik.webp" alt="Druckstatistik" loading="lazy" width="1280" height="800">
+  <figcaption><b>Statistik:</b> Karten pro Monat, Ranglisten und Farbbandverbrauch.</figcaption>
+</figure>
+<ul>
+  <li>Wähle Zeitraum (30 Tage bis Gesamt) und Art. BadgeHub zeigt gedruckte Karten, bedruckte Seiten (beidseitig zählt doppelt), den Durchschnitt pro Monat mit Hochrechnung und Karten pro Monat.</li>
+  <li>Ranglisten nach Abteilung oder Firma, Vorlage, Art des Drucks und Arbeitsplatz.</li>
+  <li>Trägst du in der Kachel <b>„Farbband“</b> ein, wie viele Bilder eine Farbband-Rolle laut Verpackung schafft, siehst du auch den Verbrauch und wie lange eine Rolle reicht.</li>
+  <li>Testdrucke aus dem Editor zählen nur mit, wenn das Häkchen gesetzt ist. <b>„Als CSV exportieren“</b> liefert die Zahlen pro Monat für Excel.</li>
+</ul>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="kartendrucker">
+<h2>Kartendrucker einrichten</h2>
+<p class="lead">Einmal pro PC: Treiber installieren, Druckdialog einstellen, Kalibrierkarte drucken.</p>
+
+<h3 id="treiber">Treiber und Druckeinstellungen</h3>
+<ol class="steps">
+  <li>Den Windows-Treiber deines Kartendruckers von der Webseite des Herstellers installieren.</li>
+  <li>In Windows: <i>Einstellungen → Bluetooth und Geräte → Drucker &amp; Scanner → dein Kartendrucker → Druckeinstellungen</i>. Kartengröße <b>CR80</b>, Ausrichtung passend zur Vorlage (meist <b>Querformat</b>), passendes Farbband wählen (z. B. YMCKO).</li>
+  <li>Für gestochen scharfen schwarzen Text im Treiber, falls vorhanden, die <b>Schwarz-Extraktion</b> (oft „Black Extraction“, für das schwarze K-Panel) einschalten und die Schwarz-Optimierung auf <b>Text</b> stellen.</li>
+  <li>In BadgeHub einen Ausweis drucken. Im Druckdialog von Edge oder Chrome einmalig einstellen: deinen <b>Kartendrucker</b>, unter „Weitere Einstellungen“ <b>Ränder: Keine</b>, <b>Skalierung: Standard (100 %)</b>, <b>Kopf- und Fußzeilen: aus</b>. Der Browser merkt sich das.</li>
+</ol>
+
+<h3 id="kalibrierung">Kalibrierung und Druckposition</h3>
+<figure>
+  <img src="img/anleitung/drucker-kalibrierung.webp" alt="Drucker und Kalibrierung" loading="lazy" width="1280" height="800">
+  <figcaption><b>Drucken → Drucker &amp; Kalibrierung:</b> Versatz, Druckqualität, beidseitiger Druck und Arbeitsplatz.</figcaption>
+</figure>
+<ol class="steps">
+  <li><b>Drucken → Drucker &amp; Kalibrierung → Kalibrierkarte drucken.</b> Der schwarze Rahmen liegt 1 mm, der rote 2 mm vom Kartenrand.</li>
+  <li>Sitzen die Rahmen nicht gleichmäßig, den <b>Versatz X/Y in mm</b> eintragen (nach rechts bzw. unten = positiv) und erneut prüfen. Für die Rückseite gibt es bei Bedarf einen eigenen Versatz.</li>
+  <li>Bleiben beim randlosen Druck weiße Kanten, hilft <b>Überfüllung</b> 0,3 bis 0,5 mm. <b>Skalierung</b> bleibt normalerweise bei 100 %.</li>
+  <li>Liegt der Druck auf dem Kopf: <b>Druck um 180° drehen</b> oder nur <b>die Rückseite um 180° drehen</b>.</li>
+</ol>
+<p>Versatz und Kalibrierung gelten nur für den jeweiligen PC, weil jeder Drucker etwas anders druckt.</p>
+
+<h3 id="druckqualitaet">Druckqualität</h3>
+<ul>
+  <li><b>Schwarz gestochen scharf drucken</b> (empfohlen): Dunkle Schrift und Linien werden reines Schwarz. Viele Kartendrucker drucken nur reines Schwarz mit dem schwarzen K-Panel, Grau würde aus Farbe gemischt und wirkt leicht verschoben.</li>
+  <li><b>Text, Barcodes und QR-Codes als Vektor an den Drucker senden</b> (empfohlen): Schrift und Codes zeichnet der Treiber selbst in voller Auflösung, so scharf wie mit Herstellersoftware. Fotos und Bilder bleiben unverändert.</li>
+</ul>
+
+<h3 id="wendedruck">Beidseitig drucken</h3>
+<p>Ob dein Drucker beidseitig drucken kann (Wendemodul), steht im Datenblatt oder auf dem Typenschild. Bei vielen Modellen verrät es die Teilenummer.</p>
+<ul>
+  <li><b>Drucker mit Wendemodul:</b> Im Treiber den beidseitigen Druck einschalten (oft „Print on both sides“ oder „Duplex“). BadgeHub schickt Vorder- und Rückseite als zwei Seiten.</li>
+  <li><b>Einseitiger Drucker:</b> Unter Drucken → Drucker &amp; Kalibrierung <b>„Drucker druckt nur einseitig“</b> anhaken (gilt nur für diesen PC). BadgeHub druckt dann erst alle Vorderseiten und fordert dich auf, die Karten über die <b>lange Kante</b> zu wenden und wieder einzulegen. Danach druckt es die Rückseiten.</li>
+  <li>Beim Stapeldruck zeigt der Dialog die Reihenfolge. Liegt der Stapel verkehrt herum, den Haken <b>„umgekehrte Reihenfolge“</b> setzen (wird gemerkt). Steht die Rückseite auf dem Kopf: <b>„Nur die Rückseite um 180° drehen“</b>.</li>
+</ul>
+
+<h3 id="direktdruck">Ohne Druckdialog drucken (Direktdruck)</h3>
+<ol class="steps">
+  <li>Den Kartendrucker in Windows als <b>Standarddrucker</b> festlegen.</li>
+  <li>Eine Verknüpfung mit der Variante <b>„Direktdruck“</b> anlegen (Zahnrad ⚙ → Verknüpfung; das Ziel endet dann auf <code>--kiosk-printing</code>) oder <code>BadgeHub (Direktdruck).vbs</code> verwenden.</li>
+  <li>Edge vorher komplett schließen (alle Fenster, auch im Infobereich) und BadgeHub über diese Verknüpfung starten. Dann geht jeder Druck sofort an den Standarddrucker.</li>
+</ol>
+<p>Greift es nicht, in Edge unter <i>Einstellungen → System und Leistung</i> den <b>Startup-Boost</b> ausschalten.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="mitarbeiter">
+<h2>Mitarbeiter verwalten</h2>
+<figure>
+  <img src="img/anleitung/mitarbeiter.webp" alt="Mitarbeiterverwaltung" loading="lazy" width="1280" height="800">
+  <figcaption><b>Mitarbeiter:</b> Links die Abteilungen, in der Mitte die Liste, rechts die Detailspalte mit Ausweisvorschau.</figcaption>
+</figure>
+<ul>
+  <li><b>Links</b> die Abteilungen: Ein Klick filtert die Liste, die Zahl zeigt, wie viele Personen darin sind.</li>
+  <li><b>„Nur aktive“</b> ist beim Start an und blendet ausgeschiedene Personen aus. <b>„Heute angelegt“</b> zeigt nur heute neu angelegte.</li>
+  <li><kbd>↑</kbd> <kbd>↓</kbd> blättern durch die Liste, ein Doppelklick öffnet die Person zum Bearbeiten.</li>
+  <li><b>Rechts</b> in der Detailspalte: Ausweis wählen (BadgeHub merkt sich die Wahl), Vorschau (Klick zeigt die Rückseite) und <b>„Ausweis drucken“</b> direkt, ohne in den Bereich Drucken zu wechseln. Darunter die Daten der Person und ihr Druckverlauf.</li>
+  <li><b>Häkchen</b> in der Liste öffnen unten eine Leiste für Stapeldruck, Abteilung ändern, „ausgeschieden“ setzen oder löschen.</li>
+</ul>
+
+<h3 id="mitarbeiter-anlegen">Mitarbeiter anlegen und bearbeiten</h3>
+<figure>
+  <img src="img/anleitung/mitarbeiter-formular.webp" alt="Formular Mitarbeiter bearbeiten" loading="lazy" width="1280" height="800">
+  <figcaption><b>Mitarbeiter bearbeiten:</b> Stammdaten, Foto und Zugangsdaten.</figcaption>
+</figure>
+<p><b>„Neuer Mitarbeiter“</b> öffnet das Formular: Vorname, Nachname, Mitarbeiternummer, Abteilung, Eintrittsdatum, Gültig bis, Status, Firma (z. B. Unterfirma), Funktion, Zugangsdaten und eine Notiz. <b>„Speichern &amp; drucken“</b> speichert und druckt den Ausweis sofort.</p>
+
+<h3 id="foto">Foto aufnehmen</h3>
+<ul>
+  <li><b>Foto hochladen:</b> Bilddatei auswählen (JPG oder PNG).</li>
+  <li><b>Webcam:</b> Foto direkt mit der Kamera des PCs aufnehmen.</li>
+  <li><b>Aus Zwischenablage:</b> Ein kopiertes Bild mit <kbd>Strg</kbd>+<kbd>V</kbd> einfügen.</li>
+  <li>Danach den Ausschnitt <b>zuschneiden</b>. Das Foto lässt sich jederzeit ersetzen oder entfernen.</li>
+</ul>
+
+<h3 id="csv">Import aus Excel (CSV)</h3>
+<p>Unten links in der Mitarbeiterliste: <b>CSV importieren</b> bzw. <b>CSV exportieren</b>. In Excel als „CSV (Trennzeichen-getrennt)“ speichern. Trennzeichen ist das Semikolon. Die Kopfzeile darf diese Spalten enthalten (Reihenfolge egal, übliche andere Namen wie „Personalnummer“ werden erkannt):</p>
+<p><code>Mitarbeiternummer;Vorname;Nachname;Abteilung;Eintrittsdatum;GueltigBis;Status;Firma;Funktion;Login;Passwort</code></p>
+<ul>
+  <li>Unbekannte Abteilungen werden automatisch angelegt.</li>
+  <li>Vorhandene Mitarbeiter (gleiche Nummer) werden aktualisiert, Fotos bleiben erhalten. Leere Zellen bei Login und Passwort überschreiben nichts.</li>
+  <li>Datumsangaben im Format <code>TT.MM.JJJJ</code>.</li>
+</ul>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="dienstleister">
+<h2>Dienstleister</h2>
+<figure>
+  <img src="img/anleitung/dienstleister.webp" alt="Dienstleisterverwaltung" loading="lazy" width="1280" height="800">
+  <figcaption><b>Dienstleister:</b> Firmen-Filter über der Liste, rechts Firmenanschrift und restliche Gültigkeit.</figcaption>
+</figure>
+<p>Aufgebaut wie die Mitarbeiter, statt Abteilungen gibt es <b>Firmen-Filterknöpfe</b> über der Liste.</p>
+<ul>
+  <li>Felder: Firma (Pflicht), Einsatzbereich, Ansprechpartner, Firmenanschrift und Telefon, gültig ab und gültig bis.</li>
+  <li><b>Gültig bis</b> ist Pflicht, mit Schnellknöpfen (+1 Woche … Jahresende). Oder der Haken <b>„unbegrenzt gültig“</b>: Auf dem Ausweis steht dann „Unbegrenzt gültig“, in der CSV „unbegrenzt“.</li>
+  <li>Ausweisnummern werden automatisch fortlaufend vergeben (DL-0001, DL-0002 …).</li>
+  <li>Bei einer bekannten Firma übernimmt BadgeHub die Anschrift automatisch. Ändert sie sich, bietet BadgeHub an, sie bei allen Dienstleistern dieser Firma zu aktualisieren.</li>
+  <li>Bei gewählter Firma druckt <b>„Ganze Firma drucken“</b> alle aktiven Ausweise der Firma.</li>
+  <li>Stapelleiste: Gültig bis setzen, unbegrenzt setzen, beenden, löschen. Eigener CSV-Import und -Export mit den Spalten <code>Ausweisnummer;Vorname;Nachname;Firma;Ansprechpartner;Einsatzbereich;FirmaStrasse;FirmaPLZOrt;FirmaTelefon;GueltigAb;GueltigBis;Status</code>.</li>
+</ul>
+<p>Die Vorlage <b>„Dienstleister-Ausweis (Firmenadresse)“</b> zeigt oben links „Mitarbeiter der Firma:“ mit Name, Anschrift und Telefon der Firma.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="abteilungen">
+<h2>Abteilungen</h2>
+<figure>
+  <img src="img/anleitung/abteilungen.webp" alt="Abteilungen mit Handlungsbedarf" loading="lazy" width="1280" height="800">
+  <figcaption><b>Abteilungen:</b> Rechts der Handlungsbedarf der gewählten Abteilung und die Drucke der letzten 12 Monate.</figcaption>
+</figure>
+<ul>
+  <li>Liste mit Suche nach Name oder Kürzel. Jede Abteilung hat <b>Name, Kürzel und Farbe</b>. Die Farbe kann auf Ausweisen verwendet werden.</li>
+  <li>Rechts der <b>Handlungsbedarf</b>: aktive, ausgeschiedene, ohne Foto, noch nie gedruckt, Ausweis läuft ab. Ein Klick auf eine Zeile öffnet die Mitarbeiterliste genau mit diesem Filter.</li>
+  <li>Darunter die Drucke der letzten 12 Monate, dann <b>Stapeldruck</b>, Bearbeiten und Löschen.</li>
+  <li>Umbenennen wirkt sofort für alle Mitarbeiter. Löschen geht nur, wenn die Abteilung leer ist.</li>
+</ul>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="vorlagen">
+<h2>Vorlagenbibliothek</h2>
+<figure>
+  <img src="img/anleitung/vorlagen.webp" alt="Vorlagenbibliothek" loading="lazy" width="1280" height="800">
+  <figcaption><b>Vorlagen:</b> Alle Ausweise mit Kategorien und Vorschau.</figcaption>
+</figure>
+<ul>
+  <li>Links die <b>Kategorien</b> (frei wählbar, z. B. Mitarbeiter, Unterfirmen, Dienstleister, Besucher).</li>
+  <li>Jede Vorlage lässt sich <b>bearbeiten, duplizieren, umbenennen, löschen</b> und als <code>.ausweis</code>-Datei <b>herunterladen</b>, z. B. um sie per E-Mail zu verschicken. Bilder und Logo sind in der Datei enthalten.</li>
+  <li><b>„Vorlage laden…“</b> oder Datei ins Fenster ziehen liest eine Vorlage ein. Vorher zeigt BadgeHub eine Vorschau. Gibt es schon eine gleichnamige Vorlage, wählst du <b>Ersetzen</b> oder <b>Als Kopie</b>.</li>
+  <li>Mit Häkchen mehrere Vorlagen als <b>Paket</b> (<code>.ausweispaket</code>) exportieren.</li>
+  <li>Jede Vorlage hat eine <b>Versionsnummer</b> und ein Änderungsdatum. Die Version steht auch im Druckprotokoll.</li>
+</ul>
+<p>Mitgeliefert werden u. a. „Mitarbeiter-Ausweis“, „Mitarbeiter-Ausweis mit Zugang“, „Dienstleister-Ausweis“, „Dienstleister-Ausweis (Firmenadresse)“, „Besucherausweis“ und ein Hochformat-Ausweis für Unterfirmen. Alle verwenden die erfundene „Musterwerk GmbH“ und lassen sich frei anpassen.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="editor">
+<h2>Vorlagen bearbeiten (Editor)</h2>
+<figure>
+  <img src="img/anleitung/editor.webp" alt="Vorlagen-Editor" loading="lazy" width="1280" height="800">
+  <figcaption><b>Editor:</b> Links Elemente und Ebenen, in der Mitte die Karte, rechts die Eigenschaften des gewählten Elements.</figcaption>
+</figure>
+
+<h3 id="logo">Logo einsetzen (einmalig)</h3>
+<ol class="steps">
+  <li><b>Vorlagen bearbeiten</b> → oben Vorlage „Mitarbeiter-Ausweis“ wählen.</li>
+  <li>Auf das gestrichelte Feld <b>„Logo – Bild einfügen“</b> doppelklicken (oder anklicken → rechts „Bild wählen…“) und die Logo-Datei auswählen. Ideal ist ein PNG mit transparentem Hintergrund.</li>
+  <li><b>Speichern</b> klicken. Die Vorlage bekommt automatisch eine neue Versionsnummer.</li>
+</ol>
+<p>Das Gleiche machst du bei den anderen Vorlagen. Tipp: Logo einmal einsetzen, dann mit <kbd>Strg</kbd>+<kbd>C</kbd> kopieren und in der nächsten Vorlage mit <kbd>Strg</kbd>+<kbd>V</kbd> einfügen.</p>
+
+<h3 id="elemente">Elemente</h3>
+<table>
+  <tr><th>Element</th><th>Wofür</th></tr>
+  <tr><td><b>Text</b></td><td>Fester Text oder Text mit Platzhaltern. Schrift, Größe in pt, fett/kursiv, Farbe, Ausrichtung, automatisches Verkleinern bei langen Namen.</td></tr>
+  <tr><td><b>Platzhalter</b></td><td>Fügt einen Text mit einem Platzhalter wie <code>{Vorname}</code> ein (Liste <a href="#platzhalter">unten</a>).</td></tr>
+  <tr><td><b>Mitarbeiterfoto</b></td><td>Größe, Position, Form (eckig, abgerundet, rund) und Rahmen. Beim Druck kommt automatisch das Foto der Person hinein.</td></tr>
+  <tr><td><b>Bild / Logo</b></td><td>Beliebiges Bild, z. B. Firmenlogo oder Unterschrift.</td></tr>
+  <tr><td><b>Rechteck, Kreis, Linie</b></td><td>Flächen, Balken und Trennlinien, auch in der Abteilungsfarbe.</td></tr>
+  <tr><td><b>Barcode</b></td><td>Z. B. CODE128 oder EAN, Inhalt mit Platzhaltern (z. B. <code>{Mitarbeiternummer}</code>).</td></tr>
+  <tr><td><b>QR-Code</b></td><td>Beliebiger Inhalt mit Platzhaltern, Umlaute werden korrekt kodiert.</td></tr>
+</table>
+<ul>
+  <li><b>Ebenen</b> (links unten): Reihenfolge ändern, ausblenden (Auge) und sperren (Schloss).</li>
+  <li><b>Raster</b>, <b>Einrasten</b> und <b>Sicherheitsrand</b> helfen beim Ausrichten. Der Sicherheitsrand zeigt eine Hilfslinie, die nicht gedruckt wird (Standard 0 mm, einstellbar unter Zahnrad → Allgemein).</li>
+  <li><b>Vorschau mit:</b> Zeigt die Karte mit Beispieldaten oder mit einer echten Person. <b>Testdruck</b> druckt die aktuelle Vorlage.</li>
+  <li>Unter <b>Karte / Vorlage</b> (nichts ausgewählt): Name, Kategorie, Beschreibung, <b>Format</b> (Quer- oder Hochformat), <b>Verwendung</b> (personalisiert oder Besucherausweis), <b>Rückseite</b> an/aus und der Hintergrund (Farbe oder Bild).</li>
+  <li>Verlässt du den Editor mit ungespeicherten Änderungen, fragt BadgeHub: Speichern oder Verwerfen.</li>
+</ul>
+
+<h3 id="mehrfachauswahl">Mehrfachauswahl</h3>
+<p>Mit <kbd>Strg</kbd>- oder <kbd>Umschalt</kbd>-Klick (auf der Karte und in den Ebenen), mit einem Auswahlrahmen auf freier Fläche oder mit <kbd>Strg</kbd>+<kbd>A</kbd> wählst du mehrere Elemente. Sie lassen sich gemeinsam verschieben, ausrichten, verteilen, über die Eckgriffe skalieren, kopieren oder löschen.</p>
+
+<h3 id="platzhalter">Platzhalter</h3>
+<p>Platzhalter in geschweiften Klammern werden beim Druck durch die Daten der Person ersetzt. Sie funktionieren in Texten, Barcodes und QR-Codes.</p>
+<table>
+  <tr><th>Platzhalter</th><th>Wird ersetzt durch</th></tr>
+  <tr><td><code>{Vorname}</code> <code>{Nachname}</code> <code>{Name}</code></td><td>Vorname, Nachname, beides zusammen</td></tr>
+  <tr><td><code>{Mitarbeiternummer}</code></td><td>Mitarbeiter- bzw. Ausweisnummer</td></tr>
+  <tr><td><code>{Abteilung}</code> <code>{AbteilungKuerzel}</code></td><td>Name bzw. Kürzel der Abteilung</td></tr>
+  <tr><td><code>{Eintrittsdatum}</code> <code>{Ausstellungsdatum}</code></td><td>Eintritt bzw. Druckdatum</td></tr>
+  <tr><td><code>{GueltigAb}</code> <code>{GueltigBis}</code></td><td>Gültigkeit (bei Dienstleistern ggf. „Unbegrenzt gültig“)</td></tr>
+  <tr><td><code>{Datum}</code></td><td>Wählbar: Eintrittsdatum, Ausstellungsdatum oder Gültig bis. Im Editor das Feld anklicken und rechts unter <b>„{Datum} zeigt“</b> wählen.</td></tr>
+  <tr><td><code>{Firma}</code> <code>{Funktion}</code> <code>{Status}</code></td><td>Firma (Unterfirma oder Dienstleister), Funktion/Position, Status</td></tr>
+  <tr><td><code>{Einsatzbereich}</code> <code>{Ansprechpartner}</code></td><td>Nur Dienstleister</td></tr>
+  <tr><td><code>{FirmaAdresse}</code></td><td>Firma mit Anschrift und Telefon, mehrzeilig (Dienstleister)</td></tr>
+  <tr><td><code>{FirmaAnschrift}</code> <code>{FirmaStrasse}</code> <code>{FirmaOrt}</code> <code>{FirmaTelefon}</code></td><td>Teile der Firmenanschrift</td></tr>
+  <tr><td><code>{Besuchernummer}</code></td><td>Fortlaufende Nummer bei Besucherausweisen</td></tr>
+  <tr><td><code>{Zugangsdaten}</code> <code>{Login}</code> <code>{Passwort}</code></td><td>Login und Passwort für Barcode oder QR-Code (<a href="#zugang">siehe unten</a>)</td></tr>
+</table>
+
+<h3 id="editor-tastatur">Tastatur im Editor</h3>
+<table>
+  <tr><th>Taste</th><th>Wirkung</th></tr>
+  <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Gewählte Elemente verschieben, mit <kbd>Umschalt</kbd> in 5-mm-Schritten</td></tr>
+  <tr><td><kbd>Entf</kbd></td><td>Löschen</td></tr>
+  <tr><td><kbd>Strg</kbd>+<kbd>D</kbd></td><td>Duplizieren</td></tr>
+  <tr><td><kbd>Strg</kbd>+<kbd>C</kbd> / <kbd>Strg</kbd>+<kbd>V</kbd></td><td>Kopieren / Einfügen</td></tr>
+  <tr><td><kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Strg</kbd>+<kbd>Y</kbd></td><td>Rückgängig / Wiederholen</td></tr>
+  <tr><td><kbd>Strg</kbd>+<kbd>A</kbd></td><td>Alle Elemente auswählen</td></tr>
+  <tr><td><kbd>Umschalt</kbd> beim Skalieren / Drehen</td><td>Seitenverhältnis halten / in 15°-Schritten drehen</td></tr>
+</table>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="zugang">
+<h2>Login und Passwort als Barcode</h2>
+<p>Ausweise können die Zugangsdaten für die Anmeldung am PC oder an einer Maschine als Barcode oder QR-Code tragen. Ein Scanner „tippt“ sie dann ein.</p>
+<ol class="steps">
+  <li>Im Mitarbeiter-Formular im Block <b>„Zugangsdaten“</b> Login und Passwort eintragen. Bleibt das Passwort leer, gilt das <b>Standard-Passwort</b> unter Zahnrad → Allgemein → „Zugangsdaten“.</li>
+  <li>Dort legst du auch fest, was der Scanner tippt, standardmäßig <b>Login, Tab, Passwort, Enter</b>. Die Vorschauzeile zeigt das Ergebnis. Standard-Passwort und Format gelten für alle PCs am Datenordner.</li>
+  <li>Mit einer Vorlage drucken, die den Platzhalter <code>{Zugangsdaten}</code> in einem Barcode oder QR-Code enthält (einzeln auch <code>{Login}</code> und <code>{Passwort}</code>). Die mitgelieferte Vorlage <b>„Mitarbeiter-Ausweis mit Zugang“</b> hat ihn als Barcode auf der Rückseite.</li>
+</ol>
+<figure class="half">
+  <img src="img/anleitung/einstellungen-allgemein.webp" alt="Allgemeine Einstellungen mit Zugangsdaten" loading="lazy" width="1280" height="591">
+  <figcaption><b>Zahnrad → Allgemein:</b> Sicherheitsrand, Export-Erinnerung und das Format der Zugangsdaten.</figcaption>
+</figure>
+<ul>
+  <li>Fehlt der Login, warnt BadgeHub vor dem Druck.</li>
+  <li>Ein CODE128-Barcode wird mit jedem Zeichen breiter: Login und Passwort zusammen sollten unter etwa 30 Zeichen bleiben, sonst besser einen QR-Code nehmen.</li>
+  <li>Ob Tab und Enter ankommen, hängt von der Einstellung des Scanners ab. Prüf das einmal mit einem Testausweis.</li>
+  <li>Im Druckprotokoll stehen nie Login oder Passwort, nur ob Zugangsdaten gedruckt wurden.</li>
+</ul>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="datenordner">
+<h2>Gemeinsamer Datenordner (mehrere PCs)</h2>
+<p class="lead">Liegt BadgeHub auf einem Netzlaufwerk, arbeiten alle PCs mit denselben Mitarbeitern, Dienstleistern, Fotos, Abteilungen, Vorlagen und demselben Druckprotokoll. Nichts muss hin- und herkopiert werden.</p>
+<figure>
+  <img src="img/anleitung/einstellungen-datenspeicher.webp" alt="Reiter Datenspeicher" loading="lazy" width="1280" height="544">
+  <figcaption><b>Zahnrad → Datenspeicher:</b> Datenordner verbinden oder einrichten und den Bestand prüfen.</figcaption>
+</figure>
+<ol class="steps">
+  <li><b>Erster PC:</b> Zahnrad ⚙ → Reiter <b>Datenspeicher</b> → <b>Datenordner verbinden oder einrichten…</b> → im Auswahlfenster den <b>BadgeHub-Ordner</b> (der mit <code>index.html</code>) wählen → Browserfrage „Änderungen zulassen“ bestätigen → <b>Einrichten</b>. Die Daten dieses PCs werden in den Unterordner <code>Daten</code> kopiert.</li>
+  <li><b>Jeder weitere PC:</b> BadgeHub vom Netzlaufwerk starten → im Willkommensdialog <b>„Gemeinsamen Datenordner verbinden“</b> → <b>„Datenordner auswählen…“</b> (oder später über das Zahnrad) → denselben Ordner wählen. Hatte der PC schon eigene Daten, fragt BadgeHub: <i>Ordnerdaten verwenden</i> oder <i>Zusammenführen</i> (die neuere Fassung gewinnt).</li>
+  <li><b>Im Alltag:</b> Nach dem Start fragt der Browser einmal, ob BadgeHub auf den Ordner zugreifen darf → <b>Zugriff erlauben</b>. Bietet der Browser „Bei jedem Besuch zulassen“ an, entfällt die Frage künftig.</li>
 </ol>
 <ul>
-  <li>Änderungen anderer PCs erscheinen nach spätestens etwa 10 Sekunden. Jeder Datensatz ist eine eigene Datei: Wer verschiedene Mitarbeiter bearbeitet, kommt sich nicht in die Quere.</li>
-  <li>Speichern zwei Personen dieselbe Vorlage, fragt BadgeHub beim zweiten Speichern: <i>Überschreiben</i> oder <i>Als Kopie speichern</i>. Bei Mitarbeitern gilt die zuletzt gespeicherte Fassung.</li>
+  <li>Änderungen anderer PCs erscheinen nach spätestens etwa 10 Sekunden. Jeder Datensatz ist eine eigene Datei: Wer verschiedene Personen bearbeitet, kommt sich nicht in die Quere.</li>
+  <li>Speichern zwei Personen gleichzeitig dieselbe Vorlage, fragt BadgeHub beim zweiten Speichern: <i>Überschreiben</i> oder <i>Als Kopie speichern</i>. Bei Personen gilt die zuletzt gespeicherte Fassung.</li>
   <li>Ist das Netzlaufwerk kurz weg, arbeitet BadgeHub mit der lokalen Kopie weiter und trägt die Änderungen nach, sobald der Ordner wieder erreichbar ist.</li>
-  <li>Jeden Tag legt BadgeHub in <code>Daten\sicherungen</code> eine Komplettsicherung ab (14 Tage). Wiederherstellen: Zahnrad ⚙ → Reiter <b>Sicherung</b> → bei der gewünschten Sicherung <b>Wiederherstellen</b> → <b>Ersetzen</b>.</li>
-  <li>Drucker-Versatz und Kalibrierung bleiben pro PC (jeder Drucker ist etwas anders). Gemeinsam sind Kategorien und die Zähler der Besuchernummern.</li>
-  <li><b>Update:</b> Neue BadgeHub-Version einfach über den Ordner kopieren. Den Unterordner <code>Daten</code> dabei nicht löschen.</li>
-  <li>Zugriff regeln Sie über die Ordnerrechte auf dem Netzlaufwerk: Wer den Ordner nicht lesen und schreiben darf, kann BadgeHub nicht nutzen.</li>
+  <li>Jeden Tag legt BadgeHub in <code>Daten\sicherungen</code> eine Komplettsicherung ab und hebt sie 14 Tage auf.</li>
+  <li>Versatz und Kalibrierung bleiben pro PC. Gemeinsam sind z. B. Kategorien, Zugangsdaten-Format und die Zähler der Besuchernummern.</li>
+  <li>Wer BadgeHub benutzen darf, regelst du über die Ordnerrechte auf dem Netzlaufwerk.</li>
 </ul>
+</section>
 
-<h2>6. Daten per Datei austauschen (ohne gemeinsamen Ordner)</h2>
-<p>Nur nötig, wenn kein gemeinsamer Datenordner verwendet wird. Dann hat jeder PC seinen eigenen Bestand, und der Abgleich läuft per Datei:</p>
-<ol>
-  <li>PC A: <b>⚙ (Zahnrad oben rechts) → Reiter 🔄 Import &amp; Export → Exportieren…</b> → es entsteht eine <code>.badgehub</code>-Datei. Mit Haken <b>„Alles (Komplettsicherung)“</b> ist alles drin; ohne Haken wählen Sie aus (Fotos, Vorlagen, nur aktive Personen).</li>
-  <li>Datei per USB-Stick oder E-Mail zu PC B bringen.</li>
-  <li>PC B: <b>Importieren…</b> (oder Datei ins Fenster ziehen). Die Vorschau zeigt <i>neu</i>, <i>aktualisiert</i>, <i>Konflikte</i>.
-    <ul>
-      <li><b>Zusammenführen:</b> Abgleich über die Mitarbeiternummer, der neuere Änderungsstand gewinnt. Bei Konflikten (lokal neuer) bleibt der lokale Stand, außer Sie haken ihn an.</li>
-      <li><b>Ersetzen:</b> Bestand auf PC B wird komplett durch die Datei ersetzt.</li>
-    </ul></li>
-  <li>Vor jedem Import legt BadgeHub automatisch eine Sicherung an; sie lässt sich unter „Automatische Sicherungen“ wiederherstellen.</li>
-</ol>
-<p><b>CSV aus Excel:</b> Kopfzeile <code>Mitarbeiternummer;Vorname;Nachname;Abteilung;Eintrittsdatum;GueltigBis;Status;Firma;Funktion</code>. Unbekannte Abteilungen werden angelegt, vorhandene Mitarbeiter (gleiche Nummer) aktualisiert, Fotos bleiben erhalten.</p>
+<!-- ===================================================================== -->
+<section class="chap" id="sicherung">
+<h2>Sicherung, Export und Import</h2>
 
-<p><b>Hell oder dunkel:</b> Der Knopf mit Sonne bzw. Mond oben rechts (neben dem Zahnrad ⚙) schaltet zwischen hellem und dunklem Design um. Die Wahl merkt sich BadgeHub pro PC. Solange nichts gewählt wurde, folgt BadgeHub der Windows-Einstellung (Einstellungen → Personalisierung → Farben). Die Ausweise selbst, ihre Vorschau und der Druck bleiben immer in den Originalfarben.</p>
-
-<h2>7. Ordnerinhalt</h2>
+<h3 id="sicherungen">Sicherungen</h3>
+<figure>
+  <img src="img/anleitung/einstellungen-sicherung.webp" alt="Reiter Sicherung" loading="lazy" width="1280" height="388">
+  <figcaption><b>Zahnrad → Sicherung:</b> Sicherung als Datei, tägliche Sicherungen im Datenordner und automatische Sicherungen vor jedem Import.</figcaption>
+</figure>
 <ul>
-  <li><code>index.html</code> – die App</li>
-  <li><code>BadgeHub.vbs</code> – Start im eigenen Fenster per Skript (nur wo VBScript erlaubt ist; sonst Desktop-Verknüpfung, Abschnitt 1)</li>
-  <li><code>BadgeHub (Direktdruck).vbs</code> – wie oben, aber Druck ohne Druckdialog direkt an den Standarddrucker</li>
-  <li><code>Verknuepfung anlegen.vbs</code> – legt die Verknüpfung „BadgeHub“ mit Herz-Symbol auf Desktop und Startmenü an</li>
-  <li><code>BadgeHub (ohne VBScript).cmd</code> – Ersatz-Start, falls VBScript abgeschaltet ist (Direktdruck: Parameter <code>/direktdruck</code>)</li>
-  <li><code>Daten/</code> – gemeinsamer Datenordner (wird beim Einrichten gefüllt; bei Updates nicht löschen)</li>
-  <li><code>LICENSE.txt</code> – Lizenz (MIT, © 2026 Stephan Beier). Freie Nutzung, Änderung und Weitergabe, solange Copyright-Hinweis und Lizenztext erhalten bleiben.</li>
-  <li><code>img/</code> – Programm-Icon (<code>icon.svg</code>, <code>icon-klein.svg</code> für kleine Größen, <code>icon-256.png</code>, <code>icon.ico</code> für Verknüpfungen)</li>
-  <li><code>css/</code>, <code>js/</code>, <code>lib/</code> – Programmdateien (lib enthält JsBarcode und QR-Code-Generator, MIT-Lizenz)</li>
+  <li><b>Sicherung als Datei:</b> Exportiert alles in eine <code>.badgehub</code>-Datei (Mitarbeiter, Dienstleister, Fotos, Abteilungen, Vorlagen, Einstellungen, Protokoll).</li>
+  <li><b>Tägliche Sicherungen im Datenordner:</b> Mit <b>Wiederherstellen</b> → <b>Ersetzen</b> holst du einen früheren Stand zurück.</li>
+  <li><b>Automatische Sicherungen:</b> Vor jedem Import legt BadgeHub selbst eine Sicherung an.</li>
+  <li>Ohne Datenordner erinnert BadgeHub nach 7 Tagen an eine Sicherung (einstellbar unter Allgemein).</li>
 </ul>
-<p style="margin-top:40px;text-align:center;color:#6a7686;font-size:13px">Made with <span style="color:#e25555">♥</span> in Fulda · Version 2.3 · © 2026 Stephan Beier (stbkde) · MIT-Lizenz<br><small>Ein Klick auf „Made with ♥ in Fulda“ oben in BadgeHub öffnet „Über BadgeHub“.</small></p>
+
+<h3 id="export">Daten zwischen PCs austauschen (ohne Datenordner)</h3>
+<figure class="half">
+  <img src="img/anleitung/export-dialog.webp" alt="Dialog Exportieren" loading="lazy" width="1280" height="800">
+  <figcaption><b>Exportieren:</b> Mit Haken „Alles“ entsteht eine Komplettsicherung, ohne Haken wählst du aus.</figcaption>
+</figure>
+<ol class="steps">
+  <li><b>PC A:</b> Zahnrad ⚙ → Reiter <b>Import &amp; Export</b> → <b>Exportieren…</b>. Mit Haken <b>„Alles (Komplettsicherung)“</b> ist alles drin. Ohne Haken wählst du aus (Fotos, Vorlagen, nur aktive Personen).</li>
+  <li>Die <code>.badgehub</code>-Datei per USB-Stick oder E-Mail zu PC B bringen.</li>
+  <li><b>PC B:</b> <b>Importieren…</b> oder die Datei einfach ins Fenster ziehen. Die Vorschau zeigt <i>neu</i>, <i>aktualisiert</i> und <i>Konflikte</i>.
+    <ul>
+      <li><b>Zusammenführen:</b> Abgleich über die Mitarbeiternummer, der neuere Stand gewinnt. Bei Konflikten (lokal neuer) bleibt der lokale Stand, außer du hakst ihn an.</li>
+      <li><b>Ersetzen:</b> Der Bestand auf PC B wird komplett durch die Datei ersetzt.</li>
+    </ul></li>
+</ol>
+<figure class="half">
+  <img src="img/anleitung/einstellungen-import-export.webp" alt="Reiter Import und Export" loading="lazy" width="1280" height="389">
+  <figcaption><b>Zahnrad → Import &amp; Export:</b> .badgehub-Dateien und CSV aus Excel.</figcaption>
+</figure>
+<p>Ältere <code>.badgeflow</code>-Dateien (früherer Programmname) lassen sich weiterhin importieren.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="einstellungen">
+<h2>Daten &amp; Einstellungen im Überblick</h2>
+<p>Das Zahnrad ⚙ oben rechts öffnet die Einstellungen mit sechs Reitern:</p>
+<table>
+  <tr><th>Reiter</th><th>Inhalt</th></tr>
+  <tr><td><b>Datenspeicher</b></td><td>Gemeinsamen Datenordner verbinden, Status, jetzt abgleichen, trennen. Bestand und belegter Speicher. <a href="#datenordner">Mehr</a></td></tr>
+  <tr><td><b>Sicherung</b></td><td>Sicherung herunterladen, tägliche Sicherungen wiederherstellen. <a href="#sicherungen">Mehr</a></td></tr>
+  <tr><td><b>Import &amp; Export</b></td><td>.badgehub-Dateien und CSV. <a href="#export">Mehr</a></td></tr>
+  <tr><td><b>Allgemein</b></td><td>Sicherheitsrand im Editor, Export-Erinnerung, Standard-Passwort und Format der Zugangsdaten. <a href="#zugang">Mehr</a></td></tr>
+  <tr><td><b>Verknüpfung</b></td><td>Desktop-Verknüpfung herunterladen oder von Hand anlegen. <a href="#verknuepfung">Mehr</a></td></tr>
+  <tr><td><b>Wartung</b></td><td>Mitgelieferte Vorlagen wieder hinzufügen, Beispieldaten löschen, alles zurücksetzen.</td></tr>
+</table>
+<figure class="half">
+  <img src="img/anleitung/einstellungen-wartung.webp" alt="Reiter Wartung" loading="lazy" width="1280" height="374">
+  <figcaption><b>Zahnrad → Wartung:</b> Beispieldaten mit einem Klick wieder löschen.</figcaption>
+</figure>
+<div class="box warn"><b>Achtung beim Zurücksetzen</b>„Alles zurücksetzen“ löscht alle Daten und Einstellungen auf diesem PC. Leg vorher eine <a href="#sicherungen">Sicherung</a> an.</div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="darstellung">
+<h2>Hell und dunkel</h2>
+<p>Der Knopf mit Sonne bzw. Mond oben rechts schaltet zwischen hellem und dunklem Design um. BadgeHub merkt sich die Wahl pro PC. Solange nichts gewählt wurde, folgt BadgeHub der Windows-Einstellung (<i>Einstellungen → Personalisierung → Farben</i>). Die Ausweise selbst, ihre Vorschau und der Druck bleiben immer in den Originalfarben.</p>
+<div class="grid2">
+  <figure><img src="img/anleitung/dunkel-mitarbeiter.webp" alt="Mitarbeiter im dunklen Design" loading="lazy" width="1280" height="800"><figcaption>Mitarbeiter im dunklen Design</figcaption></figure>
+  <figure><img src="img/anleitung/dunkel-drucken.webp" alt="Drucken im dunklen Design" loading="lazy" width="1280" height="800"><figcaption>Besucherausweise im dunklen Design</figcaption></figure>
+</div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="tastenkuerzel">
+<h2>Tastenkürzel</h2>
+<table>
+  <tr><th>Taste</th><th>Wo</th><th>Wirkung</th></tr>
+  <tr><td><kbd>Strg</kbd>+<kbd>P</kbd></td><td>überall</td><td>Ausweis drucken (in Mitarbeiter/Dienstleister den rechts gezeigten Ausweis)</td></tr>
+  <tr><td><kbd>F1</kbd></td><td>überall</td><td>Diese Anleitung öffnen</td></tr>
+  <tr><td><kbd>Enter</kbd></td><td>Personensuche</td><td>Ersten Treffer wählen</td></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Listen</td><td>Blättern</td></tr>
+  <tr><td>Doppelklick</td><td>Listen</td><td>Bearbeiten</td></tr>
+  <tr><td><kbd>Strg</kbd>+<kbd>V</kbd></td><td>Foto-Dialog</td><td>Foto aus der Zwischenablage einfügen</td></tr>
+  <tr><td><kbd>Strg</kbd>+<kbd>K</kbd> oder <kbd>/</kbd></td><td>Anleitung</td><td>Suche öffnen</td></tr>
+</table>
+<p>Die Tasten im Editor stehen unter <a href="#editor-tastatur">Tastatur im Editor</a>.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="faq">
+<h2>Häufige Fragen und Probleme</h2>
+
+<details class="faq" id="faq-raender"><summary>Am Kartenrand bleibt ein weißer Streifen.</summary>
+<p>Im Browser-Druckdialog <b>Ränder: Keine</b> und <b>Skalierung 100 %</b> prüfen. Dann unter Drucken → Drucker &amp; Kalibrierung eine <a href="#kalibrierung">Kalibrierkarte</a> drucken, den Versatz korrigieren und bei Bedarf <b>Überfüllung</b> 0,3 bis 0,5 mm eintragen.</p></details>
+
+<details class="faq" id="faq-unscharf"><summary>Schrift wirkt unscharf oder hat farbige Doppelkanten.</summary>
+<p>Unter Drucker &amp; Kalibrierung <b>„Schwarz gestochen scharf drucken“</b> und <b>„Text … als Vektor senden“</b> einschalten. Im Treiber, falls vorhanden, die <b>Schwarz-Extraktion</b> (K-Panel) einschalten und die Schwarz-Optimierung auf <b>Text</b> stellen (<a href="#druckqualitaet">Druckqualität</a>).</p></details>
+
+<details class="faq" id="faq-rueckseite"><summary>Die Rückseite wird nicht gedruckt oder steht auf dem Kopf.</summary>
+<p>Druckt dein Drucker nur einseitig, <b>„Drucker druckt nur einseitig“</b> anhaken. Hat er ein Wendemodul, im Treiber den beidseitigen Druck einschalten. Steht die Rückseite auf dem Kopf: <b>„Nur die Rückseite um 180° drehen“</b> (<a href="#wendedruck">Beidseitig drucken</a>). In der Vorlage muss die Rückseite außerdem eingeschaltet sein.</p></details>
+
+<details class="faq" id="faq-dialog"><summary>Ich möchte nicht jedes Mal den Druckdialog sehen.</summary>
+<p>Dafür gibt es den <a href="#direktdruck">Direktdruck</a>. Der Kartendrucker muss dann Standarddrucker sein.</p></details>
+
+<details class="faq" id="faq-daten-weg"><summary>Meine Daten sind weg.</summary>
+<p>Ohne Datenordner liegen die Daten im Browser. Prüf, ob du BadgeHub über dieselbe Verknüpfung (dasselbe Profil) und nicht im InPrivate-Fenster geöffnet hast. Wurde der Browserverlauf mit „Cookies und Websitedaten“ gelöscht, hilft nur eine <a href="#sicherungen">Sicherung</a>. Mit Datenordner: Zahnrad → Sicherung → tägliche Sicherung wiederherstellen.</p></details>
+
+<details class="faq" id="faq-rot"><summary>Oben rechts steht „Datenordner“ in Rot oder Orange.</summary>
+<p><b>Orange:</b> Der Browser braucht die Erlaubnis für den Ordner, auf den Knopf klicken und <b>Zugriff erlauben</b>. <b>Rot:</b> Das Netzlaufwerk ist nicht erreichbar. BadgeHub arbeitet mit der lokalen Kopie weiter und gleicht ab, sobald der Ordner wieder da ist.</p></details>
+
+<details class="faq" id="faq-vbs"><summary>Die .vbs-Dateien werden blockiert.</summary>
+<p>Viele Firmen sperren VBScript. Nimm stattdessen die <a href="#verknuepfung">Desktop-Verknüpfung</a> aus dem Zahnrad-Menü oder <code>BadgeHub (ohne VBScript).cmd</code>.</p></details>
+
+<details class="faq" id="faq-gedruckt-von"><summary>„Gedruckt von“ ist leer.</summary>
+<p>Der Windows-Anmeldename wird nur übergeben, wenn BadgeHub über die Verknüpfung oder eine Startdatei gestartet wird. Danach merkt sich BadgeHub den letzten Namen.</p></details>
+
+<details class="faq" id="faq-lange-namen"><summary>Ein langer Name passt nicht auf den Ausweis.</summary>
+<p>Im Editor das Textfeld breiter machen oder bei der Schrift das automatische Verkleinern nutzen. In der Vorschau mit einer echten Person prüfen (<b>Vorschau mit</b> oben rechts im Editor).</p></details>
+
+<details class="faq" id="faq-badgeflow"><summary>Früher hieß das Programm BadgeFlow. Gehen meine alten Daten noch?</summary>
+<p>Ja. Vorhandene Daten, Datenordner, Sicherungen und <code>.badgeflow</code>-Dateien funktionieren unverändert weiter. Neue Exporte heißen <code>.badgehub</code>. Alte Verknüpfungen „BadgeFlow“ zeigen noch auf den alten Ordnerpfad: Liegt BadgeHub in einem neuen Ordner, die Verknüpfung einmal neu herunterladen.</p></details>
+
+<details class="faq" id="faq-andere-drucker"><summary>Mit welchen Druckern funktioniert BadgeHub?</summary>
+<p>Mit jedem Kartendrucker, der einen Windows-Treiber hat und das Scheckkartenformat CR80 (85,6 × 54 mm) kann. BadgeHub druckt über den normalen Druckdialog von Edge oder Chrome, ein- oder beidseitig. Druckposition, Skalierung und Ränder gleichst du mit der <a href="#kalibrierung">Kalibrierkarte</a> an deinen Drucker an.</p></details>
+
+<details class="faq" id="faq-internet"><summary>Braucht BadgeHub Internet oder schickt es Daten irgendwohin?</summary>
+<p>Nein. BadgeHub läuft komplett lokal, alle Bibliotheken liegen im Ordner <code>lib</code>. Daten bleiben im Browser des PCs oder im gemeinsamen Datenordner.</p></details>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="ordner">
+<h2>Ordnerinhalt und Updates</h2>
+<table>
+  <tr><th>Datei / Ordner</th><th>Inhalt</th></tr>
+  <tr><td><code>index.html</code></td><td>Die App</td></tr>
+  <tr><td><code>Anleitung.html</code></td><td>Diese Anleitung</td></tr>
+  <tr><td><code>BadgeHub.vbs</code>, <code>BadgeHub (Direktdruck).vbs</code>, <code>Verknuepfung anlegen.vbs</code>, <code>BadgeHub (ohne VBScript).cmd</code></td><td>Startdateien (<a href="#startskripte">siehe oben</a>)</td></tr>
+  <tr><td><code>Daten/</code></td><td>Gemeinsamer Datenordner. Wird beim Einrichten gefüllt, bei Updates nicht löschen.</td></tr>
+  <tr><td><code>LICENSE.txt</code></td><td>Lizenz (MIT)</td></tr>
+  <tr><td><code>img/</code></td><td>Programmsymbol und Bilder dieser Anleitung</td></tr>
+  <tr><td><code>css/</code>, <code>js/</code>, <code>lib/</code></td><td>Programmdateien. <code>lib</code> enthält JsBarcode und den QR-Code-Generator (MIT-Lizenz).</td></tr>
+</table>
+<div class="box ok"><b>Update auf eine neue Version</b>Die neue Version von <a href="https://github.com/stbkde/BadgeHub/releases/latest" target="_blank" rel="noopener">GitHub</a> herunterladen und einfach über den vorhandenen Ordner kopieren. Den Unterordner <code>Daten</code> dabei nicht löschen. Verknüpfungen bleiben gültig.</div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="ueber">
+<h2>Über BadgeHub</h2>
+<figure class="half">
+  <img src="img/anleitung/ueber.webp" alt="Dialog Über BadgeHub" loading="lazy" width="1280" height="800">
+  <figcaption><b>Über BadgeHub:</b> Ein Klick auf „Made with ♥ in Fulda“ in der Kopfzeile.</figcaption>
+</figure>
+<p>BadgeHub ist Open Source unter der <b>MIT-Lizenz</b>, © 2026 Stephan Beier (<a href="https://github.com/stbkde" target="_blank" rel="noopener">stbkde</a>). Freie Nutzung, Änderung und Weitergabe, auch kommerziell, solange Copyright-Hinweis und Lizenztext erhalten bleiben.</p>
+<ul>
+  <li>Webseite mit Online-Demo: <a href="https://stbkde.github.io/BadgeHub/" target="_blank" rel="noopener">stbkde.github.io/BadgeHub</a></li>
+  <li>Quellcode, neue Versionen und Fehler melden: <a href="https://github.com/stbkde/BadgeHub" target="_blank" rel="noopener">github.com/stbkde/BadgeHub</a></li>
+</ul>
+</section>
+
+<p class="foot">Made with <span class="heart">♥</span> in Fulda · BadgeHub · © 2026 Stephan Beier (stbkde) · MIT-Lizenz</p>
+</main>
+</div>
+
+<button class="totop" id="totop" title="Nach oben" aria-label="Nach oben">↑</button>
+<div class="zoom" id="zoom" role="dialog" aria-label="Bild groß"><img alt=""><div class="cap"></div></div>
+
+<script>
+/* Anleitung: Inhaltsverzeichnis, Suche, Bild groß, Hell/Dunkel (ohne Bibliotheken, läuft auch über file://) */
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var content = $('#top');
+
+  /* ---------- Inhaltsverzeichnis ---------- */
+  var chaps = $$('section.chap');
+  var tocList = document.createElement('ol');
+  chaps.forEach(function (sec, i) {
+    var h2 = $('h2', sec);
+    var no = document.createElement('span'); no.className = 'no'; no.textContent = i + 1; h2.insertBefore(no, h2.firstChild);
+    addAnchor(h2, sec.id);
+    var li = document.createElement('li'); li.dataset.id = sec.id;
+    li.innerHTML = '<a href="#' + sec.id + '"></a>'; li.firstChild.textContent = h2.textContent.replace(/^\d+/, '').replace(/#$/, '').trim();
+    var subs = $$('h3[id]', sec);
+    if (subs.length) {
+      var ol = document.createElement('ol');
+      subs.forEach(function (h3) {
+        addAnchor(h3, h3.id);
+        var l2 = document.createElement('li'); l2.dataset.id = h3.id;
+        l2.innerHTML = '<a href="#' + h3.id + '"></a>'; l2.firstChild.textContent = h3.textContent.replace(/#$/, '').trim();
+        ol.appendChild(l2);
+      });
+      li.appendChild(ol);
+    }
+    tocList.appendChild(li);
+  });
+  $('#toc').appendChild(tocList);
+  function addAnchor(h, id) {
+    var a = document.createElement('a'); a.className = 'anchor'; a.href = '#' + id; a.textContent = '#'; a.title = 'Link auf diesen Abschnitt'; a.setAttribute('aria-hidden', 'true');
+    h.appendChild(a);
+  }
+
+  // aktiven Abschnitt im Inhaltsverzeichnis markieren
+  var heads = $$('section.chap, h3[id]');
+  function onScroll() {
+    var y = window.scrollY + 90, cur = null, curChap = null;
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top + window.scrollY <= y + 40) { cur = h.id; if (h.tagName === 'SECTION') curChap = h.id; else curChap = h.closest('section').id; } });
+    $$('#toc a').forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+    $$('#toc > ol > li').forEach(function (li) { li.classList.toggle('open', li.dataset.id === curChap); });
+    $('#totop').classList.toggle('on', window.scrollY > 600);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  $('#totop').onclick = function () { window.scrollTo(0, 0); };
+  $('#menu-btn').onclick = function () { document.body.classList.toggle('menu'); };
+  $('#toc').addEventListener('click', function (e) { if (e.target.tagName === 'A') document.body.classList.remove('menu'); });
+
+  /* ---------- Hell/Dunkel ---------- */
+  $('#theme-btn').onclick = function () {
+    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('bf-theme', t); } catch (e) {}
+  };
+
+  /* ---------- Bild groß ---------- */
+  var zoom = $('#zoom');
+  content.addEventListener('click', function (e) {
+    if (e.target.tagName !== 'IMG' || !e.target.closest('figure')) return;
+    $('img', zoom).src = e.target.src;
+    var cap = e.target.closest('figure').querySelector('figcaption');
+    $('.cap', zoom).textContent = cap ? cap.textContent : '';
+    zoom.classList.add('on');
+  });
+  zoom.onclick = function () { zoom.classList.remove('on'); };
+
+  /* ---------- Suche ----------
+     Index: ein Eintrag je Abschnitt (Kapitel-Einleitung, jede Unterüberschrift, jede FAQ).
+     Mehrere Wörter = alle müssen vorkommen. Umlaute tolerant: „ue“ findet „ü“ und umgekehrt. */
+  var entries = [];
+  chaps.forEach(function (sec) {
+    var chapTitle = $('h2', sec).textContent.replace(/^\d+/, '').replace(/#$/, '').trim();
+    var cur = { id: sec.id, title: chapTitle, path: '', text: '', nodes: [] };
+    entries.push(cur);
+    Array.prototype.forEach.call(sec.children, function (el) {
+      if (el.tagName === 'H2') return;
+      if (el.tagName === 'H3' && el.id) {
+        cur = { id: el.id, title: el.textContent.replace(/#$/, '').trim(), path: chapTitle, text: '', nodes: [] };
+        entries.push(cur); return;
+      }
+      if (el.tagName === 'DETAILS' && el.id) {
+        var e2 = { id: el.id, title: $('summary', el).textContent.trim(), path: chapTitle, text: el.textContent, nodes: [el], faq: el };
+        entries.push(e2); return;
+      }
+      cur.text += ' ' + (el.innerText || el.textContent); cur.nodes.push(el); // innerText: Tabellenzellen getrennt
+    });
+  });
+  entries.forEach(function (e) { e.text = e.text.replace(/\s+/g, ' ').trim(); });
+
+  var SUBS = { 'ae': '(?:ae|ä)', 'oe': '(?:oe|ö)', 'ue': '(?:ue|ü)', 'ss': '(?:ss|ß)', 'ä': '(?:ä|ae)', 'ö': '(?:ö|oe)', 'ü': '(?:ü|ue)', 'ß': '(?:ß|ss)' };
+  function termRe(t, flags) {
+    var src = '', i = 0;
+    while (i < t.length) {
+      var two = t.substr(i, 2);
+      if (SUBS[two]) { src += SUBS[two]; i += 2; continue; }
+      var c = t[i];
+      src += SUBS[c] || c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); i++;
+    }
+    return new RegExp(src, flags || 'i');
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function markStr(s, res) {
+    var out = esc(s);
+    res.forEach(function (re) { out = out.replace(new RegExp('(' + re.source + ')(?![^<]*>)', 'gi'), '<mark>$1</mark>'); });
+    return out;
+  }
+  function snippet(text, res) {
+    var m = null, at = 0;
+    for (var i = 0; i < res.length; i++) { m = res[i].exec(text); if (m) { at = m.index; break; } }
+    var from = Math.max(0, at - 50), to = Math.min(text.length, at + 120);
+    var s = (from > 0 ? '… ' : '') + text.slice(from, to) + (to < text.length ? ' …' : '');
+    return markStr(s, res);
+  }
+
+  var q = $('#q'), box = $('#results'), wrap = $('#search'), sel = 0, hits = [];
+  function search() {
+    var raw = q.value.trim().toLowerCase();
+    wrap.classList.toggle('has', !!q.value);
+    clearHighlights();
+    if (raw.length < 2) { box.classList.remove('on'); box.innerHTML = ''; hits = []; dimToc(null); return; }
+    var terms = raw.split(/\s+/).filter(function (t) { return t.length > 0; });
+    var res = terms.map(function (t) { return termRe(t); });
+    hits = [];
+    entries.forEach(function (e) {
+      var score = 0;
+      for (var i = 0; i < res.length; i++) {
+        var inTitle = res[i].test(e.title), inText = res[i].test(e.text);
+        if (!inTitle && !inText) return;
+        if (inTitle) score += 10;
+        var g = new RegExp(res[i].source, 'gi'), n = 0; while (g.exec(e.text) && n < 20) n++;
+        score += n;
+      }
+      hits.push({ e: e, score: score });
+    });
+    hits.sort(function (a, b) { return b.score - a.score; });
+    sel = 0;
+    if (!hits.length) {
+      box.innerHTML = '<div class="none">Nichts gefunden für „' + esc(q.value.trim()) + '“. Versuch ein anderes Wort, z. B. „Drucker“, „Foto“ oder „Sicherung“.</div>';
+    } else {
+      box.innerHTML = '<div class="count">' + hits.length + ' Treffer · Enter öffnet den ersten, ↑ ↓ wählen</div>' + hits.slice(0, 30).map(function (h, i) {
+        return '<a href="#' + h.e.id + '" data-i="' + i + '"' + (i === 0 ? ' class="sel"' : '') + ' role="option">' +
+          (h.e.path ? '<span class="p">' + esc(h.e.path) + ' › </span>' : '') + '<span class="t">' + markStr(h.e.title, res) + '</span>' +
+          '<span class="s">' + snippet(h.e.text, res) + '</span></a>';
+      }).join('');
+    }
+    box.classList.add('on');
+    highlight(res);
+    dimToc(hits);
+  }
+  function dimToc(hits) {
+    var ids = {};
+    if (hits) hits.forEach(function (h) { ids[h.e.id] = 1; var s = document.getElementById(h.e.id); var c = s && s.closest('section'); if (c) ids[c.id] = 1; });
+    $$('#toc li').forEach(function (li) { li.classList.toggle('dim', !!hits && !ids[li.dataset.id]); });
+  }
+  // Treffer im Text gelb markieren
+  function highlight(res) {
+    var walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) { return n.nodeValue.trim() && !n.parentNode.closest('script,style,.anchor,h2 .no') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; }
+    });
+    var nodes = [], n; while ((n = walker.nextNode())) nodes.push(n);
+    var big = new RegExp(res.map(function (r) { return r.source; }).join('|'), 'gi');
+    nodes.forEach(function (node) {
+      var v = node.nodeValue; big.lastIndex = 0;
+      if (!big.test(v)) return; big.lastIndex = 0;
+      var frag = document.createDocumentFragment(), last = 0, m;
+      while ((m = big.exec(v))) {
+        if (!m[0]) { big.lastIndex++; continue; }
+        frag.appendChild(document.createTextNode(v.slice(last, m.index)));
+        var mk = document.createElement('mark'); mk.className = 'hl'; mk.textContent = m[0]; frag.appendChild(mk);
+        last = m.index + m[0].length;
+      }
+      frag.appendChild(document.createTextNode(v.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+  function clearHighlights() {
+    $$('mark.hl', content).forEach(function (m) { var t = document.createTextNode(m.textContent); m.parentNode.replaceChild(t, m); });
+    content.normalize();
+  }
+  function go(i) {
+    var h = hits[i]; if (!h) return;
+    box.classList.remove('on');
+    if (h.e.faq) h.e.faq.open = true;
+    var el = document.getElementById(h.e.id);
+    if (el) { el.scrollIntoView({ block: 'start' }); history.replaceState(null, '', '#' + h.e.id); }
+    q.blur();
+  }
+  function setSel(i) {
+    var as = $$('a', box); if (!as.length) return;
+    sel = (i + as.length) % as.length;
+    as.forEach(function (a, k) { a.classList.toggle('sel', k === sel); });
+    as[sel].scrollIntoView({ block: 'nearest' });
+  }
+  var timer = null;
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 120); });
+  q.addEventListener('focus', function () { if (hits.length || q.value.trim().length >= 2) box.classList.add('on'); });
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setSel(sel + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(sel - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); search(); go(sel); }
+    else if (e.key === 'Escape') { if (q.value) { q.value = ''; search(); } else q.blur(); box.classList.remove('on'); }
+  });
+  box.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a) { e.preventDefault(); go(+a.dataset.i); } });
+  $('#q-clear').onclick = function () { q.value = ''; search(); q.focus(); };
+  document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) box.classList.remove('on'); });
+  document.addEventListener('keydown', function (e) {
+    var typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.key === 'f' || e.key === 'F')) { e.preventDefault(); q.focus(); q.select(); }
+    else if (e.key === '/' && !typing) { e.preventDefault(); q.focus(); }
+    else if (e.key === 'Escape' && zoom.classList.contains('on')) zoom.classList.remove('on');
+  });
+  // Suchbegriff aus der Adresse übernehmen (z. B. Anleitung.html?suche=Kalibrierung)
+  var m = /[?&]suche=([^&#]*)/.exec(location.search);
+  if (m) { q.value = decodeURIComponent(m[1].replace(/\+/g, ' ')); search(); }
+  // Sprungmarke auf eine FAQ öffnet sie
+  function openHash() { var el = location.hash && document.getElementById(location.hash.slice(1)); if (el && el.tagName === 'DETAILS') el.open = true; }
+  window.addEventListener('hashchange', openHash); openHash();
+})();
+</script>
 </body>
 </html>

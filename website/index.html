@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BadgeHub – Ausweise gestalten und drucken, direkt im Browser</title>
+<meta name="description" content="BadgeHub gestaltet und druckt Mitarbeiter-, Dienstleister- und Besucherausweise auf Kartendruckern. Ohne Installation, ohne Server, ohne Internet. Kostenlos und Open Source.">
+<meta property="og:title" content="BadgeHub – Ausweise gestalten und drucken">
+<meta property="og:description" content="Mitarbeiter-, Dienstleister- und Besucherausweise gestalten und auf Kartendruckern drucken. Läuft lokal im Browser, kostenlos und Open Source.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="app/img/anleitung/drucken-ausweis-waehlen.webp">
+<link rel="icon" type="image/svg+xml" href="app/img/icon-klein.svg">
+<style>
+  :root {
+    --ink: #0f2235; --text: #2a3747; --muted: #5d6b7c; --line: #e3e8ee; --bg: #ffffff; --soft: #f4f6f9;
+    --navy: #16324f; --navy-2: #0d1f33; --red: #c8323c; --red-l: #ff8b93; --blue: #1f6fb2; --gold: #f2a516;
+    --radius: 18px; --shadow: 0 1px 2px rgba(15,34,53,.05), 0 12px 40px rgba(15,34,53,.10);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  body { margin: 0; font: 17px/1.6 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue); }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3 { color: var(--ink); letter-spacing: -.02em; line-height: 1.15; }
+  h2 { font-size: clamp(28px, 3.4vw, 40px); margin: 0 0 14px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin-bottom: 10px; }
+  .sub { font-size: 19px; color: var(--muted); max-width: 680px; margin: 0; }
+  .center { text-align: center; } .center .sub { margin: 0 auto; }
+
+  /* Navigation */
+  .nav { position: sticky; top: 0; z-index: 30; background: rgba(13,31,51,.86); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid rgba(255,255,255,.08); }
+  .nav .wrap { display: flex; align-items: center; gap: 26px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 20px; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  .brand b { color: var(--red-l); }
+  .nav .links { display: flex; gap: 22px; margin-left: auto; }
+  .nav .links a { color: rgba(255,255,255,.82); text-decoration: none; font-size: 15px; font-weight: 500; }
+  .nav .links a:hover { color: #fff; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 13px 22px; border-radius: 12px; font-weight: 650; font-size: 16px; text-decoration: none; border: 1px solid transparent; transition: transform .15s, box-shadow .15s, background .15s; white-space: nowrap; cursor: pointer; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn.red { background: var(--red); color: #fff; box-shadow: 0 8px 24px rgba(200,50,60,.35); }
+  .btn.red:hover { box-shadow: 0 12px 30px rgba(200,50,60,.45); }
+  .btn.glass { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.25); }
+  .btn.glass:hover { background: rgba(255,255,255,.18); }
+  .btn.line { background: #fff; color: var(--ink); border-color: var(--line); }
+  .btn.line:hover { border-color: #b9c3cf; }
+  .btn.small { padding: 8px 15px; font-size: 14.5px; border-radius: 10px; }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; color: #fff; background: radial-gradient(1000px 520px at 82% -10%, rgba(200,50,60,.38), transparent 60%), radial-gradient(900px 600px at 0% 0%, rgba(31,111,178,.45), transparent 60%), linear-gradient(180deg, #16324f, #0d1f33 80%); padding: 84px 0 0; }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 190px; background: var(--bg); }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero .copy { text-align: center; max-width: 860px; margin: 0 auto; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); font-size: 14px; color: rgba(255,255,255,.9); margin-bottom: 22px; text-decoration: none; }
+  .pill b { background: var(--red); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12.5px; }
+  .hero h1 { color: #fff; font-size: clamp(38px, 6vw, 66px); margin: 0 0 18px; font-weight: 750; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, #ff8b93, #ffc36b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .lead { font-size: clamp(18px, 2vw, 21px); color: rgba(255,255,255,.82); margin: 0 auto 30px; max-width: 720px; }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .meta { margin-top: 16px; font-size: 14px; color: rgba(255,255,255,.62); }
+  .shot { position: relative; margin: 54px auto 0; max-width: 1060px; border-radius: 16px; background: #0b1726; padding: 10px; box-shadow: 0 40px 120px rgba(5,12,22,.55), 0 0 0 1px rgba(255,255,255,.08) inset; }
+  .shot .bar { display: flex; gap: 7px; padding: 4px 6px 10px; }
+  .shot .bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a4a5c; }
+  .shot .bar i:nth-child(1) { background: #ff5f57; } .shot .bar i:nth-child(2) { background: #febc2e; } .shot .bar i:nth-child(3) { background: #28c840; }
+  .shot video, .shot img { width: 100%; border-radius: 8px; display: block; aspect-ratio: 1280 / 760; background: #f3f5f8; }
+
+  /* Vorteile-Leiste */
+  .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 30px; padding: 34px 0 10px; color: var(--muted); font-weight: 600; font-size: 15.5px; }
+  .facts span { display: inline-flex; align-items: center; gap: 8px; }
+  .facts svg { width: 20px; height: 20px; stroke: #1e8449; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  section.block { padding: 90px 0; }
+  section.soft { background: var(--soft); }
+
+  /* Funktionen */
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 44px; }
+  .feat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px; box-shadow: 0 1px 2px rgba(15,34,53,.04); transition: transform .2s, box-shadow .2s; }
+  .feat:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .feat .ic { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; margin-bottom: 14px; background: #fdecee; color: var(--red); }
+  .feat:nth-child(4n+2) .ic { background: #e7f0f9; color: var(--blue); }
+  .feat:nth-child(4n+3) .ic { background: #fff4d6; color: #b9770e; }
+  .feat:nth-child(4n+4) .ic { background: #e6f4ea; color: #1e8449; }
+  .feat .ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .feat h3 { font-size: 18px; margin: 0 0 6px; }
+  .feat p { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.5; }
+
+  /* Bildschirmfotos mit Reitern */
+  .tour-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 36px 0 26px; }
+  .tour-tabs button { border: 1px solid var(--line); background: #fff; color: var(--text); padding: 9px 16px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+  .tour-tabs button:hover { border-color: #b9c3cf; }
+  .tour-tabs button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .tour { display: grid; grid-template-columns: 1fr 330px; gap: 34px; align-items: center; }
+  .tour .frame { border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); background: #fff; position: relative; aspect-ratio: 1280 / 800; }
+  .tour .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .35s; cursor: zoom-in; }
+  .tour .frame img.on { opacity: 1; }
+  .tour .text h3 { font-size: 24px; margin: 0 0 10px; }
+  .tour .text p { color: var(--muted); margin: 0 0 12px; }
+  .tour .text ul { padding-left: 0; list-style: none; margin: 0; }
+  .tour .text li { padding-left: 28px; position: relative; margin-bottom: 8px; font-size: 15.5px; }
+  .tour .text li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 14px; height: 8px; border-left: 2.4px solid #1e8449; border-bottom: 2.4px solid #1e8449; transform: rotate(-45deg); }
+  .tour .panel { display: none; } .tour .panel.on { display: block; animation: up .35s ease both; }
+  @keyframes up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Schritte */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 44px; counter-reset: s; }
+  .step { position: relative; padding: 28px 24px 24px; border-radius: var(--radius); background: #fff; border: 1px solid var(--line); }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; top: -18px; left: 24px; width: 38px; height: 38px; border-radius: 12px; background: var(--red); color: #fff; font-weight: 750; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(200,50,60,.3); }
+  .step h3 { margin: 8px 0 6px; font-size: 19px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .step code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 14px; background: var(--soft); padding: 1px 6px; border-radius: 5px; }
+
+  /* Demo-Kasten */
+  .demo { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; border-radius: 26px; padding: 50px; color: #fff; background: radial-gradient(600px 300px at 100% 0%, rgba(200,50,60,.45), transparent 70%), linear-gradient(135deg, #1d3d61, #0d1f33); box-shadow: 0 30px 80px rgba(13,31,51,.3); overflow: hidden; }
+  .demo h2 { color: #fff; }
+  .demo p { color: rgba(255,255,255,.8); margin: 0 0 22px; }
+  .demo .cards { position: relative; height: 270px; }
+  .demo .cards img { position: absolute; width: 74%; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.4); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  .demo .cards img:nth-child(1) { left: 0; top: 30px; transform: rotate(-7deg); }
+  .demo .cards img:nth-child(2) { right: 0; top: 0; transform: rotate(5deg); }
+  .demo:hover .cards img:nth-child(1) { transform: rotate(-10deg) translate(-8px, 6px); }
+  .demo:hover .cards img:nth-child(2) { transform: rotate(8deg) translate(8px, -6px); }
+
+  /* Anleitung + FAQ */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: start; }
+  .guide { border-radius: var(--radius); border: 1px solid var(--line); background: #fff; padding: 30px; box-shadow: var(--shadow); }
+  .guide ul { padding: 0; list-style: none; margin: 16px 0 22px; columns: 2; column-gap: 22px; }
+  .guide li { break-inside: avoid; margin-bottom: 7px; font-size: 15.5px; }
+  .guide li a { text-decoration: none; color: var(--text); }
+  .guide li a:hover { color: var(--blue); }
+  .guide li a::before { content: "→ "; color: var(--red); }
+  details.q { border-bottom: 1px solid var(--line); padding: 4px 0; }
+  details.q summary { cursor: pointer; list-style: none; font-weight: 650; color: var(--ink); padding: 14px 30px 14px 0; position: relative; }
+  details.q summary::after { content: "+"; position: absolute; right: 4px; top: 10px; font-size: 24px; color: var(--muted); font-weight: 400; transition: transform .2s; }
+  details.q[open] summary::after { transform: rotate(45deg); }
+  details.q p { margin: 0 0 16px; color: var(--muted); font-size: 16px; }
+
+  footer { background: var(--navy-2); color: rgba(255,255,255,.7); padding: 46px 0; font-size: 15px; }
+  footer .wrap { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  footer a { color: rgba(255,255,255,.85); text-decoration: none; } footer a:hover { color: #fff; }
+  footer .links { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
+  .heart { color: #ff6b74; display: inline-block; }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .zoom { position: fixed; inset: 0; z-index: 60; background: rgba(8,15,25,.88); display: none; align-items: center; justify-content: center; padding: 30px; cursor: zoom-out; }
+  .zoom.on { display: flex; }
+  .zoom img { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+
+  @media (max-width: 1040px) { .features { grid-template-columns: repeat(2, 1fr); } .tour { grid-template-columns: 1fr; } .demo { grid-template-columns: 1fr; padding: 36px; } .demo .cards { height: 220px; } .two { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .nav .links { display: none; } .nav .wrap > .btn { margin-left: auto; } .steps { grid-template-columns: 1fr; gap: 30px; } section.block { padding: 64px 0; } .guide ul { columns: 1; } .hero { padding-top: 56px; } }
+  @media (max-width: 560px) { .features { grid-template-columns: 1fr; } .cta .btn { width: 100%; } .demo .cards { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="app/img/icon.svg" alt=""><span>Badge<b>Hub</b></span></a>
+    <nav class="links">
+      <a href="#funktionen">Funktionen</a>
+      <a href="#einblicke">Einblicke</a>
+      <a href="#start">Loslegen</a>
+      <a href="app/Anleitung.html">Anleitung</a>
+      <a href="https://github.com/stbkde/BadgeHub">GitHub</a>
+    </nav>
+    <a class="btn red small" href="app/">Live-Demo</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="copy">
+      <a class="pill" href="https://github.com/stbkde/BadgeHub/releases/latest"><b>Neu</b> Version 2.3 ist da: Wendedruck, Vektorschrift und mehr</a>
+      <h1>Ausweise gestalten und drucken.<br><em>Direkt im Browser.</em></h1>
+      <p class="lead">BadgeHub erstellt Mitarbeiter-, Dienstleister- und Besucherausweise und druckt sie randlos auf deinem Kartendrucker. Ohne Installation, ohne Server, ohne Internet. Kostenlos und Open Source.</p>
+      <div class="cta">
+        <a class="btn red" href="app/"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>Jetzt im Browser ausprobieren</a>
+        <a class="btn glass" href="https://github.com/stbkde/BadgeHub/releases/latest/download/BadgeHub.zip"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>Herunterladen (ZIP)</a>
+      </div>
+      <div class="meta">Für Windows 10/11 mit Edge oder Chrome · MIT-Lizenz · keine Anmeldung</div>
+    </div>
+    <div class="shot reveal">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <video id="tour-video" autoplay muted loop playsinline preload="metadata" poster="app/img/anleitung/drucken-ausweis-waehlen.webp" aria-label="Kurze Tour durch BadgeHub">
+        <source src="docs/app-tour.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="facts">
+    <span><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Keine Installation</span>
+    <span><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Kein Server, kein Internet</span>
+    <span><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Daten bleiben im Haus</span>
+    <span><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Für alle Kartendrucker (CR80)</span>
+    <span><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Kostenlos, Open Source</span>
+  </div>
+</div>
+
+<section class="block" id="funktionen">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Funktionen</span>
+      <h2>Alles für den Ausweisdruck. Nichts, was stört.</h2>
+      <p class="sub">Vom ersten Entwurf bis zum fertigen Ausweis in der Hand: BadgeHub deckt den ganzen Ablauf ab und bleibt dabei so einfach, dass jeder am Empfang damit klarkommt.</p>
+    </div>
+    <div class="features">
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div><h3>Vorlagen-Editor</h3><p>Texte, Platzhalter wie {Vorname}, Logo, Foto, Barcode und QR-Code. Vorder- und Rückseite, Quer- und Hochformat.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></div><h3>Drucken in Sekunden</h3><p>Ausweis wählen, Person suchen, drucken. Mit Vorschau, Stapeldruck und Strg+P.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg></div><h3>Personen verwalten</h3><p>Mitarbeiter, Dienstleister und Abteilungen mit Foto per Webcam, Gültigkeit, Status und CSV-Import aus Excel.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg></div><h3>Besucherausweise</h3><p>Beliebig viele Karten mit fortlaufender Nummer, ohne vorher Personen anzulegen.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/></svg></div><h3>Gemeinsam arbeiten</h3><p>Ein Datenordner auf dem Netzlaufwerk für alle PCs. Änderungen erscheinen nach Sekunden, tägliche Sicherung inklusive.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Protokoll und Statistik</h3><p>Wer hat wann was gedruckt? Karten pro Monat, Ranglisten und Farbbandverbrauch auf einen Blick.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 13h3M8 16h6"/></svg></div><h3>Gestochen scharf</h3><p>Kalibrierkarte mit mm-Versatz, randloser Druck, Schrift und Codes als Vektor, Wendedruck für einseitige Drucker.</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><h3>Datenschutz eingebaut</h3><p>Keine Cloud, kein Konto, keine Telemetrie. Alle Daten bleiben auf deinem PC oder im eigenen Netzlaufwerk.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block soft" id="einblicke">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Einblicke</span>
+      <h2>So sieht BadgeHub aus</h2>
+      <p class="sub">Alle Beispiele zeigen die erfundene Musterwerk GmbH. In der Live-Demo kannst du alles selbst ausprobieren.</p>
+    </div>
+    <div class="tour-tabs" role="tablist">
+      <button class="on" data-t="0" role="tab">Drucken</button>
+      <button data-t="1" role="tab">Person wählen</button>
+      <button data-t="2" role="tab">Mitarbeiter</button>
+      <button data-t="3" role="tab">Editor</button>
+      <button data-t="4" role="tab">Statistik</button>
+      <button data-t="5" role="tab">Dunkler Modus</button>
+    </div>
+    <div class="tour reveal">
+      <div class="frame" id="frame">
+        <img class="on" src="app/img/anleitung/drucken-ausweis-waehlen.webp" alt="Ausweis wählen im Bereich Drucken" width="1280" height="800">
+        <img src="app/img/anleitung/drucken-person.webp" alt="Person wählen mit Vorschau" loading="lazy" width="1280" height="800">
+        <img src="app/img/anleitung/mitarbeiter.webp" alt="Mitarbeiterverwaltung" loading="lazy" width="1280" height="800">
+        <img src="app/img/anleitung/editor.webp" alt="Vorlagen-Editor" loading="lazy" width="1280" height="800">
+        <img src="app/img/anleitung/statistik.webp" alt="Druckstatistik" loading="lazy" width="1280" height="800">
+        <img src="app/img/anleitung/dunkel-mitarbeiter.webp" alt="Mitarbeiter im dunklen Design" loading="lazy" width="1280" height="800">
+      </div>
+      <div class="text">
+        <div class="panel on"><h3>Erst der Ausweis</h3><p>BadgeHub startet dort, wo du am häufigsten arbeitest: beim Drucken.</p><ul><li>Eine Spalte je Kategorie mit großen Vorschaukacheln</li><li>„Häufig gedruckt“ immer ganz oben</li><li>Suche über alle Vorlagen</li></ul></div>
+        <div class="panel"><h3>Dann die Person</h3><p>Name oder Nummer tippen, Enter, drucken. Fertig.</p><ul><li>Live-Vorschau von Vorder- und Rückseite</li><li>Mehrere Häkchen für den Stapeldruck</li><li>Fehlt ein Foto, hilft BadgeHub sofort weiter</li></ul></div>
+        <div class="panel"><h3>Übersicht über alle</h3><p>Mitarbeiter, Dienstleister und Abteilungen mit allem, was dazugehört.</p><ul><li>Abteilungsfilter und „Nur aktive“</li><li>Ausweis direkt aus der Detailspalte drucken</li><li>CSV-Import und -Export für Excel</li></ul></div>
+        <div class="panel"><h3>Dein Design</h3><p>Ein Editor wie aus einem Grafikprogramm, nur viel einfacher.</p><ul><li>Platzhalter, Foto, Logo, Barcode, QR-Code</li><li>Raster, Einrasten, Mehrfachauswahl, Rückgängig</li><li>Vorlagen als Datei weitergeben</li></ul></div>
+        <div class="panel"><h3>Alles im Blick</h3><p>Jeder Druck wird protokolliert und ausgewertet.</p><ul><li>Karten pro Monat mit Hochrechnung</li><li>Ranglisten nach Abteilung, Vorlage, Arbeitsplatz</li><li>Wie lange reicht das Farbband noch?</li></ul></div>
+        <div class="panel"><h3>Hell oder dunkel</h3><p>BadgeHub folgt der Windows-Einstellung oder deiner Wahl.</p><ul><li>Angenehm für die Augen</li><li>Ausweise bleiben immer in Originalfarben</li><li>Wahl wird pro PC gemerkt</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="start">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Loslegen</span>
+      <h2>In drei Schritten startklar</h2>
+      <p class="sub">Kein Setup, keine Admin-Rechte, keine Datenbank. Ein Ordner genügt.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Herunterladen</h3><p>Die ZIP-Datei laden und entpacken, für mehrere PCs am besten auf ein Netzlaufwerk, z. B. <code>\\server\Ausweise\BadgeHub</code>.</p></div>
+      <div class="step reveal"><h3>Starten</h3><p><code>index.html</code> in Edge oder Chrome öffnen. Über das Zahnrad legst du dir eine Desktop-Verknüpfung an, dann startet BadgeHub wie ein eigenes Programm.</p></div>
+      <div class="step reveal"><h3>Drucken</h3><p>Logo einsetzen, Kartendrucker kalibrieren, erste Person anlegen und den ersten Ausweis drucken.</p></div>
+    </div>
+    <p class="center" style="margin-top:34px"><a class="btn line" href="app/Anleitung.html#schnellstart">Schritt für Schritt in der Anleitung</a></p>
+  </div>
+</section>
+
+<section class="block" style="padding-top:20px">
+  <div class="wrap">
+    <div class="demo reveal">
+      <div>
+        <span class="eyebrow" style="color:#ffb3b8">Live-Demo</span>
+        <h2>Probier es aus, jetzt sofort</h2>
+        <p>Die komplette App läuft hier im Browser, mit Beispieldaten der erfundenen Musterwerk GmbH. Gestalte Ausweise, lege Personen an und drucke testweise als PDF. Deine Eingaben bleiben nur in deinem Browser und werden nirgends hochgeladen.</p>
+        <div class="cta" style="justify-content:flex-start">
+          <a class="btn red" href="app/"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>Live-Demo öffnen</a>
+          <a class="btn glass" href="app/Anleitung.html">Anleitung lesen</a>
+        </div>
+      </div>
+      <div class="cards" aria-hidden="true">
+        <img src="app/img/anleitung/drucken-person.webp" alt="">
+        <img src="app/img/anleitung/drucken-besucher.webp" alt="">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block soft" id="hilfe">
+  <div class="wrap two">
+    <div class="guide reveal">
+      <span class="eyebrow">Anleitung</span>
+      <h2 style="font-size:30px">Alles erklärt, mit Bildern und Suche</h2>
+      <p style="color:var(--muted);margin:0">Die Anleitung liegt auch jeder Version bei und öffnet sich in der App mit F1.</p>
+      <ul>
+        <li><a href="app/Anleitung.html#schnellstart">Schnellstart</a></li>
+        <li><a href="app/Anleitung.html#einrichten">Einrichten und starten</a></li>
+        <li><a href="app/Anleitung.html#drucken">Ausweise drucken</a></li>
+        <li><a href="app/Anleitung.html#kartendrucker">Kartendrucker einrichten</a></li>
+        <li><a href="app/Anleitung.html#mitarbeiter">Mitarbeiter verwalten</a></li>
+        <li><a href="app/Anleitung.html#editor">Vorlagen bearbeiten</a></li>
+        <li><a href="app/Anleitung.html#datenordner">Gemeinsamer Datenordner</a></li>
+        <li><a href="app/Anleitung.html#faq">Häufige Fragen</a></li>
+      </ul>
+      <a class="btn red small" href="app/Anleitung.html">Anleitung öffnen</a>
+    </div>
+    <div class="reveal">
+      <span class="eyebrow">Fragen</span>
+      <h2 style="font-size:30px">Kurz beantwortet</h2>
+      <details class="q"><summary>Welche Drucker werden unterstützt?</summary><p>Jeder Kartendrucker mit Windows-Treiber, der das Scheckkartenformat CR80 (85,6 × 54 mm) kann. BadgeHub druckt über den normalen Druckdialog, randlos, ein- oder beidseitig. Mit der Kalibrierkarte stellst du die Position millimetergenau ein.</p></details>
+      <details class="q"><summary>Was kostet BadgeHub?</summary><p>Nichts. BadgeHub ist Open Source unter der MIT-Lizenz und darf frei genutzt, verändert und weitergegeben werden, auch in Unternehmen.</p></details>
+      <details class="q"><summary>Wo liegen meine Daten?</summary><p>Nur bei dir: im Browser des PCs oder in einem gemeinsamen Datenordner auf deinem Netzlaufwerk. BadgeHub hat keinen Server und sendet nichts ins Internet.</p></details>
+      <details class="q"><summary>Brauche ich Administratorrechte?</summary><p>Nein. BadgeHub ist ein Ordner mit HTML-Dateien und läuft in Edge oder Chrome. Nur der Treiber des Kartendruckers muss installiert sein.</p></details>
+      <details class="q"><summary>Können mehrere PCs gleichzeitig arbeiten?</summary><p>Ja. Mit dem gemeinsamen Datenordner auf einem Netzlaufwerk sehen alle PCs dieselben Personen, Vorlagen und dasselbe Druckprotokoll. Jeder PC behält dabei seine eigene Druckerkalibrierung.</p></details>
+      <details class="q"><summary>Wo melde ich Fehler oder Wünsche?</summary><p>Auf <a href="https://github.com/stbkde/BadgeHub/issues">GitHub unter „Issues“</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="app/img/icon.svg" alt=""><span>Badge<b>Hub</b></span></a>
+    <span>Made with <span class="heart">♥</span> in Fulda · © 2026 Stephan Beier · MIT-Lizenz</span>
+    <div class="links">
+      <a href="app/">Live-Demo</a>
+      <a href="app/Anleitung.html">Anleitung</a>
+      <a href="https://github.com/stbkde/BadgeHub/releases/latest">Download</a>
+      <a href="https://github.com/stbkde/BadgeHub">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+
+<script>
+(function () {
+  // sanft einblenden beim Scrollen
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (el, i) { el.style.transitionDelay = (el.classList.contains('feat') || el.classList.contains('step') ? (i % 4) * 70 : 0) + 'ms'; io.observe(el); });
+  } else els.forEach(function (el) { el.classList.add('in'); });
+
+  // Einblicke: Reiter
+  var tabs = document.querySelectorAll('.tour-tabs button'), imgs = document.querySelectorAll('#frame img'), panels = document.querySelectorAll('.tour .panel');
+  function show(i) {
+    tabs.forEach(function (b, k) { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
+    imgs.forEach(function (im, k) { im.classList.toggle('on', k === i); });
+    panels.forEach(function (p, k) { p.classList.toggle('on', k === i); });
+  }
+  tabs.forEach(function (b, i) { b.onclick = function () { show(i); }; });
+
+  // Bild groß
+  var zoom = document.getElementById('zoom');
+  document.getElementById('frame').onclick = function () {
+    var on = document.querySelector('#frame img.on'); zoom.querySelector('img').src = on.src; zoom.classList.add('on');
+  };
+  zoom.onclick = function () { zoom.classList.remove('on'); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') zoom.classList.remove('on'); });
+
+  // Video bei „Bewegung reduzieren“ nicht automatisch abspielen
+  var v = document.getElementById('tour-video');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+})();
+</script>
+</body>
+</html>

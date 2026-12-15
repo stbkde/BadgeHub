@@ -297,9 +297,54 @@
     return ask();
   }
 
+  /* ---------- Online-Demo (GitHub Pages) ----------
+     Auf der Webseite läuft BadgeHub als Demo: Daten bleiben nur im Browser des Besuchers,
+     oben steht ein Hinweis mit Download und „Demo zurücksetzen“. Lokal (file://) ändert sich nichts. */
+  App.isDemo = /(^|\.)github\.io$/i.test(location.hostname) || /[?&]demo\b/.test(location.search);
+  App.WEBSITE = 'https://stbkde.github.io/BadgeHub/';
+  App.DOWNLOAD = 'https://github.com/stbkde/BadgeHub/releases/latest';
+  function demoBanner(b) {
+    b.innerHTML = '';
+    b.classList.add('demo');
+    b.appendChild(BF.h('span', { class: 'demo-tag', text: 'Online-Demo' }));
+    b.appendChild(BF.h('span', { text: 'Probier alles aus: Deine Eingaben bleiben nur in diesem Browser und werden nirgends hochgeladen. Für den echten Einsatz BadgeHub herunterladen und lokal starten.' }));
+    b.appendChild(BF.h('span', { class: 'spacer' }));
+    b.appendChild(BF.h('a', { class: 'btn small primary', href: App.DOWNLOAD, target: '_blank', rel: 'noopener', text: 'Herunterladen' }));
+    b.appendChild(BF.h('a', { class: 'btn small', href: 'Anleitung.html', target: '_blank', text: 'Anleitung' }));
+    b.appendChild(BF.h('button', { class: 'btn small', text: 'Demo zurücksetzen', title: 'Alle Daten dieser Demo löschen und neu beginnen', onclick: function () {
+      BF.confirm('Demo zurücksetzen', 'Alle Daten dieser Demo in deinem Browser löschen und mit dem Willkommensdialog neu beginnen?', 'Zurücksetzen', true).then(function (ok) {
+        if (ok) App.resetDemo();
+      });
+    } }));
+    b.classList.remove('hidden');
+  }
+  /* Zurücksetzen: Merker setzen und neu laden; gelöscht wird vor dem Öffnen der Datenbank (siehe start) */
+  App.resetDemo = function () {
+    try {
+      Object.keys(localStorage).forEach(function (k) { if (/^bf-/.test(k)) localStorage.removeItem(k); });
+      localStorage.setItem('bf-demo-reset', '1');
+    } catch (e) {}
+    location.reload();
+  };
+  function demoResetPending() {
+    var flag = null; try { flag = localStorage.getItem('bf-demo-reset'); } catch (e) {}
+    if (!App.isDemo || !flag) return Promise.resolve();
+    try { localStorage.removeItem('bf-demo-reset'); } catch (e) {}
+    return new Promise(function (res) {
+      var req = indexedDB.deleteDatabase('BadgeFlow');
+      req.onsuccess = req.onerror = req.onblocked = function () { res(); };
+    });
+  }
+
+  /* ---------- Hilfe: Anleitung öffnen (Fragezeichen oben rechts, F1) ---------- */
+  App.help = function (anchor) {
+    window.open('Anleitung.html' + (anchor ? '#' + anchor : ''), 'badgehub-anleitung');
+  };
+
   /* ---------- Export-Erinnerung ---------- */
   App.checkReminder = function () {
     var s = BF.state.settings, b = BF.$('#banner');
+    if (App.isDemo) { demoBanner(b); return; }
     if (BF.Share.configured()) { b.classList.add('hidden'); return; } // gemeinsamer Ordner sichert täglich selbst
     var days = s.exportReminderDays == null || s.exportReminderDays === '' ? 7 : +s.exportReminderDays;
     var since = s.lastExport || s.firstStart || Date.now();
@@ -808,7 +853,7 @@
 
   /* ---------- Start ---------- */
   function start() {
-    BF.DB.open().then(BF.loadState).then(function () {
+    demoResetPending().then(BF.DB.open).then(BF.loadState).then(function () {
       return BF.Share.init().catch(function (e) { console.warn(e); return 'error'; });
     }).then(function (shareState) {
       if (shareState === 'permission') return askPermission();
@@ -832,6 +877,10 @@
       }
       bindTheme();
       bindDrop();
+      var hb = BF.$('#btn-help'); if (hb) hb.onclick = function () { App.help(); };
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'F1') { e.preventDefault(); App.help(); }
+      });
       // Strg+P: nicht die Browserseite drucken, sondern zum Ausweisdruck
       document.addEventListener('keydown', function (e) {
         if (!(e.ctrlKey || e.metaKey) || e.altKey || (e.key || '').toLowerCase() !== 'p') return;
