@@ -621,7 +621,8 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
 <ul>
   <li>Änderungen anderer PCs erscheinen nach spätestens etwa 10 Sekunden. Jeder Datensatz ist eine eigene Datei: Wer verschiedene Personen bearbeitet, kommt sich nicht in die Quere.</li>
   <li>Speichern zwei Personen gleichzeitig dieselbe Vorlage, fragt BadgeHub beim zweiten Speichern: <i>Überschreiben</i> oder <i>Als Kopie speichern</i>. Bei Personen gilt die zuletzt gespeicherte Fassung.</li>
-  <li>Ist das Netzlaufwerk kurz weg, arbeitet BadgeHub mit der lokalen Kopie weiter und trägt die Änderungen nach, sobald der Ordner wieder erreichbar ist.</li>
+  <li><b>Netzlaufwerk nicht erreichbar:</b> Fehlt der Ordner schon beim Start, fragt BadgeHub: <i>Erneut versuchen</i> oder <i>Ohne Datenordner weiterarbeiten</i>. Solange er fehlt, zeigt ein orangefarbener Balken unter der Kopfzeile, mit welchem Stand du arbeitest und wie viele Änderungen warten; beim Drucken steht ein Hinweis, dass die Daten eventuell nicht aktuell sind. BadgeHub prüft alle 10 Sekunden und trägt deine Änderungen automatisch nach, sobald der Ordner wieder da ist.</li>
+  <li><b>Konflikt:</b> Wurde derselbe Eintrag in der Zwischenzeit auch an einem anderen PC geändert oder gelöscht, zeigt BadgeHub beide Versionen nebeneinander (Unterschiede markiert): <i>Meine Version behalten</i> oder <i>Ordner-Version behalten</i>. Die andere Version wird unter <code>Daten\sicherungen\konflikte</code> aufbewahrt. Hat nur ein PC etwas geändert, wird ohne Rückfrage übernommen.</li>
   <li>Jeden Tag legt BadgeHub in <code>Daten\sicherungen</code> eine Komplettsicherung ab und hebt sie 14 Tage auf.</li>
   <li>Versatz und Kalibrierung bleiben pro PC. Gemeinsam sind z. B. Kategorien, Zugangsdaten-Format und die Zähler der Besuchernummern.</li>
   <li>Wer BadgeHub benutzen darf, regelst du über die Ordnerrechte auf dem Netzlaufwerk.</li>
@@ -731,7 +732,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
 <p>Ohne Datenordner liegen die Daten im Browser. Prüf, ob du BadgeHub über dieselbe Verknüpfung (dasselbe Profil) und nicht im InPrivate-Fenster geöffnet hast. Wurde der Browserverlauf mit „Cookies und Websitedaten“ gelöscht, hilft nur eine <a href="#sicherungen">Sicherung</a>. Mit Datenordner: Zahnrad → Sicherung → tägliche Sicherung wiederherstellen.</p></details>
 
 <details class="faq" id="faq-rot"><summary>Oben rechts steht „Datenordner“ in Rot oder Orange.</summary>
-<p><b>Orange:</b> Der Browser braucht die Erlaubnis für den Ordner, auf den Knopf klicken und <b>Zugriff erlauben</b>. <b>Rot:</b> Das Netzlaufwerk ist nicht erreichbar. BadgeHub arbeitet mit der lokalen Kopie weiter und gleicht ab, sobald der Ordner wieder da ist.</p></details>
+<p><b>Orange:</b> Der Browser braucht die Erlaubnis für den Ordner, auf den Knopf klicken und <b>Zugriff erlauben</b>. <b>Rot:</b> Das Netzlaufwerk ist nicht erreichbar. Ein orangefarbener Balken unter der Kopfzeile zeigt den Stand und die wartenden Änderungen. BadgeHub arbeitet mit der lokalen Kopie weiter und gleicht ab, sobald der Ordner wieder da ist; bei gleichzeitigen Änderungen an einem anderen PC fragt es, welche Version gilt.</p></details>
 
 <details class="faq" id="faq-vbs"><summary>Die .vbs-Dateien werden blockiert.</summary>
 <p>Viele Firmen sperren VBScript. Nimm stattdessen die <a href="#verknuepfung">Desktop-Verknüpfung</a> aus dem Zahnrad-Menü oder <code>BadgeHub (ohne VBScript).cmd</code>.</p></details>

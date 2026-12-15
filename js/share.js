@@ -32,7 +32,7 @@
   var dir = null;          // Daten-Ordner (FileSystemDirectoryHandle), nur wenn verbunden
   var status = 'off';      // off | permission | connected | error
   var lastError = '';
-  var lastSync = 0, lastFull = 0;
+  var lastSync = 0, lastFull = 0, lastOk = 0, quiet = false; // lastOk: letzter erfolgreicher Abgleich (bleibt über Neustarts erhalten)
   var known = {};          // store -> fname -> { lm, size, id }
   var pending = {};        // 'store|id' -> 'put' | 'del'
   var pendingClear = {};   // store -> true
@@ -45,6 +45,7 @@
   Share.configured = function () { return !!(cfg && cfg.handle); };
   Share.folderName = function () { return cfg ? cfg.name : ''; };
   Share.lastSync = function () { return lastSync; };
+  Share.lastOk = function () { return lastOk; };
   Share.lastError = function () { return lastError; };
   Share.pendingCount = function () { return Object.keys(pending).length + Object.keys(pendingClear).length; };
 
@@ -82,7 +83,7 @@
 
   /* ---------- Merker (lokal, pro PC) ---------- */
   var saveMeta = BF.debounce(function () {
-    raw.put('settings', { id: 'shareMeta', known: known, pending: pending, pendingClear: pendingClear, sigSeen: sigSeen, sharedJson: sharedJson }).catch(function () {});
+    raw.put('settings', { id: 'shareMeta', known: known, pending: pending, pendingClear: pendingClear, sigSeen: sigSeen, sharedJson: sharedJson, lastOk: lastOk }).catch(function () {});
   }, 500);
   function saveCfg() { return raw.put('settings', cfg); }
 
@@ -125,7 +126,7 @@
   function failed(e) {
     console.warn('Datenordner:', e);
     setStatus('error', (e && e.message) || String(e));
-    if (!errToastShown) { errToastShown = true; BF.toast('Gemeinsamer Datenordner nicht erreichbar – Änderungen werden nachgetragen, sobald er wieder erreichbar ist.', 'warn'); }
+    if (!errToastShown && !quiet) { errToastShown = true; BF.toast('Gemeinsamer Datenordner nicht erreichbar – Änderungen werden nachgetragen, sobald er wieder erreichbar ist.', 'warn'); }
     restartTimer();
   }
   function markPending(store, id, op) { pending[store + '|' + id] = op; saveMeta(); }
@@ -223,6 +224,32 @@
     return changed;
   }
 
+  /* Konflikt beim Nachtragen (Stephan 15.12.): Hat ein anderer PC denselben Datensatz geändert oder gelöscht, während
+     dieser PC offline war, entscheidet der Benutzer (Share.onConflict). Die nicht gewählte Version landet in
+     Daten/sicherungen/konflikte. Rückgabe true = Ordner-Version behalten (lokale Änderung nicht schreiben). */
+  async function conflictKeepsFolder(store, id, op) {
+    var d = await sub(DIRS[store]), name = fname(id), prev = known[store] && known[store][name], cur = null, theirs = null;
+    try { cur = await readText(d, name); } catch (e) { if (!isNotFound(e)) throw e; }
+    if (prev ? (cur && cur.lm === prev.lm && cur.size === prev.size) : !cur) return false; // im Ordner unverändert: Normalfall
+    if (cur) { try { theirs = JSON.parse(cur.text); } catch (e) { return false; } }
+    // nur echte fremde Änderungen nach dem letzten erfolgreichen Abgleich zählen (z. B. nicht ein bloßes Neuschreiben)
+    if (theirs && stamp(theirs) && lastOk && stamp(theirs) <= lastOk) return false;
+    var mine = op === 'del' ? null : await raw.get(store, id);
+    if (!mine && !theirs) return false;
+    if (mine && theirs && JSON.stringify(mine) === JSON.stringify(theirs)) return false;
+    var choice = Share.onConflict ? await Share.onConflict({ store: store, id: id, mine: mine, theirs: theirs }) : 'mine';
+    var keepFolder = choice === 'theirs', loser = keepFolder ? mine : theirs;
+    if (loser) {
+      try {
+        var kd = await (await sub('sicherungen')).getDirectoryHandle('konflikte', { create: true });
+        await writeText(kd, DIRS[store] + '_' + name.replace(/\.json$/, '') + '_' + BF.fileStamp() + (keepFolder ? '_verworfen-' + (BF.state.settings.pcName ? BF.safeFileName(BF.state.settings.pcName) : 'dieser-PC') : '_verworfen-Ordner') + '.json', JSON.stringify(loser, null, 1));
+      } catch (e) { console.warn('Konflikt-Sicherung fehlgeschlagen', e); }
+    }
+    if (keepFolder && known[store]) delete known[store][name]; // erzwingt Neueinlesen der Ordner-Version
+    if (keepFolder && !theirs) { await raw.del(store, id); applyToState(store, [], [id]); }
+    return keepFolder;
+  }
+
   /* ausstehende lokale Änderungen (z. B. während der Ordner nicht erreichbar war) nachtragen */
   async function flushPending() {
     var stores = Object.keys(pendingClear);
@@ -231,6 +258,7 @@
     for (var j = 0; j < keys.length; j++) {
       var parts = keys[j].split('|'), store = parts[0], id = parts.slice(1).join('|');
       if (store === 'settings') { sharedJson = ''; await writeSettings(BF.state.settings); }
+      else if (store !== 'printlog' && await conflictKeepsFolder(store, id, pending[keys[j]])) { /* Ordner-Version gewählt: nichts schreiben, der Abgleich lädt sie */ }
       else if (pending[keys[j]] === 'del') await deleteRecord(store, id);
       else { var rec = await raw.get(store, id); if (rec) await writeRecord(store, rec); else await deleteRecord(store, id); }
       delete pending[keys[j]];
@@ -270,7 +298,7 @@
     }
     var setChanged = await readSettings();
     Object.keys(touchedAt).forEach(function (k) { if (touchedAt[k] < syncStart && !busy[k]) delete touchedAt[k]; });
-    lastSync = Date.now(); lastFull = lastSync;
+    lastSync = Date.now(); lastFull = lastSync; lastOk = lastSync;
     saveMeta();
     return { data: changedData || setChanged, templates: changedTpl, tplIds: tplChanges };
   }
@@ -290,8 +318,14 @@
   Share.sync = function (opts) {
     if (!dir) return Promise.resolve(null);
     if (syncing) return syncing;
+    var wasDown = status === 'error' && !quiet, waiting = Share.pendingCount();
     syncing = doSync(opts).then(function (r) {
       if (status !== 'connected') setStatus('connected'); else BF.bus.emit('share');
+      // wieder erreichbar: Benutzer informieren, was nachgetragen wurde
+      if (wasDown) {
+        var sent = waiting - Share.pendingCount();
+        BF.toast('Datenordner wieder verbunden' + (sent > 0 ? ', ' + sent + (sent === 1 ? ' Änderung' : ' Änderungen') + ' abgeglichen.' : '.'), 'ok');
+      }
       if (r.data) BF.bus.emit('data');
       if (r.templates) { BF.bus.emit('templates'); if (BF.Editor && BF.Editor.remoteChanged) BF.Editor.remoteChanged(r.tplIds); }
       return r;
@@ -303,7 +337,7 @@
     if (!dir || syncing) return;
     if (document.visibilityState === 'hidden') return;
     if (status === 'error' || Share.pendingCount() || Date.now() - lastFull > FULL_SCAN_MS) { Share.sync(); return; }
-    othersChanged().then(function (any) { if (any) Share.sync(); else { lastSync = Date.now(); BF.bus.emit('share'); } }, failed);
+    othersChanged().then(function (any) { if (any) Share.sync(); else { lastSync = lastOk = Date.now(); saveMeta(); BF.bus.emit('share'); } }, failed);
   }
   function restartTimer() {
     if (timer) clearInterval(timer);
@@ -396,7 +430,7 @@
   Share.init = async function () {
     var r = await raw.get('settings', 'share');
     var meta = await raw.get('settings', 'shareMeta');
-    if (meta) { known = meta.known || {}; pending = meta.pending || {}; pendingClear = meta.pendingClear || {}; sigSeen = meta.sigSeen || {}; sharedJson = meta.sharedJson || ''; }
+    if (meta) { known = meta.known || {}; pending = meta.pending || {}; pendingClear = meta.pendingClear || {}; sigSeen = meta.sigSeen || {}; sharedJson = meta.sharedJson || ''; lastOk = meta.lastOk || 0; }
     if (Share._testHandle && r) r.handle = Share._testHandle; // nur für automatische Tests
     if (!r || !r.handle) { cfg = null; setStatus('off'); return 'off'; }
     cfg = r;
@@ -407,8 +441,9 @@
   };
   async function connectExisting() {
     startConnected(cfg.handle);
-    var res = await Share.sync();
-    if (!res) return 'error';
+    quiet = true; // beim Start meldet ein Dialog den Ausfall, keine zusätzliche Kurzmeldung
+    var res; try { res = await Share.sync(); } finally { quiet = false; }
+    if (!res) { errToastShown = true; return 'error'; }
     dailyBackup().catch(function (e) { console.warn('Tägliche Sicherung fehlgeschlagen', e); });
     return 'connected';
   }

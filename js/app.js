@@ -761,9 +761,93 @@
     pill.className = 'share-pill' + (BF.Share.configured() ? '' : ' hidden') + (st === 'connected' ? ' ok' : st === 'permission' ? ' warn' : st === 'error' ? ' err' : '');
     pill.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
     pill.appendChild(BF.h('span', { class: 'dot' }));
-    pill.appendChild(document.createTextNode(st === 'connected' ? 'Datenordner' : st === 'permission' ? 'Datenordner: Zugriff erlauben' : 'Datenordner nicht erreichbar'));
+    pill.appendChild(document.createTextNode(st === 'connected' ? 'Datenordner' : st === 'permission' ? 'Datenordner: Zugriff erlauben' : 'Datenordner offline'));
+    updateOfflineBar(st);
     pill.title = st === 'connected' ? 'Gemeinsamer Datenordner „' + BF.Share.folderName() + '“ – zuletzt abgeglichen ' + (BF.Share.lastSync() ? BF.formatDateTime(BF.Share.lastSync()) : '–') : 'Klicken, um den Datenordner wieder zu verbinden';
   }
+  /* Balken unter der Kopfzeile, solange der Datenordner fehlt (Stephan 15.12.: Benutzer muss es deutlich sehen) */
+  function updateOfflineBar(st) {
+    var bar = BF.$('#offline-bar'); if (!bar) return;
+    var down = BF.Share.configured() && (st === 'error' || st === 'permission');
+    document.body.classList.toggle('share-offline', down);
+    bar.classList.toggle('hidden', !down);
+    if (!down) { bar.innerHTML = ''; return; }
+    var n = BF.Share.pendingCount(), ok = BF.Share.lastOk();
+    var txt = (st === 'permission' ? 'Kein Zugriff auf den Datenordner „' + BF.Share.folderName() + '“.' : 'Datenordner „' + BF.Share.folderName() + '“ nicht erreichbar.') +
+      ' Du arbeitest mit dem Stand ' + (ok ? 'vom ' + BF.formatDateTime(ok) : 'dieses PCs') + '; Änderungen anderer PCs fehlen.' +
+      (n ? ' ' + n + (n === 1 ? ' Änderung wartet' : ' Änderungen warten') + ' auf Übertragung.' : '');
+    bar.innerHTML = '';
+    bar.appendChild(BF.h('span', { class: 'ob-icon', html: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M4 4l16 16"/></svg>' }));
+    bar.appendChild(BF.h('span', { class: 'ob-text', text: txt }));
+    bar.appendChild(BF.h('button', { class: 'btn small', text: st === 'permission' ? 'Zugriff erlauben' : 'Erneut versuchen', onclick: function () {
+      BF.Share.reconnect().then(function (r) { if (!r) BF.toast('Datenordner weiterhin nicht erreichbar.', 'warn'); else if (st === 'permission') BF.toast('Datenordner verbunden', 'ok'); });
+    } }));
+  }
+  /* beim Start: Datenordner fehlt (z. B. Netzlaufwerk nicht verbunden) */
+  function offlineDialog(again) {
+    var ok = BF.Share.lastOk();
+    return afterSplash().then(function () {
+      return BF.dialog({
+        title: 'Datenordner nicht erreichbar',
+        body: BF.h('div', {}, [
+          BF.h('div', { class: 'notice warn', text: (again ? 'Der Datenordner ist weiterhin nicht erreichbar. ' : '') + 'BadgeHub kann den gemeinsamen Datenordner „' + BF.Share.folderName() + '“ gerade nicht öffnen.' }),
+          BF.h('p', { text: 'Meist ist das Netzlaufwerk nicht verbunden oder der Server nicht erreichbar. Prüfe im Explorer, ob du den Ordner öffnen kannst, und versuche es dann erneut.' }),
+          BF.h('p', { class: 'muted', text: 'Du kannst auch ohne Datenordner weiterarbeiten. Dann gilt der Stand ' + (ok ? 'vom ' + BF.formatDateTime(ok) : 'dieses PCs') + '; Änderungen anderer PCs fehlen. Was du jetzt änderst oder druckst, trägt BadgeHub automatisch nach, sobald der Ordner wieder erreichbar ist.' })
+        ]),
+        buttons: [{ label: 'Ohne Datenordner weiterarbeiten', value: null }, { label: 'Erneut versuchen', value: 'retry', primary: true }]
+      });
+    }).then(function (v) {
+      if (v !== 'retry') return;
+      return BF.Share.reconnect().then(function (r) { if (r) BF.toast('Datenordner verbunden', 'ok'); else return offlineDialog(true); });
+    });
+  }
+  /* Konflikt beim Nachtragen: beide Versionen nebeneinander, Unterschiede markiert (Stephan 15.12.) */
+  var CONFLICT_FIELDS = {
+    employees: [['number', 'Nummer'], ['firstName', 'Vorname'], ['lastName', 'Nachname'], ['deptId', 'Abteilung'], ['type', 'Typ'], ['status', 'Status'], ['entryDate', 'Eintritt'], ['validFrom', 'Gültig ab'], ['validUntil', 'Gültig bis'], ['company', 'Firma'], ['role', 'Funktion'], ['contact', 'Ansprechpartner'], ['area', 'Einsatzbereich'], ['companyStreet', 'Straße Firma'], ['companyCity', 'PLZ/Ort Firma'], ['companyPhone', 'Telefon Firma'], ['login', 'Login'], ['password', 'Passwort'], ['photo', 'Foto'], ['modified', 'Geändert am']],
+    departments: [['name', 'Name'], ['short', 'Kürzel'], ['color', 'Farbe'], ['modified', 'Geändert am']],
+    templates: [['name', 'Name'], ['category', 'Kategorie'], ['version', 'Version'], ['modified', 'Geändert am']]
+  };
+  var KIND_NAME = { employees: 'Person', departments: 'Abteilung', templates: 'Vorlage' };
+  function conflictValue(store, key, rec) {
+    if (!rec) return '';
+    var v = rec[key];
+    if (key === 'deptId') { var d = BF.deptById(v); return d ? d.name : (v || ''); }
+    if (key === 'photo') return v ? 'vorhanden' : 'kein Foto';
+    if (key === 'modified' || key === 'created') return v ? BF.formatDateTime(v) : '';
+    if (key === 'type') return v === 'dienstleister' ? 'Dienstleister' : 'Mitarbeiter';
+    return v == null ? '' : String(v);
+  }
+  function conflictTitle(c) {
+    var r = c.mine || c.theirs || {};
+    return c.store === 'employees' ? ((r.firstName || '') + ' ' + (r.lastName || '')).trim() + (r.number ? ' (' + r.number + ')' : '') : (r.name || c.id);
+  }
+  BF.Share.onConflict = function (c) {
+    var fields = CONFLICT_FIELDS[c.store] || [['modified', 'Geändert am']];
+    var tbl = BF.h('table', { class: 'conflict-table' });
+    tbl.appendChild(BF.h('tr', {}, [BF.h('th', { text: '' }), BF.h('th', { text: 'Meine Version (dieser PC)' }), BF.h('th', { text: 'Version im Datenordner' })]));
+    if (!c.mine || !c.theirs) {
+      tbl.appendChild(BF.h('tr', { class: 'diff' }, [BF.h('td', { text: 'Zustand' }), BF.h('td', { text: c.mine ? 'geändert' : 'gelöscht' }), BF.h('td', { text: c.theirs ? 'geändert' : 'gelöscht' })]));
+    }
+    fields.forEach(function (f) {
+      var a = conflictValue(c.store, f[0], c.mine), b = conflictValue(c.store, f[0], c.theirs);
+      var photoDiff = f[0] === 'photo' && c.mine && c.theirs && (c.mine.photo || '') !== (c.theirs.photo || '');
+      if (!a && !b) return;
+      if (photoDiff) { a = a + ' (anders)'; b = b + ' (anders)'; }
+      tbl.appendChild(BF.h('tr', { class: a !== b || photoDiff ? 'diff' : '' }, [BF.h('td', { text: f[1] }), BF.h('td', { text: c.mine ? a || '–' : '' }), BF.h('td', { text: c.theirs ? b || '–' : '' })]));
+    });
+    return afterSplash().then(function () {
+      return BF.dialog({
+        title: 'Konflikt: ' + (KIND_NAME[c.store] || 'Eintrag') + ' „' + conflictTitle(c) + '“',
+        wide: true,
+        body: BF.h('div', {}, [
+          BF.h('p', { text: 'Während der Datenordner nicht erreichbar war, wurde dieser Eintrag hier und auf einem anderen PC geändert. Welche Version soll gelten?' }),
+          tbl,
+          BF.h('p', { class: 'muted', style: 'font-size:12px', text: 'Unterschiede sind markiert. Die andere Version wird im Datenordner unter sicherungen\\konflikte aufbewahrt.' })
+        ]),
+        buttons: [{ label: 'Ordner-Version behalten', value: 'theirs' }, { label: 'Meine Version behalten', value: 'mine', primary: true }]
+      });
+    }).then(function (v) { return v === 'theirs' ? 'theirs' : 'mine'; });
+  };
   function bindShareUi() {
     BF.$('#share-pill').onclick = function () {
       var st = BF.Share.status();
@@ -907,6 +991,7 @@
       return BF.Share.init().catch(function (e) { console.warn(e); return 'error'; });
     }).then(function (shareState) {
       if (shareState === 'permission') return askPermission();
+      if (shareState === 'error' && BF.Share.configured()) return offlineDialog();
     }).then(function () {
       if (!BF.state.settings.firstStart) return firstStart();
     }).then(function () {
