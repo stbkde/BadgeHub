@@ -48,7 +48,7 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendru
 2. `BadgeHub.vbs` doppelklicken. Für Druck ohne Druckdialog gibt es `BadgeHub (Direktdruck).vbs`, ohne VBScript `BadgeHub (ohne VBScript).cmd`.
 3. Optional mit `Verknuepfung anlegen.vbs` eine Desktop-Verknüpfung erstellen.
 
-**Linux:** `chmod +x BadgeHub-Linux.sh` und `./BadgeHub-Linux.sh --installieren` legen einen Eintrag im Anwendungsmenü an. BadgeHub startet dann in Chromium, Chrome oder Edge im eigenen Fenster (`--direktdruck` für Druck ohne Dialog, `--online` für die Online-Version, `--entfernen` zum Aufräumen).
+**Linux:** `chmod +x BadgeHub-Linux.sh` und `./BadgeHub-Linux.sh --install` legen einen Eintrag im Anwendungsmenü an. BadgeHub startet dann in Chromium, Chrome oder Edge im eigenen Fenster (`--direktdruck` für Druck ohne Dialog, `--online` für die Online-Version, `--entfernen` zum Aufräumen).
 
 Alternativ lässt sich `index.html` direkt in Edge oder Chrome öffnen. Die ausführliche Anleitung mit Bildern und Suche steht in [`Anleitung.html`](Anleitung.html) (in der App über **?** oder **F1**) und [online](https://stbkde.github.io/BadgeHub/app/Anleitung.html).
 
