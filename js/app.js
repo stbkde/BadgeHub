@@ -310,6 +310,17 @@
     window.open('Anleitung.html' + (anchor ? '#' + anchor : ''), 'badgehub-anleitung');
   };
 
+  /* „Fehler melden“: neue GitHub-Meldung, Version/Browser/Art des Starts schon ausgefüllt (keine persönlichen Daten) */
+  App.bugUrl = function () {
+    var ua = navigator.userAgent, m = /(Edg|Chrome|Firefox)\/(\d+)/.exec(ua);
+    var browser = m ? ({ Edg: 'Edge', Chrome: 'Chrome', Firefox: 'Firefox' }[m[1]] + ' ' + m[2]) : 'unbekannt';
+    var body = '**Was ist passiert?**\n\n\n**Was hätte passieren sollen?**\n\n\n**Schritte zum Nachstellen**\n1. \n2. \n3. \n\n' +
+      '---\nBadgeHub ' + BF.VERSION + ' · ' + (location.protocol === 'file:' ? 'lokal' : 'online') + ' · ' + browser +
+      ' · ' + (/Windows NT 10/.test(ua) ? 'Windows 10/11' : (navigator.platform || '')) + '\n\n' +
+      '_Bitte keine echten Namen, Fotos oder Personaldaten anhängen. Screenshots am besten mit Beispieldaten._';
+    return 'https://github.com/stbkde/BadgeHub/issues/new?body=' + encodeURIComponent(body);
+  };
+
   /* Menü am ?-Knopf: Anleitung (lokal), Anleitung online, Webseite, neue Version */
   App.helpMenu = function (anchor) {
     var old = document.getElementById('help-menu');
@@ -319,6 +330,7 @@
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
       web: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
       down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/>',
+      bug: '<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M9.5 7a2.5 2.5 0 0 1 5 0M4 13h3M17 13h3M5 8l2.3 1.5M19 8l-2.3 1.5M5 19l2.3-1.6M19 19l-2.3-1.6M12 11v8"/>',
       gh: '<path d="M9 19c-4 1.3-4-2-6-2.5M15 22v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V22"/>'
     };
     var items = [
@@ -326,7 +338,8 @@
       ['globe', 'Anleitung online', 'Immer die neueste Fassung', App.WEBSITE + 'app/Anleitung.html'],
       ['web', 'Webseite', 'stbkde.github.io/BadgeHub', App.WEBSITE],
       ['down', 'Neue Version herunterladen', 'Aktuelle Version auf GitHub', App.DOWNLOAD],
-      ['gh', 'GitHub', 'Quellcode, Fehler melden, Wünsche', 'https://github.com/stbkde/BadgeHub']
+      ['bug', 'Fehler melden', 'Auf GitHub, Version wird mitgeschickt', App.bugUrl()],
+      ['gh', 'GitHub', 'Quellcode, Wünsche, alle Meldungen', 'https://github.com/stbkde/BadgeHub']
     ];
     var m = BF.h('div', { id: 'help-menu', class: 'help-menu', role: 'menu' });
     items.forEach(function (it, i) {
