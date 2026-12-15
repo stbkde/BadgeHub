@@ -5,7 +5,7 @@
 BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendruckern** (Scheckkartenformat CR80, 300 dpi, randlos). Sie läuft direkt aus einem Ordner in Edge oder Chrome: ohne Installation, ohne Server, ohne Internet, ohne Anmeldung und ohne Build-Schritt.
 
 <p align="center">
-  <img src="docs/app-tour.gif" alt="Kurze Tour durch BadgeHub: Ausweis wählen, Person drucken, Verwaltung, Vorlagen-Editor, dunkler Modus" width="880">
+  <a href="docs/app-tour.mp4"><img src="docs/app-tour.gif" alt="Kurze Tour durch BadgeHub: Ausweis wählen, Person drucken, Verwaltung, Vorlagen-Editor, dunkler Modus" width="100%"></a>
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendru
   <a href="https://stbkde.github.io/BadgeHub/app/"><b>▶ Im Browser starten</b></a> ·
   <a href="https://stbkde.github.io/BadgeHub/app/Anleitung.html"><b>📖 Anleitung</b></a> ·
   <a href="https://github.com/stbkde/BadgeHub/releases/latest"><b>⬇ Aktuelle Version herunterladen</b></a> ·
-  <a href="docs/app-tour.mp4">Video in voller Auflösung (MP4)</a> ·
+  <a href="docs/app-tour.mp4">Video in hoher Auflösung (MP4)</a> ·
   <a href="#screenshots">Screenshots</a>
 </p>
 
