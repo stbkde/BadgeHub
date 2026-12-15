@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>BadgeHub – Kurzanleitung</title>
+<link rel="icon" type="image/svg+xml" href="img/icon-klein.svg">
+<style>
+  body { font: 15px/1.55 "Segoe UI", Arial, sans-serif; color: #1d2733; max-width: 860px; margin: 30px auto; padding: 0 24px; }
+  h1 { color: #16324f; margin-bottom: 4px; } h2 { color: #16324f; border-bottom: 2px solid #f2a516; padding-bottom: 4px; margin-top: 34px; }
+  code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  .box { background: #e7f0f9; border: 1px solid #c5dbf0; border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .warn { background: #fff4d6; border-color: #f0d48a; }
+  li { margin-bottom: 5px; }
+  table { border-collapse: collapse; } td, th { border: 1px solid #dde2e8; padding: 4px 10px; text-align: left; }
+</style>
+</head>
+<body>
+<h1><img src="img/icon.svg" alt="" style="width:40px;height:40px;vertical-align:-8px;margin-right:10px">BadgeHub – Kurzanleitung</h1>
+<p>Mitarbeiterausweise gestalten und auf dem Zebra ZC300 drucken. Läuft komplett lokal im Browser – ohne Installation, ohne Server, ohne Internet, ohne Anmeldung.</p>
+<p class="muted" style="font-size:13px">Früher hieß das Programm <b>BadgeFlow</b>. Vorhandene Daten, Datenordner, Sicherungen und <code>.badgeflow</code>-Dateien funktionieren unverändert weiter. Neue Exporte heißen <code>.badgehub</code>. Alte Desktop-Verknüpfungen „BadgeFlow“ zeigen noch auf den alten Ordnerpfad: Liegt BadgeHub in einem neuen Ordner, die Verknüpfung einmal neu herunterladen (Zahnrad ⚙ → Verknüpfung).</p>
+
+<h2>1. Einrichten und starten</h2>
+<ol>
+  <li>Den Ordner <b>BadgeHub</b> auf ein Netzlaufwerk legen, auf das die zuständigen Kolleginnen und Kollegen Zugriff haben (z. B. <code>\\server\Ausweise\BadgeHub</code>). Für einen einzelnen PC geht auch <code>C:\BadgeHub</code>.</li>
+  <li>Einmal <b>index.html</b> per Doppelklick in Microsoft Edge öffnen, am besten über den Netzwerkpfad (<code>\\server\…</code>), nicht über einen Laufwerksbuchstaben.</li>
+  <li>Zahnrad ⚙ oben rechts → Reiter <b>🖥 Verknüpfung</b> → <b>⬇ Verknüpfung herunterladen</b>. BadgeHub erzeugt eine fertige Verknüpfung mit Herz-Symbol, die auf genau den Ort zeigt, von dem es gerade geöffnet ist. Die Datei aus dem Download-Ordner auf den Desktop ziehen. Fragt Edge nach, ob die Datei behalten werden soll: <b>Behalten</b>.</li>
+  <li>Sind die Netzlaufwerke an allen PCs unter demselben Pfad eingehängt, die Verknüpfung in den BadgeHub-Ordner legen. Alle anderen ziehen sie nur noch auf den Desktop. Sind die Pfade je nach Abteilung verschieden, öffnet jede Person BadgeHub einmal über index.html und lädt sich dort ihre eigene Verknüpfung herunter.</li>
+  <li>Falls das Herunterladen blockiert wird: In derselben Karte „Verknüpfung von Hand anlegen“ aufklappen. Dort stehen Ziel und Symbolpfad zum Kopieren, dazu die vier Handgriffe (Rechtsklick auf den Desktop → Neu → Verknüpfung …).</li>
+  <li>Beim ersten Start legt BadgeHub die Vorlagen an (u. a. <b>„Mitarbeiter-Ausweis“</b>) und begrüßt dich mit einem Willkommensdialog. Links stellt er die wichtigsten Funktionen vor, rechts wählst du, wie es weitergeht: <b>mit Beispieldaten ausprobieren</b>, <b>gemeinsamen Datenordner verbinden</b> (siehe Abschnitt 5), <b>Sicherung oder Export laden</b> (z. B. eine .badgehub-Datei von einem anderen PC, mit Vorschau vor dem Übernehmen) oder <b>leer starten</b>. Unter der gewählten Option steht jeweils, was genau passiert.</li>
+</ol>
+<p>So sieht das Ziel der Verknüpfung aus (Pfad zu BadgeHub anpassen):<br>
+<code>"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app="file://server/Ausweise/BadgeHub/index.html" --profile-directory=BadgeFlow</code><br>
+Für Direktdruck ohne Druckdialog hinten <code>--kiosk-printing</code> anhängen.</p>
+<div class="box"><b>Gut zu wissen zum Start:</b>
+<ul>
+  <li>Die Verknüpfung öffnet BadgeHub wie ein eigenes Programm: eigenes Fenster ohne Adressleiste, Herz-Symbol in der Taskleiste. Es wird nur Edge gebraucht, das bei jedem Windows dabei ist.</li>
+  <li>BadgeHub nutzt in Edge ein eigenes Profil „BadgeHub“. Daten und Datenordner-Freigabe sind damit vom normalen Surfen getrennt. Immer über die Verknüpfung starten: Wird <code>index.html</code> direkt im normalen Edge geöffnet, ist das ein anderes Profil. Mit gemeinsamem Datenordner ist das egal, ohne Datenordner sieht man dort einen anderen lokalen Datenbestand.</li>
+  <li>Wer BadgeHub bisher ohne Datenordner über index.html benutzt hat: vorher dort über das Zahnrad ⚙ → Reiter <b>💾 Sicherung</b> → <b>Exportieren…</b> (Haken „Alles“) eine Sicherung speichern und im App-Fenster unter „Importieren…“ einlesen. Oder gleich den gemeinsamen Datenordner verbinden.</li>
+  <li>Alternativ zur Verknüpfung liegen Startskripte bei (<code>BadgeHub.vbs</code>, <code>BadgeHub (Direktdruck).vbs</code>, <code>Verknuepfung anlegen.vbs</code>, <code>BadgeHub (ohne VBScript).cmd</code>). Sie sind nur nötig, wo Skripte erlaubt sind.</li>
+  <li>Eine echte installierbare Web-App (PWA) ist mit einer Datei auf dem Netzlaufwerk technisch nicht möglich, weil dafür ein Webserver nötig wäre. Das App-Fenster verhält sich für die Benutzer aber genauso.</li>
+</ul></div>
+<div class="box warn"><b>Wichtig zu den Daten:</b> Mit gemeinsamem Datenordner (Abschnitt 5) liegen alle Daten im Unterordner <code>Daten</code> und werden dort täglich gesichert. <b>Ohne</b> Datenordner gilt: Mitarbeiter, Fotos, Abteilungen und Vorlagen werden <b>im Browser dieses PCs</b> gespeichert (pro Windows-Benutzer und Browser). Immer denselben Browser verwenden, nicht im InPrivate-/Inkognito-Fenster arbeiten und beim Löschen des Browserverlaufs „Cookies und Websitedaten“ <b>nicht</b> mitlöschen. Regelmäßig über das Zahnrad ⚙ (oben rechts) → <b>Komplettsicherung herunterladen</b> eine Sicherung speichern – BadgeHub erinnert nach 7 Tagen.</div>
+
+<h2>2. Logo einsetzen (einmalig)</h2>
+<ol>
+  <li>Ansicht <b>Bearbeiten</b> → Vorlage „Mitarbeiter-Ausweis“.</li>
+  <li>Oben rechts auf das gestrichelte Feld <b>„Logo – Bild einfügen“</b> doppelklicken (oder anklicken → rechts „Bild wählen…“) und die Logo-Datei auswählen (PNG mit transparentem Hintergrund ist ideal).</li>
+  <li><b>Speichern</b> klicken. Die Vorlage bekommt dabei automatisch eine neue Versionsnummer.</li>
+</ol>
+
+<h2>3. Zebra ZC300 einrichten</h2>
+<ol>
+  <li>Den Windows-Treiber für den <b>ZC300</b> von zebra.com installieren (ZC100/ZC300-Treiber).</li>
+  <li>Windows: <i>Einstellungen → Drucker &amp; Scanner → ZC300 → Druckeinstellungen</i>:
+    Kartengröße <b>CR80</b>, Ausrichtung <b>Querformat</b> (bzw. Hochformat bei Hochformat-Vorlagen), bei Vorlagen mit Rückseite <b>beidseitiger Druck</b> aktivieren, passendes Farbband wählen.</li>
+  <li>In BadgeHub einen Ausweis drucken. Im Druckdialog von Edge/Chrome einmalig einstellen: Drucker <b>ZC300</b>, unter „Weitere Einstellungen“ <b>Ränder: Keine</b>, <b>Skalierung: Standard (100 %)</b>, <b>Kopf- und Fußzeilen: aus</b>. Der Browser merkt sich das.</li>
+  <li>Ansicht <b>Drucken → Drucker &amp; Kalibrierung → Kalibrierkarte drucken</b>. Der schwarze Rahmen liegt 1 mm, der rote 2 mm vom Kartenrand. Sitzen sie nicht gleichmäßig, dort den <b>Versatz X/Y in mm</b> eintragen (rechts/unten = positiv) und erneut prüfen. Gegen weiße Ränder beim randlosen Druck hilft „Überfüllung“ 0,3–0,5 mm.</li>
+</ol>
+<div class="box"><b>Ohne Druckdialog drucken (optional):</b> Den ZC300 in Windows als <b>Standarddrucker</b> festlegen, eine Verknüpfung mit der Variante <b>„Direktdruck“</b> anlegen (Zahnrad ⚙ → Reiter Verknüpfung; das Ziel endet dann auf <code>--kiosk-printing</code>). Edge vorher komplett schließen (alle Fenster, auch im Infobereich) und BadgeHub über diese Verknüpfung starten. Dann geht jeder Druck sofort an den Standarddrucker. Falls es nicht greift: In Edge unter Einstellungen → System „Startup-Boost“ ausschalten.</div>
+
+<h2>4. Arbeiten im Alltag</h2>
+<table>
+  <tr><th>Ansicht</th><th>Wofür</th></tr>
+  <tr><td><b>Drucken</b></td><td>BadgeHub startet hier. <b>1. Ausweis wählen</b> (eine Spalte je Kategorie, Klick auf den Spaltenkopf klappt ein, die Nadel heftet eine Kategorie nach vorne; oben „Häufig gedruckt“; Suche über alle Spalten; ein gewählter Ausweis bleibt auch nach Neuladen offen, „Anderen Ausweis wählen“ führt zurück zur Übersicht). <b>2. Person wählen</b>: Name/Nummer suchen (Enter wählt den ersten Treffer), Vorschau prüfen, drucken. Mehrere Kästchen = Stapeldruck mit diesem Ausweis. Strg+P druckt. <b>Besucherausweise</b> (nicht personalisierte Vorlagen): Anzahl eingeben, jede Karte bekommt eine fortlaufende Besuchernummer (Präfix, Stellen und nächste Nummer einstellbar, gilt für alle PCs am Datenordner); Name/Firma können vorab eingetragen oder leer gelassen werden. Das Druckprotokoll vermerkt jede Besuchernummer. Fehlt ein Foto, fragt BadgeHub: hochladen, Webcam, Platzhalter oder leer lassen. Reiter „Druckprotokoll“ zeigt, wer wann mit welcher Vorlage gedruckt wurde. Wer gedruckt hat und an welchem PC, steht unter „Drucker &amp; Kalibrierung“ → Arbeitsplatz. Startet BadgeHub über <b>BadgeHub (ohne VBScript).cmd</b>, <b>BadgeHub.vbs</b> oder die Desktop-Verknüpfung, trägt es dort automatisch den Windows-Anmeldenamen und den PC-Namen ein. „Gedruckt von“ ist immer der Windows-Anmeldename und lässt sich nicht von Hand ändern; den PC-Namen kannst du anpassen. Reiter <b>„Statistik“</b> wertet das Protokoll aus: Zeitraum (30 Tage bis Gesamt) und Art wählen, dann zeigt BadgeHub gedruckte Karten, bedruckte Seiten (beidseitig zählt doppelt), Ø pro Monat mit Hochrechnung, Karten pro Monat sowie Ranglisten nach Abteilung/Firma, Vorlage, Art des Drucks und Arbeitsplatz. Wer in der Kachel „Farbband“ einträgt, wie viele Bilder eine Farbband-Rolle laut Verpackung schafft, sieht auch den Farbband-Verbrauch und wie lange eine Rolle reicht. Testdrucke aus dem Editor zählen nur mit, wenn das Häkchen gesetzt ist. „Als CSV exportieren“ liefert die Zahlen pro Monat für Excel.</td></tr>
+  <tr><td><b>Mitarbeiter</b></td><td>Links die Abteilungen (Klick filtert, Zahl = Anzahl), in der Mitte die Liste, rechts die Detailspalte der gewählten Person. Schalter <b>„Nur aktive“</b> ist beim Start an und blendet ausgeschiedene aus. Pfeiltasten ↑ ↓ blättern, Doppelklick bearbeitet. In der Detailspalte: Ausweis wählen (BadgeHub merkt sich die Wahl), Vorschau (Klick zeigt die Rückseite, falls vorhanden) und <b>„Ausweis drucken“</b> direkt, ohne in den Reiter „Drucken“ zu wechseln; danach steht der Druck sofort im Druckverlauf darunter. Dort auch Bearbeiten, Foto (hochladen, Webcam, Zwischenablage, zuschneiden, entfernen) und Löschen. Kästchen in der Liste öffnen unten die Leiste für Stapeldruck, Abteilung ändern, „ausgeschieden“ setzen oder löschen. CSV-Import/-Export links unten. „Speichern &amp; drucken“ im Dialog und Strg+P drucken ebenfalls direkt.</td></tr>
+  <tr><td><b>Dienstleister</b></td><td>Gleiche Aufteilung wie bei den Mitarbeitern, statt Abteilungen gibt es Firmen-Filterknöpfe über der Liste. Felder: Firma, Einsatzbereich, Ansprechpartner, gültig ab/bis (ein Enddatum mit Schnellknöpfen +1 Woche … Jahresende oder der Haken <b>„unbegrenzt gültig“</b>; auf dem Ausweis steht dann „Unbegrenzt gültig“, in der CSV „unbegrenzt“). Ausweisnummern werden automatisch fortlaufend vergeben (DL-0001 …). Bei gewählter Firma druckt „Ganze Firma drucken“ alle aktiven Ausweise der Firma. „Nur aktive“ blendet beendete aus. Die Detailspalte zeigt Firmenanschrift und die restliche Gültigkeit als Balken. Stapelleiste: Gültig bis setzen, unbegrenzt setzen, beenden, löschen. Eigener CSV-Import/-Export.</td></tr>
+  <tr><td><b>Abteilungen</b></td><td>Liste mit Suche (Name oder Kürzel). Rechts für die gewählte Abteilung der <b>Handlungsbedarf</b>: aktive, ausgeschiedene, ohne Foto, noch nie gedruckt, Ausweis läuft ab. Ein Klick auf eine Zeile öffnet die Mitarbeiterliste genau mit diesem Filter (Filter „Nur: …“ oben, mit × entfernen). Darunter die Drucke der letzten 12 Monate je Monat, dann Stapeldruck, Bearbeiten, Löschen. Name, Kürzel und Farbe; Umbenennen wirkt für alle Mitarbeiter. Löschen nur, wenn leer (sonst werden die Mitarbeiter vorher verschoben).</td></tr>
+  <tr><td><b>Vorlagen</b></td><td>Bibliothek mit Kategorien. Jede Vorlage als <b>.ausweis</b>-Datei herunterladen und verschicken (Bilder sind enthalten), per „Vorlage laden…“ oder Drag &amp; Drop einlesen. Mehrere als Paket exportieren.</td></tr>
+  <tr><td><b>Vorlagen bearbeiten</b></td><td>Editor für Vorder- und Rückseite. Unter „Karte / Vorlage“ → <b>Verwendung</b> legt „Personalisiert“ fest, ob beim Drucken eine Person gewählt wird (aus = z. B. Besucherausweis mit Anzahl und Platzhalter <code>{Besuchernummer}</code>, auch als Barcode/QR-Code). Texte, Platzhalter wie <code>{Vorname}</code> <code>{Nachname}</code> <code>{Mitarbeiternummer}</code> <code>{Abteilung}</code> <code>{Eintrittsdatum}</code> <code>{GueltigBis}</code>, für Dienstleister <code>{Firma}</code> <code>{Einsatzbereich}</code> <code>{Ansprechpartner}</code> <code>{FirmaAdresse}</code> (Firma, Straße, PLZ/Ort, Telefon) <code>{GueltigAb}</code>, Zugangsdaten <code>{Zugangsdaten}</code> <code>{Login}</code> <code>{Passwort}</code>, Mitarbeiterfoto, Bilder, Formen, Linien, Barcode, QR-Code, Abteilungsfarbe. Raster, Einrasten, Sicherheitsrand, Rückgängig. <b>Mehrfachauswahl</b> per Strg/Umschalt-Klick, Auswahlrahmen oder Strg+A: mehrere Elemente gemeinsam verschieben, ausrichten, verteilen, skalieren, kopieren oder löschen.</td></tr>
+</table>
+<h3>Beidseitig drucken mit einem einseitigen Drucker</h3>
+<p>Ob dein ZC300 ein Wendemodul hat, zeigt die Teilenummer auf dem Typenschild: <b>ZC31…</b> druckt nur einseitig, <b>ZC32…</b> beidseitig. Beim ZC32 im Treiber unter Druckeinstellungen → Setup <b>Print on both sides</b> einschalten. Beim ZC31 unter Drucken → Drucker &amp; Kalibrierung <b>„Drucker druckt nur einseitig“</b> anhaken (gilt nur für diesen PC). Dann druckt BadgeHub bei beidseitigen Vorlagen erst alle Vorderseiten und fordert dich auf, die Karten über die lange Kante zu wenden und wieder einzulegen. Danach druckt es die Rückseiten. Beim Stapeldruck zeigt der Dialog die Reihenfolge; liegt der Stapel verkehrt herum, den Haken „umgekehrte Reihenfolge“ setzen (wird gemerkt). Steht die Rückseite auf dem Kopf, „Nur die Rückseite um 180° drehen“ anhaken.</p>
+<h3>Login und Passwort als Barcode</h3>
+<p>Im Mitarbeiter-Formular gibt es den Block <b>„Zugangsdaten“</b> mit Login und Passwort. Bleibt das Passwort leer, gilt das <b>Standard-Passwort</b> unter Zahnrad → Allgemein → „Zugangsdaten“. Dort legst du auch fest, was der Scanner tippt: standardmäßig Login, Tab, Passwort, Enter. Die Vorschauzeile zeigt das Ergebnis. Standard-Passwort und Format gelten für alle PCs am Datenordner.</p>
+<p>Gedruckt werden die Zugangsdaten nur mit einer Vorlage, die den Platzhalter <code>{Zugangsdaten}</code> in einem Barcode oder QR-Code enthält (einzeln auch <code>{Login}</code> und <code>{Passwort}</code>). Die mitgelieferte Vorlage <b>„Mitarbeiter-Ausweis mit Zugang“</b> hat ihn als Barcode auf der Rückseite. Fehlt der Login, warnt BadgeHub vor dem Druck. Ein Code-128-Barcode wird mit jedem Zeichen breiter: Login und Passwort zusammen sollten unter etwa 30 Zeichen bleiben, sonst besser einen QR-Code nehmen. Ob Tab und Enter beim PC ankommen, hängt von der Einstellung des Scanners ab, deshalb einmal mit einem Testausweis prüfen. Im Druckprotokoll stehen nie Login oder Passwort. In der CSV heißen die Spalten „Login“ und „Passwort“; leere Zellen überschreiben nichts.</p>
+<p>Beim Feld <b>„vom“</b> der Vorlage „Mitarbeiter-Ausweis“ steht der Platzhalter <code>{Datum}</code>. Im Editor das Feld anklicken und rechts unter <b>„{Datum} zeigt“</b> wählen: Eintrittsdatum oder Ausstellungsdatum (Druckdatum).</p>
+
+<p><b>Dienstleister mit Firmenanschrift:</b> Im Dienstleister-Dialog Straße, PLZ/Ort und Telefon der Firma eintragen. Bei einer bereits bekannten Firma wird die Anschrift automatisch übernommen; ändert sie sich, bietet BadgeHub an, sie bei allen Dienstleistern dieser Firma zu aktualisieren. Die Vorlage <b>„Dienstleister-Ausweis (Firmenadresse)“</b> zeigt oben links „Mitarbeiter der Firma:“ mit Name, Anschrift und Telefon.</p>
+
+<h2>5. Gemeinsamer Datenordner (mehrere PCs, ein Datenbestand)</h2>
+<p>Liegt BadgeHub auf einem Netzlaufwerk, arbeiten alle PCs mit denselben Mitarbeitern, Dienstleistern, Fotos, Abteilungen, Vorlagen und demselben Druckprotokoll. Nichts muss hin- und herkopiert werden.</p>
+<ol>
+  <li><b>Erster PC:</b> BadgeHub öffnen → <b>⚙ (Zahnrad oben rechts) → Reiter 📁 Datenspeicher → Datenordner verbinden oder einrichten…</b> → im Auswahlfenster den <b>BadgeHub-Ordner</b> (der mit <code>index.html</code>) wählen → Browserfrage „Änderungen zulassen“ bestätigen → <b>Einrichten</b>. Die Daten dieses PCs werden in den Unterordner <code>Daten</code> kopiert.</li>
+  <li><b>Jeder weitere PC:</b> <b>BadgeHub.vbs</b> vom Netzlaufwerk starten → im Willkommensdialog <b>„Gemeinsamen Datenordner verbinden“</b> wählen und auf <b>„Datenordner auswählen…“</b> klicken (oder später über das Zahnrad ⚙ oben rechts) → denselben BadgeHub-Ordner wählen. Hatte der PC schon eigene Daten, fragt BadgeHub: <i>Ordnerdaten verwenden</i> oder <i>Zusammenführen</i> (neuere Fassung gewinnt).</li>
+  <li><b>Im Alltag:</b> Nach dem Start fragt der Browser einmal, ob BadgeHub auf den Ordner zugreifen darf → <b>Zugriff erlauben</b>. Bietet der Browser „Bei jedem Besuch zulassen“ an, entfällt die Frage künftig. Oben rechts zeigt <b>● Datenordner</b> den Zustand (grün = verbunden, orange = Zugriff erlauben, rot = nicht erreichbar).</li>
+</ol>
+<ul>
+  <li>Änderungen anderer PCs erscheinen nach spätestens etwa 10 Sekunden. Jeder Datensatz ist eine eigene Datei: Wer verschiedene Mitarbeiter bearbeitet, kommt sich nicht in die Quere.</li>
+  <li>Speichern zwei Personen dieselbe Vorlage, fragt BadgeHub beim zweiten Speichern: <i>Überschreiben</i> oder <i>Als Kopie speichern</i>. Bei Mitarbeitern gilt die zuletzt gespeicherte Fassung.</li>
+  <li>Ist das Netzlaufwerk kurz weg, arbeitet BadgeHub mit der lokalen Kopie weiter und trägt die Änderungen nach, sobald der Ordner wieder erreichbar ist.</li>
+  <li>Jeden Tag legt BadgeHub in <code>Daten\sicherungen</code> eine Komplettsicherung ab (14 Tage). Wiederherstellen: Zahnrad ⚙ → Reiter <b>Sicherung</b> → bei der gewünschten Sicherung <b>Wiederherstellen</b> → <b>Ersetzen</b>.</li>
+  <li>Drucker-Versatz und Kalibrierung bleiben pro PC (jeder Drucker ist etwas anders). Gemeinsam sind Kategorien und die Zähler der Besuchernummern.</li>
+  <li><b>Update:</b> Neue BadgeHub-Version einfach über den Ordner kopieren. Den Unterordner <code>Daten</code> dabei nicht löschen.</li>
+  <li>Zugriff regeln Sie über die Ordnerrechte auf dem Netzlaufwerk: Wer den Ordner nicht lesen und schreiben darf, kann BadgeHub nicht nutzen.</li>
+</ul>
+
+<h2>6. Daten per Datei austauschen (ohne gemeinsamen Ordner)</h2>
+<p>Nur nötig, wenn kein gemeinsamer Datenordner verwendet wird. Dann hat jeder PC seinen eigenen Bestand, und der Abgleich läuft per Datei:</p>
+<ol>
+  <li>PC A: <b>⚙ (Zahnrad oben rechts) → Reiter 🔄 Import &amp; Export → Exportieren…</b> → es entsteht eine <code>.badgehub</code>-Datei. Mit Haken <b>„Alles (Komplettsicherung)“</b> ist alles drin; ohne Haken wählen Sie aus (Fotos, Vorlagen, nur aktive Personen).</li>
+  <li>Datei per USB-Stick oder E-Mail zu PC B bringen.</li>
+  <li>PC B: <b>Importieren…</b> (oder Datei ins Fenster ziehen). Die Vorschau zeigt <i>neu</i>, <i>aktualisiert</i>, <i>Konflikte</i>.
+    <ul>
+      <li><b>Zusammenführen:</b> Abgleich über die Mitarbeiternummer, der neuere Änderungsstand gewinnt. Bei Konflikten (lokal neuer) bleibt der lokale Stand, außer Sie haken ihn an.</li>
+      <li><b>Ersetzen:</b> Bestand auf PC B wird komplett durch die Datei ersetzt.</li>
+    </ul></li>
+  <li>Vor jedem Import legt BadgeHub automatisch eine Sicherung an; sie lässt sich unter „Automatische Sicherungen“ wiederherstellen.</li>
+</ol>
+<p><b>CSV aus Excel:</b> Kopfzeile <code>Mitarbeiternummer;Vorname;Nachname;Abteilung;Eintrittsdatum;GueltigBis;Status;Firma;Funktion</code>. Unbekannte Abteilungen werden angelegt, vorhandene Mitarbeiter (gleiche Nummer) aktualisiert, Fotos bleiben erhalten.</p>
+
+<p><b>Hell oder dunkel:</b> Der Knopf mit Sonne bzw. Mond oben rechts (neben dem Zahnrad ⚙) schaltet zwischen hellem und dunklem Design um. Die Wahl merkt sich BadgeHub pro PC. Solange nichts gewählt wurde, folgt BadgeHub der Windows-Einstellung (Einstellungen → Personalisierung → Farben). Die Ausweise selbst, ihre Vorschau und der Druck bleiben immer in den Originalfarben.</p>
+
+<h2>7. Ordnerinhalt</h2>
+<ul>
+  <li><code>index.html</code> – die App</li>
+  <li><code>BadgeHub.vbs</code> – Start im eigenen Fenster per Skript (nur wo VBScript erlaubt ist; sonst Desktop-Verknüpfung, Abschnitt 1)</li>
+  <li><code>BadgeHub (Direktdruck).vbs</code> – wie oben, aber Druck ohne Druckdialog direkt an den Standarddrucker</li>
+  <li><code>Verknuepfung anlegen.vbs</code> – legt die Verknüpfung „BadgeHub“ mit Herz-Symbol auf Desktop und Startmenü an</li>
+  <li><code>BadgeHub (ohne VBScript).cmd</code> – Ersatz-Start, falls VBScript abgeschaltet ist (Direktdruck: Parameter <code>/direktdruck</code>)</li>
+  <li><code>Daten/</code> – gemeinsamer Datenordner (wird beim Einrichten gefüllt; bei Updates nicht löschen)</li>
+  <li><code>LICENSE.txt</code> – Lizenz (MIT, © 2026 Stephan Beier). Freie Nutzung, Änderung und Weitergabe, solange Copyright-Hinweis und Lizenztext erhalten bleiben.</li>
+  <li><code>img/</code> – Programm-Icon (<code>icon.svg</code>, <code>icon-klein.svg</code> für kleine Größen, <code>icon-256.png</code>, <code>icon.ico</code> für Verknüpfungen)</li>
+  <li><code>css/</code>, <code>js/</code>, <code>lib/</code> – Programmdateien (lib enthält JsBarcode und QR-Code-Generator, MIT-Lizenz)</li>
+</ul>
+<p style="margin-top:40px;text-align:center;color:#6a7686;font-size:13px">Made with <span style="color:#e25555">♥</span> in Fulda · Version 2.3 · © 2026 Stephan Beier (stbkde) · MIT-Lizenz<br><small>Ein Klick auf „Made with ♥ in Fulda“ oben in BadgeHub öffnet „Über BadgeHub“.</small></p>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Echte Daten (Mitarbeiter, Fotos, Sicherungen) gehören nie ins Repository
+Daten/*
+!Daten/LIESMICH.txt
+
+# Windows / Editoren
+Thumbs.db
+desktop.ini
+.DS_Store
+*.lnk
+.vscode/

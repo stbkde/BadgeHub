@@ -1,0 +1,9 @@
+BadgeHub – gemeinsamer Datenordner
+
+Hier legt BadgeHub alle Daten ab, sobald unter "Daten & Einstellungen" (Zahnrad oben rechts) der gemeinsame Datenordner verbunden ist:
+Mitarbeiter und Dienstleister (mit Fotos), Abteilungen, Vorlagen und das Druckprotokoll.
+Jeder Datensatz ist eine eigene Datei. Bitte nichts von Hand ändern oder löschen.
+Im Unterordner "sicherungen" legt BadgeHub jeden Tag eine Komplettsicherung ab (die letzten 14 Tage).
+Wiederherstellen: BadgeHub > Zahnrad oben rechts > Reiter Sicherung > bei der gewünschten Sicherung Wiederherstellen > Ersetzen.
+
+Beim Aktualisieren von BadgeHub (neue ZIP) diesen Ordner nicht löschen.

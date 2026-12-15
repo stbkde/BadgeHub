@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>BadgeHub – Ausweise gestalten und drucken</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="img/icon-klein.svg">
+<link rel="icon" type="image/png" sizes="256x256" href="img/icon-256.png">
+<link rel="stylesheet" href="css/app.css">
+<script>
+/* Hell/Dunkel sofort setzen (kein Aufblitzen): gespeicherte Wahl dieses PCs, sonst Windows-Einstellung */
+(function () {
+  var t = null; try { t = localStorage.getItem('bf-theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<style id="page-style">@page { size: 85.6mm 54mm; margin: 0; }</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <div class="splash-glow"></div>
+  <div class="splash-inner">
+    <div class="splash-stage">
+      <span class="splash-card c1"></span><span class="splash-card c2"></span><span class="splash-card c3"></span>
+      <img class="splash-logo" src="img/icon.svg" alt="">
+    </div>
+    <div class="splash-title"><span>B</span><span>a</span><span>d</span><span>g</span><span>e</span><span>H</span><span>u</span><span>b</span></div>
+    <div class="splash-sub">Ausweise gestalten und drucken</div>
+  </div>
+</div>
+<script>
+/* Startanimation: höchstens ca. 1,5 s, Klick oder Taste überspringt, bei „Bewegung reduzieren“ gar nicht */
+(function () {
+  var sp = document.getElementById('splash'), done = false;
+  function enter() { var a = document.getElementById('app'); if (a) a.classList.add('entered'); }
+  function hide() {
+    if (done) return; done = true;
+    sp.classList.add('out'); enter();
+    setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 420);
+    document.removeEventListener('keydown', hide, true);
+  }
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { done = true; sp.parentNode.removeChild(sp); document.addEventListener('DOMContentLoaded', enter); return; }
+  sp.addEventListener('click', hide);
+  document.addEventListener('keydown', hide, true);
+  setTimeout(hide, 1150);
+})();
+</script>
+<div id="app">
+  <header class="topbar">
+    <div class="brand" role="button" tabindex="0" title="Zur Ausweisübersicht" aria-label="BadgeHub – zur Ausweisübersicht"><img class="logo-mark" src="img/icon.svg" alt=""><span>Badge<b>Hub</b></span></div>
+    <nav id="nav">
+      <span class="nav-ind" id="nav-ind"></span>
+      <button data-view="print" title="Drucken"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/><circle cx="17.5" cy="12" r=".6" fill="currentColor"/></svg><span class="lbl">Drucken</span></button>
+      <button data-view="employees" title="Mitarbeiter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg><span class="lbl">Mitarbeiter</span></button>
+      <button data-view="contractors" title="Dienstleister"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="lbl">Dienstleister</span></button>
+      <button data-view="departments" title="Abteilungen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="5" rx="1"/><rect x="2.5" y="16.5" width="6" height="5" rx="1"/><rect x="15.5" y="16.5" width="6" height="5" rx="1"/><path d="M12 7.5v4.5M5.5 16.5V13h13v3.5"/></svg><span class="lbl">Abteilungen</span></button>
+      <span class="nav-sep"></span>
+      <button data-view="library" title="Vorlagen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="15" height="11" rx="2"/><path d="M6.5 4h13a2 2 0 0 1 2 2v9"/><circle cx="7" cy="12" r="1.8"/><path d="M11 11h4M11 14h3"/></svg><span class="lbl">Vorlagen</span></button>
+      <button data-view="editor" title="Vorlagen bearbeiten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span class="lbl">Vorlagen bearbeiten</span></button>
+    </nav>
+    <div class="made-by" id="made-by" role="button" tabindex="0" title="Über BadgeHub">Made with <span class="heart">♥</span> in Fulda</div>
+    <div class="top-right">
+      <button id="share-pill" class="share-pill hidden" title="Gemeinsamer Datenordner"></button>
+      <button id="btn-theme" class="gear-btn theme-btn" title="Dunkles Design einschalten" aria-label="Hell oder dunkel umschalten"><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><path d="M16.5 3.5v3M15 5h3" class="spark"/></svg></button>
+      <button id="btn-settings" class="gear-btn" title="Daten &amp; Einstellungen" aria-label="Daten und Einstellungen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+  <div id="banner" class="banner hidden"></div>
+  <main>
+    <section id="view-editor" class="view"></section>
+    <section id="view-print" class="view"></section>
+    <section id="view-employees" class="view"></section>
+    <section id="view-contractors" class="view"></section>
+    <section id="view-departments" class="view"></section>
+    <section id="view-library" class="view"></section>
+    <section id="view-data" class="view"></section>
+  </main>
+</div>
+<div id="toasts"></div>
+<div id="print-area"></div>
+<noscript>Bitte JavaScript aktivieren.</noscript>
+
+<script src="lib/JsBarcode.all.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/qrcode_UTF8.js"></script>
+<script src="js/util.js"></script>
+<script src="js/db.js"></script>
+<script src="js/share.js"></script>
+<script src="js/render.js"></script>
+<script src="js/templates-default.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/peopleview.js"></script>
+<script src="js/employees.js"></script>
+<script src="js/contractors.js"></script>
+<script src="js/departments.js"></script>
+<script src="js/library.js"></script>
+<script src="js/exchange.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/print.js"></script>
+<script src="js/shortcut.js"></script>
+<script src="js/about.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
