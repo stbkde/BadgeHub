@@ -109,9 +109,36 @@
     SHARED_KEYS.forEach(function (k) { if (s[k] !== undefined) o[k] = s[k]; });
     return JSON.stringify(o);
   }
+  /* Vor dem Schreiben mit dem Stand im Ordner zusammenführen: Was dieser PC seit dem letzten Abgleich nicht
+     geändert hat, kommt vom Ordner (sonst überschreibt z. B. eine neue Kategorie hier den Besucherzähler eines
+     anderen PCs). Besucherzähler: je Vorlage gilt die höhere nächste Nummer, damit keine Nummer doppelt vergeben wird. */
+  async function mergeSettings(s) {
+    var cur;
+    try { cur = await readText(dir, 'einstellungen.json'); } catch (e) { if (isNotFound(e)) return false; throw e; }
+    if (cur.text === sharedJson) return false;
+    var base = {}, theirs;
+    try { base = sharedJson ? JSON.parse(sharedJson) : {}; } catch (e) { base = {}; }
+    try { theirs = JSON.parse(cur.text); } catch (e) { return false; }
+    var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); }, changed = false;
+    SHARED_KEYS.forEach(function (k) {
+      if (theirs[k] === undefined || same(theirs[k], s[k])) return;
+      if (k === 'visitorCounters') {
+        var out = BF.clone(s[k] || {});
+        Object.keys(theirs[k] || {}).forEach(function (id) {
+          var t = theirs[k][id] || {}, m = out[id];
+          if (!m) out[id] = t;
+          else if ((t.next || 1) > (m.next || 1) && (!base[k] || !base[k][id] || (m.next || 1) >= (base[k][id].next || 1))) m.next = t.next;
+        });
+        if (!same(out, s[k])) { s[k] = out; changed = true; }
+      } else if (same(s[k], base[k])) { s[k] = BF.clone(theirs[k]); changed = true; }
+    });
+    if (changed) { await raw.put('settings', s); BF.bus.emit('data'); }
+    return changed;
+  }
   async function writeSettings(s) {
     var json = sharedSettings(s);
     if (json === sharedJson) return;
+    if (await mergeSettings(s)) json = sharedSettings(s);
     var f = await writeText(dir, 'einstellungen.json', json);
     sharedJson = json;
     (known._settings = known._settings || {})['einstellungen.json'] = { lm: f.lastModified, size: f.size };
@@ -199,7 +226,7 @@
       recs.push(rec);
     }
     Object.keys(k).forEach(function (name) { if (!seen[name]) { removed.push(k[name].id); delete k[name]; } });
-    return { recs: recs, removed: removed, all: all };
+    return { recs: recs, removed: removed, all: all, names: seen };
   }
 
   function applyToState(store, recs, removedIds) {
@@ -216,8 +243,8 @@
     if (prev && prev.lm === r.lm && prev.size === r.size) return false;
     (known._settings = known._settings || {})['einstellungen.json'] = { lm: r.lm, size: r.size };
     var o; try { o = JSON.parse(r.text); } catch (e) { return false; }
+    if (pending['settings|main']) return false; // eigene Änderung steht noch aus: wird beim Schreiben zusammengeführt
     sharedJson = r.text;
-    if (pending['settings|main']) return false;
     var s = BF.state.settings, changed = false;
     SHARED_KEYS.forEach(function (key) { if (o[key] !== undefined && JSON.stringify(s[key]) !== JSON.stringify(o[key])) { s[key] = o[key]; changed = true; } });
     if (changed) await raw.put('settings', s);
@@ -257,7 +284,7 @@
     var keys = Object.keys(pending);
     for (var j = 0; j < keys.length; j++) {
       var parts = keys[j].split('|'), store = parts[0], id = parts.slice(1).join('|');
-      if (store === 'settings') { sharedJson = ''; await writeSettings(BF.state.settings); }
+      if (store === 'settings') await writeSettings(BF.state.settings);
       else if (store !== 'printlog' && await conflictKeepsFolder(store, id, pending[keys[j]])) { /* Ordner-Version gewählt: nichts schreiben, der Abgleich lädt sie */ }
       else if (pending[keys[j]] === 'del') await deleteRecord(store, id);
       else { var rec = await raw.get(store, id); if (rec) await writeRecord(store, rec); else await deleteRecord(store, id); }
@@ -282,7 +309,8 @@
       if (firstTime && opts.adopt) {
         // Ordner ist maßgeblich: lokale Datensätze, die es im Ordner nicht gibt, entfernen
         var local = await raw.getAll(store);
-        local.forEach(function (l) { if (!res.all[l.id] && !pending[store + '|' + l.id]) removed.push(l.id); });
+        // Datei vorhanden, aber gerade nicht lesbar (z. B. im Schreiben): nicht als gelöscht werten
+        local.forEach(function (l) { if (!res.all[l.id] && !res.names[fname(l.id)] && !pending[store + '|' + l.id]) removed.push(l.id); });
       }
       // erneut prüfen: Was hier am PC gerade gespeichert wird oder seit Beginn des Abgleichs gespeichert wurde, gewinnt
       recs = recs.filter(function (x) { return !localBusy(store, x.id, syncStart); });

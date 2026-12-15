@@ -655,7 +655,7 @@
 
   /* ---------- Tastatur ---------- */
   function onKey(e) {
-    if (!isActive() || document.querySelector('.modal-back')) return;
+    if (!isActive() || document.querySelector('.modal-back') || !e.key) return;
     var tag = (e.target.tagName || '').toLowerCase();
     var typing = tag === 'input' || tag === 'textarea' || tag === 'select';
     var ctrl = e.ctrlKey || e.metaKey;

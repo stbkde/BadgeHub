@@ -70,7 +70,7 @@
       csvExport: function (list) { BF.Exchange.exportCSV(list, 'dienstleister'); },
       emptyText: 'Noch keine Dienstleister angelegt. Mit „Neuer Dienstleister“ den ersten anlegen oder eine CSV-Liste importieren.',
       bulk: function (ids, bar, clear) {
-        function each(fn, msg) { return Promise.all(ids.map(function (id) { var e = BF.empById(id); fn(e); return BF.saveEmp(e); })).then(function () { BF.toast(msg, 'ok'); }); }
+        function each(fn, msg) { return Promise.all(ids.map(BF.empById).filter(Boolean).map(function (e) { fn(e); return BF.saveEmp(e); })).then(function () { BF.toast(msg, 'ok'); }); }
         var until = BF.h('input', { type: 'date', title: 'Gültig bis für alle ausgewählten' });
         bar.appendChild(BF.h('span', { text: 'Gültig bis:' }));
         bar.appendChild(until);

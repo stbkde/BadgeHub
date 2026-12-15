@@ -294,7 +294,7 @@
         if (BF.App.current() === 'data') BF.App.renderData();
         return res;
       });
-    }).catch(function (e) { console.error(e); BF.alert('Import fehlgeschlagen', e.message); });
+    }).catch(function (e) { console.error(e); return BF.alert('Import fehlgeschlagen', e.message).then(function () { return null; }); });
   }
 
   /* Wiederherstellen einer automatischen Sicherung */
@@ -478,10 +478,13 @@
         nd.forEach(function (n) { chain = chain.then(function () { return BF.ensureDept(n); }); });
         return chain;
       }).then(function () {
-        var taken = [];
+        // Nummern aus der Datei vorab reservieren: eine automatisch vergebene DL-Nummer darf keine spätere Zeile treffen
+        var taken = items.map(function (o) { return o.number; }).filter(Boolean);
+        var byNo = {};
         var ops = items.map(function (o) {
           var e = o.number ? BF.empByNumber(o.number) : null;
           if (!o.number) { o.number = BF.nextContractorNumber(taken); taken.push(o.number); }
+          if (!e && byNo[o.number]) e = byNo[o.number];
           if (!e) e = { id: BF.uid(type === 'dienstleister' ? 'dl' : 'ma'), type: type, number: o.number, firstName: '', lastName: '', deptId: '', entryDate: '', validUntil: '', status: 'aktiv', company: '', role: '', photo: '', templateId: '', created: Date.now() };
           Object.keys(o).forEach(function (k) {
             if (k === '_unlimited') { e.validUntil = ''; if (type === 'dienstleister') e.validUnlimited = true; }
@@ -489,6 +492,7 @@
             else if (k === '_dept') { if (o._dept) { var d = BF.deptByName(o._dept); if (d) e.deptId = d.id; } }
             else if (o[k] !== '' && o[k] != null) e[k] = o[k];
           });
+          byNo[e.number] = e;
           return e;
         });
         var now = Date.now();

@@ -112,12 +112,12 @@
         var deptSel = BF.select([{ value: '', label: 'Abteilung ändern …' }].concat(BF.sortedDepts().map(function (d) { return { value: d.id, label: d.name }; })), '');
         deptSel.onchange = function () {
           if (!deptSel.value) return;
-          Promise.all(ids.map(function (id) { var e = BF.empById(id); e.deptId = deptSel.value; return BF.saveEmp(e); })).then(function () { BF.toast('Abteilung geändert', 'ok'); });
+          Promise.all(ids.map(BF.empById).filter(Boolean).map(function (e) { e.deptId = deptSel.value; return BF.saveEmp(e); })).then(function () { BF.toast('Abteilung geändert', 'ok'); });
         };
         bar.appendChild(deptSel);
         bar.appendChild(PV.btn('btn small', null, 'Als ausgeschieden markieren', function () {
           clear(); // verschwinden bei „Nur aktive“ aus der Liste, sollen aber nicht unsichtbar ausgewählt bleiben
-          Promise.all(ids.map(function (id) { var e = BF.empById(id); e.status = 'ausgeschieden'; return BF.saveEmp(e); })).then(function () { BF.toast('Status geändert', 'ok'); });
+          Promise.all(ids.map(BF.empById).filter(Boolean).map(function (e) { e.status = 'ausgeschieden'; return BF.saveEmp(e); })).then(function () { BF.toast('Status geändert', 'ok'); });
         }));
         bar.appendChild(PV.btn('btn small danger', 'trash', 'Löschen', function () {
           BF.confirm('Mitarbeiter löschen', ids.length + ' Mitarbeiter endgültig löschen?', 'Löschen', true).then(function (ok) {

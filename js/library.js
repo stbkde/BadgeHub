@@ -49,7 +49,14 @@
 
     var main = BF.h('div');
     var search = BF.h('input', { type: 'search', placeholder: 'Vorlage suchen…', value: st.q, style: 'width:220px' });
-    search.oninput = BF.debounce(function () { st.q = search.value; L.render(); BF.$('#view-library input[type=search]').focus(); }, 250);
+    search.oninput = BF.debounce(function () {
+      // Seite wird neu aufgebaut: Schreibmarke an derselben Stelle wieder setzen (sonst landet weiterer Text vorne)
+      var pos = search.selectionStart;
+      st.q = search.value; L.render();
+      var s2 = BF.$('#view-library input[type=search]');
+      s2.focus();
+      try { s2.setSelectionRange(pos, pos); } catch (e) { /* egal */ }
+    }, 250);
     var checkedIds = Object.keys(st.checked).filter(function (id) { return BF.tplById(id); });
     main.appendChild(BF.h('div', { class: 'page-head' }, [
       BF.h('h2', { text: st.cat || 'Alle Vorlagen' }), search,

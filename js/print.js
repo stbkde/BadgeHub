@@ -474,6 +474,7 @@
     var prefix = BF.h('input', { type: 'text', value: c.prefix, maxlength: '12', id: 'v-prefix' });
     var digits = BF.h('input', { type: 'number', min: '1', max: '8', value: c.digits, id: 'v-digits' });
     var next = BF.h('input', { type: 'number', min: '1', step: '1', value: c.next, id: 'v-next' });
+    var shownNext = c.next; // Stand beim Öffnen: hat inzwischen ein anderer PC gedruckt, gilt dessen höherer Zähler
     var range = BF.h('p', { class: 'v-range', id: 'v-range' });
     var printBtn = BF.h('button', { class: 'btn primary big', 'data-print-main': '1', id: 'v-print' });
     form.appendChild(BF.h('h3', { text: 'Wie viele Ausweise?' }));
@@ -539,12 +540,17 @@
       });
     }
     var updateSoon = BF.debounce(update, 150);
-    function saveCfg() { var v = cur(); var old = counter(t); if (v.c.prefix !== old.prefix || v.c.digits !== old.digits || v.c.next !== old.next) saveCounter(t, v.c); }
+    function saveCfg() { var v = cur(); var old = counter(t); shownNext = v.c.next; if (v.c.prefix !== old.prefix || v.c.digits !== old.digits || v.c.next !== old.next) saveCounter(t, v.c); }
     [count, prefix, digits, next].forEach(function (i) { i.oninput = updateSoon; });
     [prefix, digits, next].forEach(function (i) { i.onchange = saveCfg; });
     useNo.onchange = update;
     printBtn.onclick = function () {
-      var v = cur();
+      var v = cur(), latest = counter(t).next;
+      // Nummer nicht von Hand geändert, aber der gemeinsame Zähler ist weiter (anderer PC hat gedruckt): keine Nummer doppelt vergeben
+      if (v.numbered && v.c.next === shownNext && latest > v.c.next) {
+        v.c.next = latest; next.value = latest; shownNext = latest; update();
+        BF.toast('Besuchernummer an einem anderen PC weitergezählt – es geht mit ' + fmtNo(v.c, latest) + ' weiter.', 'warn');
+      }
       var go = v.n > 50 ? BF.confirm('Viele Karten', v.n + ' Ausweise drucken?', 'Drucken') : Promise.resolve(true);
       go.then(function (ok) {
         if (!ok) return;
@@ -553,7 +559,7 @@
         return P.printJobs(jobs, { batch: v.n > 1, visitor: true }).then(function (done) {
           if (!done || !v.numbered) return;
           v.c.next += v.n;
-          return saveCounter(t, v.c).then(function () { next.value = v.c.next; update(); });
+          return saveCounter(t, v.c).then(function () { next.value = v.c.next; shownNext = v.c.next; update(); });
         });
       });
     };
@@ -835,7 +841,7 @@
       var rows = [['Zeitpunkt', 'Person', 'Typ', 'Nummer', 'Abteilung/Firma', 'Vorlage', 'Vorlagenversion', 'Seiten', 'Art', 'Foto', 'Gedruckt von', 'PC'].join(';')];
       all.forEach(function (l) {
         rows.push([BF.formatDateTime(l.time), l.name, l.type || 'Mitarbeiter', l.number, l.dept, l.templateName, l.templateVersion, l.sides, l.kind, l.photo, l.operator, l.pc].map(function (v) {
-          v = v == null ? '' : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+          v = v == null ? '' : String(v); return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
         }).join(';'));
       });
       BF.download('Druckprotokoll_' + BF.fileStamp() + '.csv', '\ufeff' + rows.join('\r\n'), 'text/csv;charset=utf-8');

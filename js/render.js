@@ -166,10 +166,13 @@
   };
 
   /* ---------- Barcode / QR ---------- */
-  var bcCache = {};
+  /* Zwischenspeicher für Barcodes/QR-Codes, begrenzt (jede Person hat eigene Codes; Stapeldruck mit Hunderten Karten) */
+  var bcCache = {}, bcCount = 0;
+  function bcRoom() { if (++bcCount > 400) { bcCache = {}; bcCount = 1; } }
   function barcodeCanvas(value, format) {
     var key = format + '|' + value;
     if (bcCache[key] !== undefined) return bcCache[key];
+    bcRoom();
     var c = document.createElement('canvas');
     try {
       var ok = true;
@@ -188,6 +191,7 @@
   function qrMatrix(value, ecl) {
     var key = 'qr|' + (ecl || 'M') + '|' + value;
     if (bcCache[key] !== undefined) return bcCache[key];
+    bcRoom();
     try {
       var q = qrcode(0, ecl || 'M');
       q.addData(value);
