@@ -918,11 +918,11 @@
       '<ol>' +
       '<li>Den Windows-Treiber deines Kartendruckers von der Webseite des Herstellers installieren.</li>' +
       '<li>In Windows unter <i>Drucker &amp; Scanner → (dein Drucker) → Druckeinstellungen</i>: Kartenformat <b>CR80</b>, Ausrichtung passend zur Vorlage (meist <b>Querformat</b>), Farbband (z. B. YMCKO) wählen. Bei beidseitigen Vorlagen und einem Drucker mit Wendemodul den beidseitigen Druck einschalten. Drucker ohne Wendemodul: links „Drucker druckt nur einseitig“ anhaken. Bietet der Treiber eine Schwarz-Extraktion für das K-Panel, diese einschalten.</li>' +
-      '<li>Im Browser-Druckdialog beim ersten Mal: deinen Kartendrucker wählen, unter „Weitere Einstellungen“ <b>Ränder: Keine</b>, <b>Skalierung: Standard / 100 %</b>, <b>Kopf- und Fußzeilen aus</b>. Edge/Chrome merken sich diese Einstellungen.</li>' +
+      '<li>Im Browser-Druckdialog beim ersten Mal: deinen Kartendrucker wählen, unter „Weitere Einstellungen“ <b>Ränder: Keine</b>, <b>Skalierung: Standard / 100 %</b>, <b>Kopf- und Fußzeilen aus</b>. Der Browser merkt sich diese Einstellungen.</li>' +
       '<li>Kalibrierkarte drucken. Sind die Rahmen ungleichmäßig, den Versatz unter „Druckposition“ eintragen und erneut prüfen.</li>' +
       '</ol>' +
       '<h3>Drucken ohne Druckdialog (optional)</h3>' +
-      '<p>Edge und Chrome können direkt auf den <b>Standarddrucker</b> drucken, wenn sie mit dem Parameter <code>--kiosk-printing</code> gestartet werden. Dafür unter Zahnrad ⚙ → Reiter <b>Verknüpfung</b> die Variante <b>Direktdruck</b> wählen und damit eine Verknüpfung anlegen. Voraussetzungen: Der Kartendrucker ist in Windows als Standarddrucker gesetzt, und Edge war vorher komplett geschlossen (auch im Infobereich; ggf. „Startup-Boost“ in den Edge-Einstellungen ausschalten).</p>'
+      '<p>Der Browser kann direkt auf den <b>Standarddrucker</b> drucken, wenn sie mit dem Parameter <code>--kiosk-printing</code> gestartet werden. Dafür unter Zahnrad ⚙ → Reiter <b>Verknüpfung</b> die Variante <b>Direktdruck</b> wählen und damit eine Verknüpfung anlegen. Voraussetzungen: Der Kartendrucker ist in Windows als Standarddrucker gesetzt, und der Browser war vorher komplett geschlossen (auch im Infobereich; ggf. „Startup-Boost“ in den Browser-Einstellungen ausschalten).</p>'
     }));
     root.appendChild(page);
   }

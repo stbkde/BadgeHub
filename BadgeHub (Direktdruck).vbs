@@ -1,6 +1,6 @@
 ' BadgeHub starten ñ im eigenen Fenster, MIT DIREKTDRUCK (ohne Druckdialog)
 ' Jeder Druck geht sofort an den Windows-Standarddrucker (den Kartendrucker als Standarddrucker festlegen).
-' Wichtig: Vorher Edge komplett schlieﬂen (alle Fenster), sonst gilt die Einstellung nicht.
+' Wichtig: Vorher den Browser komplett schlieﬂen (alle Fenster), sonst gilt die Einstellung nicht.
 ' (c) 2026 Stephan Beier (stbkde) - MIT-Lizenz
 Option Explicit
 Const DIREKTDRUCK = True
@@ -20,7 +20,7 @@ End If
 
 browser = FindeBrowser()
 If browser = "" Then
-  MsgBox "Weder Microsoft Edge noch Google Chrome wurde gefunden." & vbCrLf & _
+  MsgBox "Kein passender Browser gefunden (z. B. Google Chrome)." & vbCrLf & _
          "Bitte einen der beiden Browser installieren.", vbExclamation, "BadgeHub"
   WScript.Quit 1
 End If

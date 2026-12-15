@@ -2,7 +2,7 @@
 
 **Mitarbeiter-, Dienstleister- und Besucherausweise gestalten und drucken – komplett lokal im Browser.**
 
-BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendruckern** (Scheckkartenformat CR80, 300 dpi, randlos). Sie läuft direkt aus einem Ordner in Edge oder Chrome: ohne Installation, ohne Server, ohne Internet, ohne Anmeldung und ohne Build-Schritt.
+BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendruckern** (Scheckkartenformat CR80, 300 dpi, randlos). Sie läuft direkt aus einem Ordner im Browser (z. B. Google Chrome): ohne Installation, ohne Server, ohne Internet, ohne Anmeldung und ohne Build-Schritt.
 
 <p align="center">
   <a href="docs/app-tour.mp4"><img src="docs/app-tour.gif" alt="Kurze Tour durch BadgeHub: Ausweis wählen, Person drucken, Verwaltung, Vorlagen-Editor, dunkler Modus" width="100%"></a>
@@ -48,9 +48,9 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendru
 2. `BadgeHub.vbs` doppelklicken. Für Druck ohne Druckdialog gibt es `BadgeHub (Direktdruck).vbs`, ohne VBScript `BadgeHub (ohne VBScript).cmd`.
 3. Optional mit `Verknuepfung anlegen.vbs` eine Desktop-Verknüpfung erstellen.
 
-**Linux:** `chmod +x BadgeHub-Linux.sh` und `./BadgeHub-Linux.sh --install` legen einen Eintrag im Anwendungsmenü an. BadgeHub startet dann in Chromium, Chrome oder Edge im eigenen Fenster (`--direktdruck` für Druck ohne Dialog, `--online` für die Online-Version, `--entfernen` zum Aufräumen).
+**Linux:** `chmod +x BadgeHub-Linux.sh` und `./BadgeHub-Linux.sh --install` legen einen Eintrag im Anwendungsmenü an. BadgeHub startet dann in Chromium oder Chrome im eigenen Fenster (`--direktdruck` für Druck ohne Dialog, `--online` für die Online-Version, `--entfernen` zum Aufräumen).
 
-Alternativ lässt sich `index.html` direkt in Edge oder Chrome öffnen. Die ausführliche Anleitung mit Bildern und Suche steht in [`Anleitung.html`](Anleitung.html) (in der App über **?** oder **F1**) und [online](https://stbkde.github.io/BadgeHub/app/Anleitung.html).
+Alternativ lässt sich `index.html` direkt im Browser öffnen. Die ausführliche Anleitung mit Bildern und Suche steht in [`Anleitung.html`](Anleitung.html) (in der App über **?** oder **F1**) und [online](https://stbkde.github.io/BadgeHub/app/Anleitung.html).
 
 ## Webseite und Online-Version
 
@@ -76,7 +76,7 @@ Alle Beispieldaten und Vorlagen verwenden eine erfundene Firma („Musterwerk Gm
 
 ## Voraussetzungen
 
-- Windows 10/11 mit Microsoft Edge oder Google Chrome, oder Linux mit Chromium, Chrome oder Edge
+- Windows 10/11 oder Linux mit einem aktuellen Chromium-Browser (z. B. Google Chrome)
 - Ein Kartendrucker mit Treiber (Windows, unter Linux CUPS) für das Format CR80 (85,6 × 54 mm), ein- oder beidseitig
 
 ## Lizenz

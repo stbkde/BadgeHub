@@ -22,5 +22,5 @@ if not exist "%B%" set "B=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"
 if not exist "%B%" set "B=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
 if not exist "%B%" set "B=%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"
 if not exist "%B%" set "B=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"
-if not exist "%B%" (echo Weder Microsoft Edge noch Google Chrome wurde gefunden. & pause & exit /b 1)
+if not exist "%B%" (echo Kein passender Browser gefunden (z. B. Google Chrome). & pause & exit /b 1)
 start "" "%B%" --app="%URL%" --profile-directory=BadgeFlow --no-first-run --no-default-browser-check --window-size=1440,900 %EXTRA%

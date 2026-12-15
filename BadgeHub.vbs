@@ -1,4 +1,4 @@
-' BadgeHub starten – im eigenen Fenster (App-Modus von Microsoft Edge, sonst Google Chrome)
+' BadgeHub starten – im eigenen Fenster (App-Modus des Browsers)
 ' Doppelklick genügt. Keine Installation nötig, funktioniert auch direkt vom Netzlaufwerk.
 ' (c) 2026 Stephan Beier (stbkde) - MIT-Lizenz
 Option Explicit
@@ -19,7 +19,7 @@ End If
 
 browser = FindeBrowser()
 If browser = "" Then
-  MsgBox "Weder Microsoft Edge noch Google Chrome wurde gefunden." & vbCrLf & _
+  MsgBox "Kein passender Browser gefunden (z. B. Google Chrome)." & vbCrLf & _
          "Bitte einen der beiden Browser installieren.", vbExclamation, "BadgeHub"
   WScript.Quit 1
 End If

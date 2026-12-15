@@ -199,7 +199,7 @@
 <p class="lead">Die wichtigsten Schritte vom ersten Start bis zum ersten gedruckten Ausweis.</p>
 <ol class="steps">
   <li><b>Ordner ablegen oder online starten:</b> BadgeHub läuft auch ohne Download direkt im Browser (<a href="#online">Online-Version</a>). Für die heruntergeladene Version den Ordner <code>BadgeHub</code> an einen festen Ort kopieren, für mehrere PCs auf ein Netzlaufwerk (z. B. <code>\\server\Ausweise\BadgeHub</code>), für einen einzelnen PC z. B. nach <code>C:\BadgeHub</code>.</li>
-  <li><b>Starten:</b> <code>index.html</code> in Microsoft Edge oder Google Chrome öffnen. Wie du BadgeHub dauerhaft als eigenes Programmfenster startest, steht unter <a href="#einrichten">Einrichten und starten</a>.</li>
+  <li><b>Starten:</b> <code>index.html</code> im Browser öffnen (z. B. Google Chrome). Wie du BadgeHub dauerhaft als eigenes Programmfenster startest, steht unter <a href="#einrichten">Einrichten und starten</a>.</li>
   <li><b>Willkommensdialog:</b> Beim ersten Start wählst du, wie es losgeht: mit <b>Beispieldaten</b> ausprobieren, einen <b>gemeinsamen Datenordner</b> verbinden, eine <b>Sicherung laden</b> oder <b>leer starten</b>. Die mitgelieferten Ausweisvorlagen sind immer dabei.</li>
   <li><b>Logo einsetzen:</b> Unter <b>Vorlagen bearbeiten</b> dein Firmenlogo in das gestrichelte Logo-Feld der Vorlage einfügen und speichern (<a href="#logo">so geht’s</a>).</li>
   <li><b>Drucker einrichten und drucken:</b> Den <a href="#kartendrucker">Kartendrucker einrichten</a>, einmal die <a href="#kalibrierung">Kalibrierkarte</a> drucken und dann unter <b>Drucken</b> Ausweis und Person wählen.</li>
@@ -215,11 +215,11 @@
 <h2>Einrichten und starten</h2>
 
 <h3 id="verknuepfung">Desktop-Verknüpfung (empfohlen)</h3>
-<p>Am bequemsten startest du BadgeHub über eine Verknüpfung. Sie öffnet BadgeHub wie ein eigenes Programm: eigenes Fenster ohne Adressleiste, Herz-Symbol in der Taskleiste. Gebraucht wird nur Edge, das bei jedem Windows dabei ist.</p>
+<p>Am bequemsten startest du BadgeHub über eine Verknüpfung. Sie öffnet BadgeHub wie ein eigenes Programm: eigenes Fenster ohne Adressleiste, Herz-Symbol in der Taskleiste. Gebraucht wird nur der Browser, der bei Windows ohnehin dabei ist.</p>
 <ol class="steps">
-  <li>Einmal <code>index.html</code> per Doppelklick in Edge öffnen, am besten über den Netzwerkpfad (<code>\\server\…</code>) statt über einen Laufwerksbuchstaben.</li>
+  <li>Einmal <code>index.html</code> per Doppelklick im Browser öffnen, am besten über den Netzwerkpfad (<code>\\server\…</code>) statt über einen Laufwerksbuchstaben.</li>
   <li>Zahnrad ⚙ oben rechts → Reiter <b>Verknüpfung</b> → <b>Verknüpfung herunterladen</b>. BadgeHub erzeugt eine fertige Verknüpfung, die genau auf den Ort zeigt, von dem es gerade geöffnet ist.</li>
-  <li>Die Datei aus dem Download-Ordner auf den Desktop ziehen. Fragt Edge, ob die Datei behalten werden soll: <b>Behalten</b>.</li>
+  <li>Die Datei aus dem Download-Ordner auf den Desktop ziehen. Fragt der Browser, ob die Datei behalten werden soll: <b>Behalten</b>.</li>
 </ol>
 <figure>
   <img src="img/anleitung/einstellungen-verknuepfung.webp" alt="Reiter Verknüpfung in Daten und Einstellungen" loading="lazy" width="1280" height="487">
@@ -261,7 +261,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
 <p>Startest du über eine Startdatei oder die Verknüpfung, trägt BadgeHub automatisch deinen <b>Windows-Anmeldenamen</b> und den <b>PC-Namen</b> ins Druckprotokoll ein (siehe <a href="#protokoll">Druckprotokoll</a>).</p>
 
 <h3 id="linux">Unter Linux starten</h3>
-<p>Für Linux liegt <code>BadgeHub-Linux.sh</code> im Ordner. Das Skript öffnet BadgeHub in Chromium, Google Chrome oder Microsoft Edge im eigenen Fenster, mit eigenem Symbol in der Taskleiste und eigenem Browserprofil (<code>~/.local/share/badgehub/browser</code>). Anmeldename und Rechnername gibt es wie unter Windows an „Gedruckt von“ und „Name dieses PCs“ weiter.</p>
+<p>Für Linux liegt <code>BadgeHub-Linux.sh</code> im Ordner. Das Skript öffnet BadgeHub in Chromium oder Google Chrome im eigenen Fenster, mit eigenem Symbol in der Taskleiste und eigenem Browserprofil (<code>~/.local/share/badgehub/browser</code>). Anmeldename und Rechnername gibt es wie unter Windows an „Gedruckt von“ und „Name dieses PCs“ weiter.</p>
 <ol>
   <li>Terminal im BadgeHub-Ordner öffnen.</li>
   <li>Einmalig ausführbar machen: <code>chmod +x BadgeHub-Linux.sh</code></li>
@@ -279,7 +279,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
 
 <div class="box"><b>Gut zu wissen</b>
 <ul>
-  <li>BadgeHub nutzt in Edge ein eigenes Profil. Daten und Ordnerfreigabe sind damit vom normalen Surfen getrennt. Starte deshalb immer über die Verknüpfung: Wird <code>index.html</code> im normalen Edge geöffnet, ist das ein anderes Profil. Mit <a href="#datenordner">gemeinsamem Datenordner</a> ist das egal, ohne Datenordner siehst du dort einen anderen lokalen Datenbestand.</li>
+  <li>BadgeHub nutzt im Browser ein eigenes Profil. Daten und Ordnerfreigabe sind damit vom normalen Surfen getrennt. Starte deshalb immer über die Verknüpfung: Wird <code>index.html</code> im normalen Browserfenster geöffnet, ist das ein anderes Profil. Mit <a href="#datenordner">gemeinsamem Datenordner</a> ist das egal, ohne Datenordner siehst du dort einen anderen lokalen Datenbestand.</li>
   <li>Eine installierbare Web-App (PWA) ist mit einer Datei auf dem Netzlaufwerk technisch nicht möglich, weil dafür ein Webserver nötig wäre. Das App-Fenster verhält sich aber genauso.</li>
 </ul></div>
 <div class="box warn"><b>Wichtig zu den Daten</b>Mit <a href="#datenordner">gemeinsamem Datenordner</a> liegen alle Daten im Unterordner <code>Daten</code> und werden dort täglich gesichert. <b>Ohne</b> Datenordner speichert BadgeHub alles <b>im Browser dieses PCs</b> (pro Windows-Benutzer und Browser). Dann gilt: immer denselben Browser verwenden, nicht im InPrivate-Fenster arbeiten und beim Löschen des Browserverlaufs „Cookies und Websitedaten“ <b>nicht</b> mitlöschen. Sichere regelmäßig über das Zahnrad ⚙ (<a href="#sicherung">Sicherung</a>), BadgeHub erinnert nach 7 Tagen.</div>
@@ -385,7 +385,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
   <li>Den Windows-Treiber deines Kartendruckers von der Webseite des Herstellers installieren.</li>
   <li>In Windows: <i>Einstellungen → Bluetooth und Geräte → Drucker &amp; Scanner → dein Kartendrucker → Druckeinstellungen</i>. Kartengröße <b>CR80</b>, Ausrichtung passend zur Vorlage (meist <b>Querformat</b>), passendes Farbband wählen (z. B. YMCKO).</li>
   <li>Für gestochen scharfen schwarzen Text im Treiber, falls vorhanden, die <b>Schwarz-Extraktion</b> (oft „Black Extraction“, für das schwarze K-Panel) einschalten und die Schwarz-Optimierung auf <b>Text</b> stellen.</li>
-  <li>In BadgeHub einen Ausweis drucken. Im Druckdialog von Edge oder Chrome einmalig einstellen: deinen <b>Kartendrucker</b>, unter „Weitere Einstellungen“ <b>Ränder: Keine</b>, <b>Skalierung: Standard (100 %)</b>, <b>Kopf- und Fußzeilen: aus</b>. Der Browser merkt sich das.</li>
+  <li>In BadgeHub einen Ausweis drucken. Im Druckdialog des Browsers einmalig einstellen: deinen <b>Kartendrucker</b>, unter „Weitere Einstellungen“ <b>Ränder: Keine</b>, <b>Skalierung: Standard (100 %)</b>, <b>Kopf- und Fußzeilen: aus</b>. Der Browser merkt sich das.</li>
 </ol>
 
 <h3 id="kalibrierung">Kalibrierung und Druckposition</h3>
@@ -419,9 +419,9 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
 <ol class="steps">
   <li>Den Kartendrucker in Windows als <b>Standarddrucker</b> festlegen.</li>
   <li>Eine Verknüpfung mit der Variante <b>„Direktdruck“</b> anlegen (Zahnrad ⚙ → Verknüpfung; das Ziel endet dann auf <code>--kiosk-printing</code>) oder <code>BadgeHub (Direktdruck).vbs</code> verwenden.</li>
-  <li>Edge vorher komplett schließen (alle Fenster, auch im Infobereich) und BadgeHub über diese Verknüpfung starten. Dann geht jeder Druck sofort an den Standarddrucker.</li>
+  <li>Den Browser vorher komplett schließen (alle Fenster, auch im Infobereich) und BadgeHub über diese Verknüpfung starten. Dann geht jeder Druck sofort an den Standarddrucker.</li>
 </ol>
-<p>Greift es nicht, in Edge unter <i>Einstellungen → System und Leistung</i> den <b>Startup-Boost</b> ausschalten.</p>
+<p>Greift es nicht, in den Browser-Einstellungen unter <i>System und Leistung</i> den <b>Startup-Boost</b> ausschalten.</p>
 </section>
 
 <!-- ===================================================================== -->
@@ -747,7 +747,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
 <p>Ja. Vorhandene Daten, Datenordner, Sicherungen und <code>.badgeflow</code>-Dateien funktionieren unverändert weiter. Neue Exporte heißen <code>.badgehub</code>. Alte Verknüpfungen „BadgeFlow“ zeigen noch auf den alten Ordnerpfad: Liegt BadgeHub in einem neuen Ordner, die Verknüpfung einmal neu herunterladen.</p></details>
 
 <details class="faq" id="faq-andere-drucker"><summary>Mit welchen Druckern funktioniert BadgeHub?</summary>
-<p>Mit jedem Kartendrucker, der einen Windows-Treiber hat und das Scheckkartenformat CR80 (85,6 × 54 mm) kann. BadgeHub druckt über den normalen Druckdialog von Edge oder Chrome, ein- oder beidseitig. Druckposition, Skalierung und Ränder gleichst du mit der <a href="#kalibrierung">Kalibrierkarte</a> an deinen Drucker an.</p></details>
+<p>Mit jedem Kartendrucker, der einen Windows-Treiber hat und das Scheckkartenformat CR80 (85,6 × 54 mm) kann. BadgeHub druckt über den normalen Druckdialog des Browsers, ein- oder beidseitig. Druckposition, Skalierung und Ränder gleichst du mit der <a href="#kalibrierung">Kalibrierkarte</a> an deinen Drucker an.</p></details>
 
 <details class="faq" id="faq-internet"><summary>Braucht BadgeHub Internet oder schickt es Daten irgendwohin?</summary>
 <p>Nein. BadgeHub läuft komplett lokal, alle Bibliotheken liegen im Ordner <code>lib</code>. Daten bleiben im Browser des PCs oder im gemeinsamen Datenordner.</p></details>

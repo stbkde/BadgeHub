@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # BadgeHub unter Linux starten: eigenes Fenster wie eine normale Anwendung
-# (Chromium, Google Chrome oder Microsoft Edge im App-Modus).
+# (Chromium oder Google Chrome im App-Modus).
 #
 #   ./BadgeHub-Linux.sh                  BadgeHub starten
 #   ./BadgeHub-Linux.sh --direktdruck    ohne Druckdialog drucken (Standarddrucker)
@@ -102,7 +102,7 @@ fi
 
 if [ "$AKTION" = install ]; then
   if ! finde_browser >/dev/null; then
-    meldung "Kein passender Browser gefunden. Bitte Chromium, Google Chrome oder Microsoft Edge installieren."
+    meldung "Kein passender Browser gefunden. Bitte Chromium oder Google Chrome installieren."
     exit 1
   fi
   mkdir -p "$HOME_DIR" "$DATA_HOME/applications"
@@ -146,7 +146,7 @@ fi
 
 # --- Starten ---
 BROWSER="$(finde_browser)" || {
-  meldung "Kein passender Browser gefunden. Bitte Chromium, Google Chrome oder Microsoft Edge installieren."
+  meldung "Kein passender Browser gefunden. Bitte Chromium oder Google Chrome installieren."
   exit 1
 }
 
