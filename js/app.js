@@ -341,6 +341,46 @@
     window.open('Anleitung.html' + (anchor ? '#' + anchor : ''), 'badgehub-anleitung');
   };
 
+  /* Menü am ?-Knopf: Anleitung (lokal), Anleitung online, Webseite, neue Version */
+  App.helpMenu = function (anchor) {
+    var old = document.getElementById('help-menu');
+    if (old) { old.remove(); return; }
+    var ic = {
+      book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/>',
+      globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+      web: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
+      down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/>',
+      gh: '<path d="M9 19c-4 1.3-4-2-6-2.5M15 22v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V22"/>'
+    };
+    var items = [
+      ['book', 'Anleitung', 'Im Programmordner, auch ohne Internet · F1', function () { App.help(); }],
+      ['globe', 'Anleitung online', 'Immer die neueste Fassung', App.WEBSITE + 'app/Anleitung.html'],
+      ['web', 'Webseite', 'stbkde.github.io/BadgeHub mit Live-Demo', App.WEBSITE],
+      ['down', 'Neue Version herunterladen', 'Aktuelle Version auf GitHub', App.DOWNLOAD],
+      ['gh', 'GitHub', 'Quellcode, Fehler melden, Wünsche', 'https://github.com/stbkde/BadgeHub']
+    ];
+    var m = BF.h('div', { id: 'help-menu', class: 'help-menu', role: 'menu' });
+    items.forEach(function (it, i) {
+      var isFn = typeof it[3] === 'function';
+      var el = BF.h(isFn ? 'button' : 'a', isFn ? { type: 'button', role: 'menuitem' } : { href: it[3], target: '_blank', rel: 'noopener noreferrer', role: 'menuitem' });
+      el.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ic[it[0]] + '</svg><span><b></b><small></small></span>';
+      el.querySelector('b').textContent = it[1]; el.querySelector('small').textContent = it[2];
+      el.addEventListener('click', function () { if (isFn) it[3](); close(); });
+      m.appendChild(el);
+      if (i === 0) m.appendChild(BF.h('div', { class: 'help-sep' }));
+    });
+    m.appendChild(BF.h('div', { class: 'help-foot', text: 'Online-Links brauchen Internet. BadgeHub selbst läuft weiter ohne.' }));
+    document.body.appendChild(m);
+    var r = anchor.getBoundingClientRect();
+    m.style.top = (r.bottom + 8) + 'px';
+    m.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+    function close() { m.remove(); document.removeEventListener('click', outside, true); document.removeEventListener('keydown', esc, true); }
+    function outside(e) { if (!m.contains(e.target) && e.target !== anchor && !anchor.contains(e.target)) close(); }
+    function esc(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); anchor.focus(); } }
+    setTimeout(function () { document.addEventListener('click', outside, true); document.addEventListener('keydown', esc, true); }, 0);
+    var first = m.querySelector('button, a'); if (first) first.focus();
+  };
+
   /* ---------- Export-Erinnerung ---------- */
   App.checkReminder = function () {
     var s = BF.state.settings, b = BF.$('#banner');
@@ -877,7 +917,7 @@
       }
       bindTheme();
       bindDrop();
-      var hb = BF.$('#btn-help'); if (hb) hb.onclick = function () { App.help(); };
+      var hb = BF.$('#btn-help'); if (hb) hb.onclick = function (e) { e.stopPropagation(); App.helpMenu(hb); };
       document.addEventListener('keydown', function (e) {
         if (e.key === 'F1') { e.preventDefault(); App.help(); }
       });
