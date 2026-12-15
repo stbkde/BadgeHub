@@ -83,6 +83,10 @@ Alle Beispieldaten und Vorlagen verwenden eine erfundene Firma („Musterwerk Gm
 
 MIT – © 2026 Stephan Beier ([stbkde](https://github.com/stbkde)). Siehe [`LICENSE.txt`](LICENSE.txt).
 
+**Haftungsausschluss:** BadgeHub wird kostenlos und ohne Gewähr bereitgestellt. Die Nutzung erfolgt auf eigene Gefahr. Für Fehler der Software und deren Folgen, etwa Fehldrucke oder Datenverlust, wird keine Haftung übernommen, soweit das gesetzlich zulässig ist. Gedruckte Ausweise bitte prüfen und Daten regelmäßig sichern.
+
+[Datenschutzerklärung](https://stbkde.github.io/BadgeHub/datenschutz.html): keine Cookies, kein Tracking, eingegebene Daten bleiben im Browser oder im eigenen Datenordner.
+
 Enthaltene Bibliotheken (ebenfalls MIT):
 - [JsBarcode](https://github.com/lindell/JsBarcode) 3.12.3 – © Johan Lindell
 - [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 – © Kazuhiko Arase

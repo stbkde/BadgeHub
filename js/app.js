@@ -304,6 +304,7 @@
   App.ONLINE = App.WEBSITE + 'app/';
   App.DOWNLOAD = 'https://github.com/stbkde/BadgeHub/releases/latest';
   App.ONLINE_SCRIPT = App.WEBSITE + 'BadgeHub-Online-Verknuepfung.cmd';
+  App.PRIVACY = App.WEBSITE + 'datenschutz.html';
 
   /* ---------- Hilfe: Anleitung öffnen (Fragezeichen oben rechts, F1) ---------- */
   App.help = function (anchor) {
@@ -351,7 +352,8 @@
       m.appendChild(el);
       if (i === 0) m.appendChild(BF.h('div', { class: 'help-sep' }));
     });
-    m.appendChild(BF.h('div', { class: 'help-foot', text: 'Online-Links brauchen Internet. BadgeHub selbst läuft weiter ohne.' }));
+    m.appendChild(BF.h('div', { class: 'help-foot' }, ['Online-Links brauchen Internet. BadgeHub selbst läuft weiter ohne. ',
+      BF.h('a', { href: App.PRIVACY, target: '_blank', rel: 'noopener noreferrer', text: 'Datenschutz' })]));
     document.body.appendChild(m);
     var r = anchor.getBoundingClientRect();
     m.style.top = (r.bottom + 8) + 'px';

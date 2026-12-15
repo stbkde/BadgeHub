@@ -52,8 +52,10 @@
         row('Copyright', ['© 2026 ', BF.h('a', { href: 'https://github.com/stbkde', target: '_blank', rel: 'noopener noreferrer', class: 'about-gh', title: 'GitHub-Profil von Stephan Beier öffnen', text: 'Stephan Beier (stbkde)' })]),
         row('Hilfe', [BF.h('a', { href: 'Anleitung.html', target: 'badgehub-anleitung', title: 'Anleitung öffnen (F1)', text: 'Anleitung' }), ' · ',
           BF.h('a', { href: 'https://stbkde.github.io/BadgeHub/', target: '_blank', rel: 'noopener noreferrer', title: 'Webseite, auch zum Starten im Browser', text: 'Webseite' }), ' · ',
-          BF.h('a', { href: 'https://github.com/stbkde/BadgeHub', target: '_blank', rel: 'noopener noreferrer', title: 'Quellcode und neue Versionen auf GitHub', text: 'GitHub' })]),
+          BF.h('a', { href: 'https://github.com/stbkde/BadgeHub', target: '_blank', rel: 'noopener noreferrer', title: 'Quellcode und neue Versionen auf GitHub', text: 'GitHub' }), ' · ',
+          BF.h('a', { href: 'https://stbkde.github.io/BadgeHub/datenschutz.html', target: '_blank', rel: 'noopener noreferrer', title: 'Datenschutzerklärung auf der Webseite', text: 'Datenschutz' })]),
         row('Lizenz', 'MIT – Open Source. Freie Nutzung, Änderung und Weitergabe, auch kommerziell, solange der Copyright-Hinweis und der Lizenztext erhalten bleiben.'),
+        row('Haftung', 'BadgeHub wird kostenlos und ohne Gewähr bereitgestellt. Die Nutzung erfolgt auf eigene Gefahr. Für Fehler der Software und deren Folgen, etwa Fehldrucke oder Datenverlust, wird keine Haftung übernommen, soweit das gesetzlich zulässig ist. Prüfe gedruckte Ausweise und sichere deine Daten regelmäßig.'),
         row('', [BF.h('span', {}, ['Made with ', BF.h('span', { style: 'color:#e25555', text: '♥' }), ' in Fulda'])])
       ]),
       BF.h('details', { class: 'about-lic' }, [
