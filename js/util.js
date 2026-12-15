@@ -62,12 +62,14 @@ BF.formatDate = function (iso, fmt) {
 BF.parseDate = function (s) {
   if (!s) return '';
   s = String(s).trim();
+  // nur echte Kalenderdaten (31.02. oder 13. Monat ergeben '')
+  function ok(y, mo, d) { var t = new Date(+y, mo - 1, d); return y.length === 4 && t.getFullYear() === +y && t.getMonth() === mo - 1 && t.getDate() === d ? y + '-' + BF.pad(mo) + '-' + BF.pad(d) : ''; }
   var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
-  if (m) return m[1] + '-' + BF.pad(+m[2]) + '-' + BF.pad(+m[3]);
-  m = /^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})$/.exec(s);
+  if (m) return ok(m[1], +m[2], +m[3]);
+  m = /^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2}|\d{4})$/.exec(s);
   if (m) {
     var y = m[3].length === 2 ? (+m[3] > 50 ? '19' : '20') + m[3] : m[3];
-    return y + '-' + BF.pad(+m[2]) + '-' + BF.pad(+m[1]);
+    return ok(y, +m[2], +m[1]);
   }
   return '';
 };

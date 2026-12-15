@@ -229,7 +229,7 @@
         var rIn = BF.h('input', { type: 'number', min: '0', step: '50', value: ribbon || '', placeholder: 'z. B. 300' });
         rIn.onchange = function () {
           var v = Math.max(0, Math.round(+rIn.value || 0));
-          BF.state.settings.ribbonImages = v || undefined;
+          BF.state.settings.ribbonImages = v; // 0 = nicht eingetragen (undefined würde im Datenordner nicht überschrieben)
           BF.saveSettings();
           draw();
         };
