@@ -10,7 +10,7 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendru
 
 <p align="center">
   <a href="https://stbkde.github.io/BadgeHub/"><b>🌐 Webseite</b></a> ·
-  <a href="https://stbkde.github.io/BadgeHub/app/"><b>▶ Live-Demo im Browser</b></a> ·
+  <a href="https://stbkde.github.io/BadgeHub/app/"><b>▶ Im Browser starten</b></a> ·
   <a href="https://stbkde.github.io/BadgeHub/app/Anleitung.html"><b>📖 Anleitung</b></a> ·
   <a href="https://github.com/stbkde/BadgeHub/releases/latest"><b>⬇ Aktuelle Version herunterladen</b></a> ·
   <a href="docs/app-tour.mp4">Video in voller Auflösung (MP4)</a> ·
@@ -50,9 +50,9 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendru
 
 Alternativ lässt sich `index.html` direkt in Edge oder Chrome öffnen. Die ausführliche Anleitung mit Bildern und Suche steht in [`Anleitung.html`](Anleitung.html) (in der App über **?** oder **F1**) und [online](https://stbkde.github.io/BadgeHub/app/Anleitung.html).
 
-## Webseite und Live-Demo
+## Webseite und Online-Version
 
-Unter **[stbkde.github.io/BadgeHub](https://stbkde.github.io/BadgeHub/)** gibt es eine Webseite mit Video, Funktionen und Download. Unter [`/app/`](https://stbkde.github.io/BadgeHub/app/) läuft die komplette App als Live-Demo mit den Musterwerk-Beispieldaten. Eingaben bleiben dort nur im Browser des Besuchers; eine Leiste oben bietet Download, Anleitung und „Demo zurücksetzen“.
+Unter **[stbkde.github.io/BadgeHub](https://stbkde.github.io/BadgeHub/)** gibt es eine Webseite mit Video, Funktionen und Download. Unter [`/app/`](https://stbkde.github.io/BadgeHub/app/) läuft die komplette App direkt im Browser, ohne Download und immer auf dem neuesten Stand. Daten bleiben im Browser des Nutzers oder im eigenen Datenordner. Das Skript [`BadgeHub-Online-Verknuepfung.cmd`](https://stbkde.github.io/BadgeHub/BadgeHub-Online-Verknuepfung.cmd) legt eine Verknüpfung an, die die Online-Version wie ein eigenes Programm öffnet und den Windows-Anmeldenamen übergibt.
 
 Die Seite wird bei jedem Push auf `main` von [`.github/workflows/pages.yml`](.github/workflows/pages.yml) gebaut: `website/` wird zur Startseite, die App landet unter `/app/`.
 

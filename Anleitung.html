@@ -198,7 +198,7 @@
 <h2>Schnellstart in fünf Minuten</h2>
 <p class="lead">Die wichtigsten Schritte vom ersten Start bis zum ersten gedruckten Ausweis.</p>
 <ol class="steps">
-  <li><b>Ordner ablegen:</b> Den Ordner <code>BadgeHub</code> an einen festen Ort kopieren, für mehrere PCs auf ein Netzlaufwerk (z. B. <code>\\server\Ausweise\BadgeHub</code>), für einen einzelnen PC z. B. nach <code>C:\BadgeHub</code>.</li>
+  <li><b>Ordner ablegen oder online starten:</b> BadgeHub läuft auch ohne Download direkt im Browser (<a href="#online">Online-Version</a>). Für die heruntergeladene Version den Ordner <code>BadgeHub</code> an einen festen Ort kopieren, für mehrere PCs auf ein Netzlaufwerk (z. B. <code>\\server\Ausweise\BadgeHub</code>), für einen einzelnen PC z. B. nach <code>C:\BadgeHub</code>.</li>
   <li><b>Starten:</b> <code>index.html</code> in Microsoft Edge oder Google Chrome öffnen. Wie du BadgeHub dauerhaft als eigenes Programmfenster startest, steht unter <a href="#einrichten">Einrichten und starten</a>.</li>
   <li><b>Willkommensdialog:</b> Beim ersten Start wählst du, wie es losgeht: mit <b>Beispieldaten</b> ausprobieren, einen <b>gemeinsamen Datenordner</b> verbinden, eine <b>Sicherung laden</b> oder <b>leer starten</b>. Die mitgelieferten Ausweisvorlagen sind immer dabei.</li>
   <li><b>Logo einsetzen:</b> Unter <b>Vorlagen bearbeiten</b> dein Firmenlogo in das gestrichelte Logo-Feld der Vorlage einfügen und speichern (<a href="#logo">so geht’s</a>).</li>
@@ -234,6 +234,21 @@
 <code>"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app="file://server/Ausweise/BadgeHub/index.html" --profile-directory=BadgeFlow</code><br>
 Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kiosk-printing</code> anhängen.</p>
 
+<h3 id="online">Online-Version (ohne Download)</h3>
+<p>BadgeHub läuft auch direkt von der Webseite: <a href="https://stbkde.github.io/BadgeHub/app/" target="_blank" rel="noopener">stbkde.github.io/BadgeHub/app</a>. Es ist dieselbe App mit allen Funktionen, inklusive Drucken und gemeinsamem Datenordner.</p>
+<ol class="steps">
+  <li>Das Skript <a href="https://stbkde.github.io/BadgeHub/BadgeHub-Online-Verknuepfung.cmd"><code>BadgeHub-Online-Verknuepfung.cmd</code></a> herunterladen (auch in der Online-Version unter Zahnrad ⚙ → Verknüpfung).</li>
+  <li>Doppelklicken. Zeigt Windows „Der Computer wurde durch Windows geschützt“: <b>Weitere Informationen → Trotzdem ausführen</b>.</li>
+  <li><kbd>N</kbd> für normalen Druck oder <kbd>D</kbd> für <a href="#direktdruck">Direktdruck</a> drücken. Das Skript legt „BadgeHub“ mit Herz-Symbol auf dem Desktop und im Startmenü an.</li>
+</ol>
+<p>Die Verknüpfung öffnet BadgeHub wie ein eigenes Programm im eigenen Fenster und übergibt Windows-Anmeldenamen und PC-Namen. Adminrechte braucht es nicht, das Skript gilt jeweils für den angemeldeten Windows-Benutzer.</p>
+<table>
+  <tr><th></th><th>Online</th><th>Heruntergeladen</th></tr>
+  <tr><td>Starten</td><td>braucht Internet</td><td>auch ganz ohne Internet</td></tr>
+  <tr><td>Updates</td><td>automatisch, immer die neueste Version</td><td>du entscheidest, wann du aktualisierst</td></tr>
+  <tr><td>Daten</td><td colspan="2">im Browser des PCs oder im gemeinsamen Datenordner, nie auf der Webseite. Online und lokal sind getrennte Bestände, außer beide nutzen denselben Datenordner.</td></tr>
+</table>
+
 <h3 id="startskripte">Startskripte</h3>
 <p>Alternativ zur Verknüpfung liegen Startdateien im Ordner. Sie sind nur nötig, wo Skripte erlaubt sind:</p>
 <table>
@@ -266,7 +281,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
   <tr><td><b>Vorlagen bearbeiten</b></td><td>Der Editor für Vorder- und Rückseite. <a href="#editor">Mehr</a></td></tr>
   <tr><td><b>Made with ♥ in Fulda</b></td><td>Öffnet „Über BadgeHub“ mit Version, Lizenz und Links. <a href="#ueber">Mehr</a></td></tr>
   <tr><td><b>● Datenordner</b></td><td>Erscheint, wenn ein gemeinsamer Datenordner verbunden ist: grün = verbunden, orange = Zugriff erlauben, rot = nicht erreichbar.</td></tr>
-  <tr><td><b>?</b></td><td>Hilfe-Menü: diese Anleitung (auch mit <kbd>F1</kbd>, funktioniert ohne Internet), die Anleitung online, die Webseite mit Live-Demo und die neueste Version zum Herunterladen.</td></tr>
+  <tr><td><b>?</b></td><td>Hilfe-Menü: diese Anleitung (auch mit <kbd>F1</kbd>, funktioniert ohne Internet), die Anleitung online, die Webseite und die neueste Version zum Herunterladen.</td></tr>
   <tr><td><b>Sonne / Mond</b></td><td>Schaltet zwischen hellem und dunklem Design um. <a href="#darstellung">Mehr</a></td></tr>
   <tr><td><b>Zahnrad ⚙</b></td><td>Daten &amp; Einstellungen: Datenordner, Sicherung, Import/Export, Allgemein, Verknüpfung, Wartung. <a href="#einstellungen">Mehr</a></td></tr>
 </table>
@@ -745,7 +760,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
 </figure>
 <p>BadgeHub ist Open Source unter der <b>MIT-Lizenz</b>, © 2026 Stephan Beier (<a href="https://github.com/stbkde" target="_blank" rel="noopener">stbkde</a>). Freie Nutzung, Änderung und Weitergabe, auch kommerziell, solange Copyright-Hinweis und Lizenztext erhalten bleiben.</p>
 <ul>
-  <li>Webseite mit Online-Demo: <a href="https://stbkde.github.io/BadgeHub/" target="_blank" rel="noopener">stbkde.github.io/BadgeHub</a></li>
+  <li>Webseite, auch zum Starten im Browser: <a href="https://stbkde.github.io/BadgeHub/" target="_blank" rel="noopener">stbkde.github.io/BadgeHub</a></li>
   <li>Quellcode, neue Versionen und Fehler melden: <a href="https://github.com/stbkde/BadgeHub" target="_blank" rel="noopener">github.com/stbkde/BadgeHub</a></li>
 </ul>
 </section>
