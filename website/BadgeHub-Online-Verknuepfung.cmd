@@ -18,7 +18,7 @@ if not exist "%B%" set "B=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"
 if not exist "%B%" set "B=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
 if not exist "%B%" set "B=%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"
 if not exist "%B%" set "B=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"
-if not exist "%B%" (echo Kein passender Browser gefunden (z. B. Google Chrome). & pause & exit /b 1)
+if not exist "%B%" (echo Kein passender Browser gefunden. Bitte Google Chrome installieren. & pause & exit /b 1)
 
 echo.
 echo  BadgeHub Online - Verknuepfung anlegen

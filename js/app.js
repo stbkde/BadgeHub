@@ -1039,7 +1039,7 @@
       window.BF_READY = true;
     }).catch(function (e) {
       console.error(e);
-      document.body.innerHTML = '<div style="padding:30px;font:15px Arial"><h2>BadgeHub konnte nicht starten</h2><p>' + BF.esc(e.message) + '</p><p>Bitte die Datei <b>index.html</b> in einem aktuellen Browser wie Google Chrome öffnen. Im InPrivate-/Inkognito-Modus ist keine dauerhafte Speicherung möglich.</p></div>';
+      document.body.innerHTML = '<div style="padding:30px;font:15px Arial"><h2>BadgeHub konnte nicht starten</h2><p>' + BF.esc(e.message) + '</p><p>Bitte die Datei <b>index.html</b> in einem aktuellen Browser wie Google Chrome oder Chromium öffnen. Im InPrivate-/Inkognito-Modus ist keine dauerhafte Speicherung möglich.</p></div>';
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

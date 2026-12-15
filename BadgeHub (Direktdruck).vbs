@@ -20,7 +20,7 @@ End If
 
 browser = FindeBrowser()
 If browser = "" Then
-  MsgBox "Kein passender Browser gefunden (z. B. Google Chrome)." & vbCrLf & _
+  MsgBox "Kein passender Browser gefunden. Bitte Google Chrome installieren." & vbCrLf & _
          "Bitte einen der beiden Browser installieren.", vbExclamation, "BadgeHub"
   WScript.Quit 1
 End If

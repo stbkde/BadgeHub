@@ -503,7 +503,7 @@
   Share.choose = async function (handleForTest) {
     var picked = handleForTest;
     if (!picked) {
-      if (!window.showDirectoryPicker) { BF.toast('Dieser Browser kann keine Ordner freigeben. Bitte einen aktuellen Browser wie Google Chrome verwenden.', 'err'); return false; }
+      if (!window.showDirectoryPicker) { BF.toast('Dieser Browser kann keine Ordner freigeben. Bitte einen aktuellen Browser wie Google Chrome oder Chromium verwenden.', 'err'); return false; }
       try { picked = await window.showDirectoryPicker({ id: 'badgeflow-daten', mode: 'readwrite' }); }
       catch (e) { if (e && e.name === 'AbortError') return false; BF.toast('Ordner konnte nicht geöffnet werden: ' + e.message, 'err'); return false; }
     }

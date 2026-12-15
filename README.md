@@ -2,7 +2,7 @@
 
 **Mitarbeiter-, Dienstleister- und Besucherausweise gestalten und drucken – komplett lokal im Browser.**
 
-BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendruckern** (Scheckkartenformat CR80, 300 dpi, randlos). Sie läuft direkt aus einem Ordner im Browser (z. B. Google Chrome): ohne Installation, ohne Server, ohne Internet, ohne Anmeldung und ohne Build-Schritt.
+BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendruckern** (Scheckkartenformat CR80, 300 dpi, randlos). Sie läuft direkt aus einem Ordner im Browser (z. B. Google Chrome oder Chromium): ohne Installation, ohne Server, ohne Internet, ohne Anmeldung und ohne Build-Schritt.
 
 <p align="center">
   <a href="docs/app-tour.mp4"><img src="docs/app-tour.gif" alt="Kurze Tour durch BadgeHub: Ausweis wählen, Person drucken, Verwaltung, Vorlagen-Editor, dunkler Modus" width="100%"></a>
@@ -76,7 +76,7 @@ Alle Beispieldaten und Vorlagen verwenden eine erfundene Firma („Musterwerk Gm
 
 ## Voraussetzungen
 
-- Windows 10/11 oder Linux mit einem aktuellen Chromium-Browser (z. B. Google Chrome)
+- Windows 10/11 oder Linux mit einem aktuellen Chromium-Browser (z. B. Google Chrome oder Chromium)
 - Ein Kartendrucker mit Treiber (Windows, unter Linux CUPS) für das Format CR80 (85,6 × 54 mm), ein- oder beidseitig
 
 ## Lizenz
