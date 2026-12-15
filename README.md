@@ -4,6 +4,16 @@
 
 BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf dem **Zebra ZC300** (CR80-Karten, 300 dpi, randlos). Sie läuft direkt aus einem Ordner in Edge oder Chrome: ohne Installation, ohne Server, ohne Internet, ohne Anmeldung und ohne Build-Schritt.
 
+<p align="center">
+  <img src="docs/app-tour.gif" alt="Kurze Tour durch BadgeHub: Ausweis wählen, Person drucken, Verwaltung, Vorlagen-Editor, dunkler Modus" width="880">
+</p>
+
+<p align="center">
+  <a href="https://github.com/stbkde/BadgeHub/releases/latest"><b>⬇ Aktuelle Version herunterladen</b></a> ·
+  <a href="docs/app-tour.mp4">Video in voller Auflösung (MP4)</a> ·
+  <a href="#screenshots">Screenshots</a>
+</p>
+
 ## Funktionen
 
 - **Vorlagen-Editor** mit Texten, Platzhaltern (`{Vorname}`, `{Abteilung}`, `{GueltigBis}` …), Bildern, Mitarbeiterfoto, Barcode und QR-Code, Vorder- und Rückseite, Raster, Sicherheitsrand, Mehrfachauswahl und Rückgängig
@@ -15,9 +25,23 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf dem **Zebra
 - **CSV-Import/-Export**, Komplettsicherung als `.badgehub`-Datei
 - Heller und dunkler Modus
 
+## Screenshots
+
+| Ausweis wählen | Person wählen und drucken |
+|---|---|
+| ![Ausweis wählen](docs/screenshots/02-drucken-ausweis-waehlen.png) | ![Person drucken](docs/screenshots/03-drucken-person.png) |
+| **Mitarbeiter** | **Dienstleister** |
+| ![Mitarbeiter](docs/screenshots/05-mitarbeiter.png) | ![Dienstleister](docs/screenshots/06-dienstleister.png) |
+| **Abteilungen mit Handlungsbedarf** | **Vorlagenbibliothek** |
+| ![Abteilungen](docs/screenshots/07-abteilungen.png) | ![Vorlagen](docs/screenshots/08-vorlagen.png) |
+| **Vorlagen-Editor** | **Drucker & Kalibrierung** |
+| ![Editor](docs/screenshots/09-editor.png) | ![Kalibrierung](docs/screenshots/04-kalibrierung.png) |
+| **Dunkler Modus** | **Willkommen beim ersten Start** |
+| ![Dunkler Modus](docs/screenshots/11-dunkel-drucken.png) | ![Willkommen](docs/screenshots/01-willkommen.png) |
+
 ## Starten
 
-1. Ordner an einen festen Ort kopieren (lokal oder Netzlaufwerk).
+1. Unter [Releases](https://github.com/stbkde/BadgeHub/releases/latest) `BadgeHub.zip` herunterladen, entpacken und den Ordner an einen festen Ort kopieren (lokal oder Netzlaufwerk).
 2. `BadgeHub.vbs` doppelklicken. Für Druck ohne Druckdialog gibt es `BadgeHub (Direktdruck).vbs`, ohne VBScript `BadgeHub (ohne VBScript).cmd`.
 3. Optional mit `Verknuepfung anlegen.vbs` eine Desktop-Verknüpfung erstellen.
 
@@ -31,6 +55,7 @@ Alternativ lässt sich `index.html` direkt in Edge oder Chrome öffnen. Die ausf
 | `js/` | Programmlogik (klassische Skripte, keine Module) |
 | `css/app.css` | Gestaltung, heller und dunkler Modus |
 | `img/` | Programmsymbol |
+| `docs/` | Screenshots und Video für dieses README (nicht Teil der App) |
 | `lib/` | Mitgelieferte Bibliotheken |
 | `Daten/` | Gemeinsamer Datenordner (wird nicht ins Repository übernommen) |
 
