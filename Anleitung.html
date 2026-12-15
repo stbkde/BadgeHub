@@ -164,7 +164,7 @@
   <button class="icon-btn menu-btn" id="menu-btn" title="Inhaltsverzeichnis" aria-label="Inhaltsverzeichnis"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a class="brand" href="#top"><img src="img/icon.svg" alt=""><span>Badge<b>Hub</b></span><span class="sub">Anleitung</span></a>
   <div class="search" id="search">
-    <input id="q" type="search" placeholder="Anleitung durchsuchen, z. B. Kalibrierung, Foto, CSV…" autocomplete="off" spellcheck="false" aria-label="Anleitung durchsuchen" aria-controls="results">
+    <input id="q" type="text" placeholder="Anleitung durchsuchen, z. B. Kalibrierung, Foto, CSV…" autocomplete="off" spellcheck="false" aria-label="Anleitung durchsuchen" aria-controls="results">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <span class="hint">Strg+K</span>
     <button class="clear" id="q-clear" title="Suche leeren" aria-label="Suche leeren">×</button>
@@ -222,7 +222,7 @@
   <li>Die Datei aus dem Download-Ordner auf den Desktop ziehen. Fragt Edge, ob die Datei behalten werden soll: <b>Behalten</b>.</li>
 </ol>
 <figure>
-  <img src="img/anleitung/einstellungen-verknuepfung.webp" alt="Reiter Verknüpfung in Daten und Einstellungen" loading="lazy" width="1280" height="373">
+  <img src="img/anleitung/einstellungen-verknuepfung.webp" alt="Reiter Verknüpfung in Daten und Einstellungen" loading="lazy" width="1280" height="487">
   <figcaption><b>Zahnrad → Verknüpfung:</b> Hier lädst du die Desktop-Verknüpfung herunter.</figcaption>
 </figure>
 <ul>
@@ -796,7 +796,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
   var heads = $$('section.chap, h3[id]');
   function onScroll() {
     var y = window.scrollY + 90, cur = null, curChap = null;
-    heads.forEach(function (h) { if (h.getBoundingClientRect().top + window.scrollY <= y) { cur = h.id; if (h.tagName === 'SECTION') curChap = h.id; else curChap = h.closest('section').id; } });
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top + window.scrollY <= y + 40) { cur = h.id; if (h.tagName === 'SECTION') curChap = h.id; else curChap = h.closest('section').id; } });
     $$('#toc a').forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
     $$('#toc > ol > li').forEach(function (li) { li.classList.toggle('open', li.dataset.id === curChap); });
     $('#totop').classList.toggle('on', window.scrollY > 600);
@@ -843,7 +843,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
         var e2 = { id: el.id, title: $('summary', el).textContent.trim(), path: chapTitle, text: el.textContent, nodes: [el], faq: el };
         entries.push(e2); return;
       }
-      cur.text += ' ' + el.textContent; cur.nodes.push(el);
+      cur.text += ' ' + (el.innerText || el.textContent); cur.nodes.push(el); // innerText: Tabellenzellen getrennt
     });
   });
   entries.forEach(function (e) { e.text = e.text.replace(/\s+/g, ' ').trim(); });
