@@ -78,6 +78,8 @@
     var anim = stepAnim; stepAnim = false;
     var n0 = root.children.length;
     root.appendChild(tplBar(t));
+    // Datenordner fehlt: Hinweis direkt beim Drucken (Sichtbarkeit über body.share-offline, also immer aktuell)
+    root.appendChild(BF.h('div', { class: 'notice warn offline-note', style: 'margin:8px 20px 0', text: 'Datenordner nicht erreichbar: Die Daten sind eventuell nicht aktuell. Prüfe Name, Gültigkeit und Foto vor dem Druck.' }));
     if (isPersonal(t)) renderPersonTab(); else renderVisitor(t);
     if (anim) Array.prototype.slice.call(root.children, n0).forEach(function (el, k) { el.classList.add('step-in'); el.style.animationDelay = (k * 90) + 'ms'; });
   }

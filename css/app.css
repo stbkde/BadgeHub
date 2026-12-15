@@ -997,3 +997,18 @@ html[data-theme=dark] .warn-text{color:#fbbf24 !important}
 .help-menu small { display: block; color: var(--muted); font-size: 12px; }
 .help-menu .help-sep { height: 1px; background: var(--line); margin: 4px 8px; }
 .help-menu .help-foot { font-size: 11.5px; color: var(--muted); padding: 6px 10px 4px; border-top: 1px solid var(--line); margin-top: 4px; }
+/* Datenordner nicht erreichbar: Balken unter der Kopfzeile und Hinweis beim Drucken (ohne Animation) */
+.offline-bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: #fde7c4; border-bottom: 1px solid #f0b357; color: #5a3600; font-size: 14px; }
+.offline-bar.hidden { display: none; }
+.offline-bar .ob-icon svg.i { width: 20px; height: 20px; display: block; }
+.offline-bar .ob-text { flex: 1; }
+.offline-bar .btn { flex: none; }
+body:not(.share-offline) .offline-note { display: none; }
+html[data-theme=dark] .offline-bar { background: #3d2a0c; border-bottom-color: #7a5212; color: #fde7c4; }
+.conflict-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+.conflict-table th, .conflict-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid rgba(127,127,127,.2); vertical-align: top; }
+.conflict-table td:first-child { color: #6a7686; white-space: nowrap; width: 1%; }
+.conflict-table tr.diff td { background: #fff1cc; font-weight: 600; }
+.conflict-table tr.diff td:first-child { font-weight: 600; color: inherit; }
+html[data-theme=dark] .conflict-table tr.diff td { background: #3d2f10; }
+@media (max-width: 1600px) { body.share-offline .made-by { display: none; } }
