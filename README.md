@@ -9,6 +9,9 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendru
 </p>
 
 <p align="center">
+  <a href="https://stbkde.github.io/BadgeHub/"><b>🌐 Webseite</b></a> ·
+  <a href="https://stbkde.github.io/BadgeHub/app/"><b>▶ Live-Demo im Browser</b></a> ·
+  <a href="https://stbkde.github.io/BadgeHub/app/Anleitung.html"><b>📖 Anleitung</b></a> ·
   <a href="https://github.com/stbkde/BadgeHub/releases/latest"><b>⬇ Aktuelle Version herunterladen</b></a> ·
   <a href="docs/app-tour.mp4">Video in voller Auflösung (MP4)</a> ·
   <a href="#screenshots">Screenshots</a>
@@ -45,7 +48,13 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendru
 2. `BadgeHub.vbs` doppelklicken. Für Druck ohne Druckdialog gibt es `BadgeHub (Direktdruck).vbs`, ohne VBScript `BadgeHub (ohne VBScript).cmd`.
 3. Optional mit `Verknuepfung anlegen.vbs` eine Desktop-Verknüpfung erstellen.
 
-Alternativ lässt sich `index.html` direkt in Edge oder Chrome öffnen. Die ausführliche Anleitung steht in [`Anleitung.html`](Anleitung.html).
+Alternativ lässt sich `index.html` direkt in Edge oder Chrome öffnen. Die ausführliche Anleitung mit Bildern und Suche steht in [`Anleitung.html`](Anleitung.html) (in der App über **?** oder **F1**) und [online](https://stbkde.github.io/BadgeHub/app/Anleitung.html).
+
+## Webseite und Live-Demo
+
+Unter **[stbkde.github.io/BadgeHub](https://stbkde.github.io/BadgeHub/)** gibt es eine Webseite mit Video, Funktionen und Download. Unter [`/app/`](https://stbkde.github.io/BadgeHub/app/) läuft die komplette App als Live-Demo mit den Musterwerk-Beispieldaten. Eingaben bleiben dort nur im Browser des Besuchers; eine Leiste oben bietet Download, Anleitung und „Demo zurücksetzen“.
+
+Die Seite wird bei jedem Push auf `main` von [`.github/workflows/pages.yml`](.github/workflows/pages.yml) gebaut: `website/` wird zur Startseite, die App landet unter `/app/`.
 
 ## Aufbau
 
@@ -54,7 +63,9 @@ Alternativ lässt sich `index.html` direkt in Edge oder Chrome öffnen. Die ausf
 | `index.html` | Einstiegspunkt der App |
 | `js/` | Programmlogik (klassische Skripte, keine Module) |
 | `css/app.css` | Gestaltung, heller und dunkler Modus |
-| `img/` | Programmsymbol |
+| `img/` | Programmsymbol, `img/anleitung/` Bilder der Anleitung |
+| `Anleitung.html` | Anleitung mit Suche (auch online) |
+| `website/` | Startseite für GitHub Pages (nicht Teil der App) |
 | `docs/` | Screenshots und Video für dieses README (nicht Teil der App) |
 | `lib/` | Mitgelieferte Bibliotheken |
 | `Daten/` | Gemeinsamer Datenordner (wird nicht ins Repository übernommen) |
