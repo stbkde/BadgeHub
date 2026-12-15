@@ -5,12 +5,12 @@
 #   ./BadgeHub-Linux.sh                  BadgeHub starten
 #   ./BadgeHub-Linux.sh --direktdruck    ohne Druckdialog drucken (Standarddrucker)
 #   ./BadgeHub-Linux.sh --online         die Online-Version starten
-#   ./BadgeHub-Linux.sh --installieren   Eintrag im Anwendungsmenü (und auf dem Desktop) anlegen
+#   ./BadgeHub-Linux.sh --install        Eintrag im Anwendungsmenü (und auf dem Desktop) anlegen
 #   ./BadgeHub-Linux.sh --entfernen      Eintrag wieder entfernen
 #
 # Liegt das Skript im BadgeHub-Ordner (neben index.html), startet es diese Kopie.
 # Sonst (z. B. einzeln von der Webseite geladen) startet es die Online-Version.
-# Die Optionen lassen sich kombinieren, z. B. --installieren --direktdruck.
+# Die Optionen lassen sich kombinieren, z. B. --install --direktdruck.
 #
 # BadgeHub - Made with love in Fulda - (c) 2026 Stephan Beier - MIT-Lizenz
 
@@ -30,7 +30,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --online) ONLINE=1 ;;
     --direktdruck|--direct) DIREKT=1 ;;
-    --installieren|--install) AKTION=install ;;
+    --install|--installieren) AKTION=install ;;
     --entfernen|--uninstall) AKTION=uninstall ;;
     --ordner=*) APPDIR="${1#--ordner=}" ;;
     -h|--hilfe|--help) sed -n '2,15p' "$SELF" | sed 's/^# \{0,1\}//'; exit 0 ;;
