@@ -324,7 +324,7 @@
     var items = [
       ['book', 'Anleitung', 'Im Programmordner, auch ohne Internet · F1', function () { App.help(); }],
       ['globe', 'Anleitung online', 'Immer die neueste Fassung', App.WEBSITE + 'app/Anleitung.html'],
-      ['web', 'Webseite', 'stbkde.github.io/BadgeHub, auch zum Starten im Browser', App.WEBSITE],
+      ['web', 'Webseite', 'stbkde.github.io/BadgeHub', App.WEBSITE],
       ['down', 'Neue Version herunterladen', 'Aktuelle Version auf GitHub', App.DOWNLOAD],
       ['gh', 'GitHub', 'Quellcode, Fehler melden, Wünsche', 'https://github.com/stbkde/BadgeHub']
     ];
