@@ -711,7 +711,7 @@
       BF.field('Variante', mode),
       BF.h('button', { class: 'btn primary', style: 'margin-bottom:12px', text: '⬇ Verknüpfung herunterladen', onclick: function () { App.downloadShortcut(!!mode.value); } })
     ]));
-    card.appendChild(BF.h('p', { style: 'margin-top:0', html: 'Die heruntergeladene Datei <b>BadgeHub</b> aus dem Download-Ordner auf den Desktop ziehen, fertig. Fragt Edge beim Herunterladen nach, ob die Datei behalten werden soll: <b>Behalten</b> wählen.' }));
+    card.appendChild(BF.h('p', { style: 'margin-top:0', html: 'Die heruntergeladene Datei <b>BadgeHub</b> aus dem Download-Ordner auf den Desktop ziehen, fertig. Fragt der Browser beim Herunterladen nach, ob die Datei behalten werden soll: <b>Behalten</b> wählen.' }));
     var manual = BF.h('details', { class: 'about-lic' }, [BF.h('summary', { text: 'Falls das Herunterladen blockiert wird: Verknüpfung von Hand anlegen' })]);
     manual.appendChild(BF.field('Ziel der Verknüpfung', target.row));
     manual.appendChild(BF.field('Symbol (Icon)', icon.row));
@@ -722,7 +722,7 @@
       BF.h('li', { html: 'Name <b>BadgeHub</b> eingeben → <b>Fertig stellen</b>.' }),
       BF.h('li', { html: 'Rechtsklick auf die neue Verknüpfung → <b>Eigenschaften → Anderes Symbol…</b> → den Symbol-Pfad von oben einfügen → <b>OK</b> → <b>OK</b>.' })
     ]));
-    card.appendChild(BF.h('p', { class: 'muted', style: 'font-size:12px', html: '<b>Für alle Kolleginnen und Kollegen:</b> Die Verknüpfung zeigt auf den Pfad, unter dem BadgeHub auf diesem PC geöffnet ist. Ist der Ordner bei allen unter demselben Pfad eingehängt, die fertige Verknüpfung einfach in den BadgeHub-Ordner legen, dann zieht jeder sie nur noch auf den eigenen Desktop. Sind die Pfade verschieden, öffnet jede Person BadgeHub einmal über index.html und lädt sich hier ihre eigene Verknüpfung herunter. Für viele PCs kann die IT sie mit demselben Ziel und Symbol per Gruppenrichtlinie verteilen. Ist Edge an einem anderen Ort installiert (selten), den Pfad am Anfang des Ziels anpassen. Für Google Chrome: <code>C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe</code>.' }));
+    card.appendChild(BF.h('p', { class: 'muted', style: 'font-size:12px', html: '<b>Für alle Kolleginnen und Kollegen:</b> Die Verknüpfung zeigt auf den Pfad, unter dem BadgeHub auf diesem PC geöffnet ist. Ist der Ordner bei allen unter demselben Pfad eingehängt, die fertige Verknüpfung einfach in den BadgeHub-Ordner legen, dann zieht jeder sie nur noch auf den eigenen Desktop. Sind die Pfade verschieden, öffnet jede Person BadgeHub einmal über index.html und lädt sich hier ihre eigene Verknüpfung herunter. Für viele PCs kann die IT sie mit demselben Ziel und Symbol per Gruppenrichtlinie verteilen. Ist der Browser an einem anderen Ort installiert (selten), den Pfad am Anfang des Ziels anpassen. Für Google Chrome: <code>C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe</code>.' }));
     return card;
   }
 
@@ -737,14 +737,14 @@
     var mode = BF.select([{ value: '', label: 'Normal (mit Druckdialog)' }, { value: 'k', label: 'Direktdruck (ohne Druckdialog)' }], '');
     card.appendChild(BF.h('div', { class: 'row', style: 'gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px' }, [
       BF.field('Ohne Skript: Variante', mode),
-      BF.h('button', { class: 'btn', style: 'margin-bottom:12px', text: 'Nur Verknüpfung (.lnk)', title: 'Ohne Skript; zeigt das Edge-Symbol', onclick: function () {
+      BF.h('button', { class: 'btn', style: 'margin-bottom:12px', text: 'Nur Verknüpfung (.lnk)', title: 'Ohne Skript; zeigt das Browser-Symbol', onclick: function () {
         var direct = !!mode.value;
         BF.download(direct ? 'BadgeHub Online (Direktdruck).lnk' : 'BadgeHub Online.lnk', BF.makeLnk({
           target: EDGE, args: App.shortcutArgs(direct), description: 'BadgeHub - Ausweise gestalten und drucken (Online-Version)' + (direct ? ' (Direktdruck)' : '')
         }), 'application/x-ms-shortcut');
       } })
     ]));
-    card.appendChild(BF.h('p', { style: 'margin-top:0', html: '<b>Skript:</b> Die Datei <b>BadgeHub-Online-Verknuepfung.cmd</b> doppelklicken. Es legt „BadgeHub“ mit Herz-Symbol auf dem Desktop und im Startmenü an und fragt, ob mit oder ohne Druckdialog gedruckt werden soll. Zeigt Windows „Der Computer wurde durch Windows geschützt“: <b>Weitere Informationen → Trotzdem ausführen</b>.<br><b>Nur Verknüpfung:</b> Die Datei aus dem Download-Ordner auf den Desktop ziehen. Das Symbol ist dann das von Edge.' }));
+    card.appendChild(BF.h('p', { style: 'margin-top:0', html: '<b>Skript:</b> Die Datei <b>BadgeHub-Online-Verknuepfung.cmd</b> doppelklicken. Es legt „BadgeHub“ mit Herz-Symbol auf dem Desktop und im Startmenü an und fragt, ob mit oder ohne Druckdialog gedruckt werden soll. Zeigt Windows „Der Computer wurde durch Windows geschützt“: <b>Weitere Informationen → Trotzdem ausführen</b>.<br><b>Nur Verknüpfung:</b> Die Datei aus dem Download-Ordner auf den Desktop ziehen. Das Symbol ist dann das des Browsers.' }));
     var target = copyField(App.shortcutTarget(false));
     mode.onchange = function () { target.input.value = App.shortcutTarget(!!mode.value); };
     var manual = BF.h('details', { class: 'about-lic' }, [BF.h('summary', { text: 'Verknüpfung von Hand anlegen' })]);
@@ -1039,7 +1039,7 @@
       window.BF_READY = true;
     }).catch(function (e) {
       console.error(e);
-      document.body.innerHTML = '<div style="padding:30px;font:15px Arial"><h2>BadgeHub konnte nicht starten</h2><p>' + BF.esc(e.message) + '</p><p>Bitte die Datei <b>index.html</b> in Microsoft Edge oder Google Chrome öffnen. Im InPrivate-/Inkognito-Modus ist keine dauerhafte Speicherung möglich.</p></div>';
+      document.body.innerHTML = '<div style="padding:30px;font:15px Arial"><h2>BadgeHub konnte nicht starten</h2><p>' + BF.esc(e.message) + '</p><p>Bitte die Datei <b>index.html</b> in einem aktuellen Browser wie Google Chrome oder Chromium öffnen. Im InPrivate-/Inkognito-Modus ist keine dauerhafte Speicherung möglich.</p></div>';
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

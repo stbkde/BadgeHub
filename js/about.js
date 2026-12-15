@@ -66,7 +66,7 @@
     ]);
     var right = BF.h('div', { class: 'about-col' }, [
       BF.h('h4', { style: 'margin:4px 0 6px', text: 'Verwendete Bibliotheken' }),
-      BF.h('p', { class: 'muted', style: 'font-size:12px;margin:0 0 6px', text: 'Alle Bibliotheken liegen unverändert im Ordner lib und werden lokal geladen. BadgeHub lädt nichts aus dem Internet und nutzt sonst nur Funktionen, die Edge und Chrome selbst mitbringen.' }),
+      BF.h('p', { class: 'muted', style: 'font-size:12px;margin:0 0 6px', text: 'Alle Bibliotheken liegen unverändert im Ordner lib und werden lokal geladen. BadgeHub lädt nichts aus dem Internet und nutzt sonst nur Funktionen, die der Browser selbst mitbringt.' }),
       libList()
     ]);
     var body = BF.h('div', { class: 'about-grid' }, [left, right]);

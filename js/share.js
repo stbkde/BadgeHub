@@ -13,7 +13,7 @@
  * wird sofort zusätzlich in den Ordner geschrieben; Änderungen anderer PCs werden regelmäßig
  * eingelesen. Ein Datensatz pro Datei: Zwei Personen, die verschiedene Mitarbeiter bearbeiten,
  * kommen sich nie in die Quere.
- * Zugriff über die File System Access API (Edge/Chrome, funktioniert auch bei file://).
+ * Zugriff über die File System Access API (Chromium-Browser, funktioniert auch bei file://).
  */
 (function () {
   var Share = {};
@@ -503,7 +503,7 @@
   Share.choose = async function (handleForTest) {
     var picked = handleForTest;
     if (!picked) {
-      if (!window.showDirectoryPicker) { BF.toast('Dieser Browser kann keine Ordner freigeben. Bitte Microsoft Edge oder Google Chrome verwenden.', 'err'); return false; }
+      if (!window.showDirectoryPicker) { BF.toast('Dieser Browser kann keine Ordner freigeben. Bitte einen aktuellen Browser wie Google Chrome oder Chromium verwenden.', 'err'); return false; }
       try { picked = await window.showDirectoryPicker({ id: 'badgeflow-daten', mode: 'readwrite' }); }
       catch (e) { if (e && e.name === 'AbortError') return false; BF.toast('Ordner konnte nicht geöffnet werden: ' + e.message, 'err'); return false; }
     }
