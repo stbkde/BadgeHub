@@ -1031,3 +1031,21 @@ html[data-theme=dark] .conflict-table tr.diff td { background: #3d2f10; }
 .pill.gal-src { background: #f1eafb; color: #6a3fa0; }
 html[data-theme=dark] .pill.gal-src { background: #2c2140; color: #c9a8f5; }
 html[data-theme=dark] .gal-info, html[data-theme=dark] .gal-detail-imgs { background: #121b26; }
+.gal-open { border-color: #c9b3ea; background: linear-gradient(180deg, #faf6ff, #f1e8fd); color: #5a2f94; font-weight: 600; }
+.gal-open:hover { background: #ebdffb; }
+html[data-theme=dark] .gal-open { background: #2c2140; border-color: #4a3670; color: #d6bdf8; }
+.modal.gal-modal { width: min(1400px, 96vw); height: 92vh; }
+.modal.gal-modal .modal-body { padding: 0; }
+.gal-layout { padding: 14px 18px; }
+.gal-layout > div:first-child { position: sticky; top: 0; align-self: start; }
+.firm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.firm-card { margin: 0; }
+.firm-top { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.firm-top b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+.firm-logo { width: 44px; height: 44px; border-radius: 10px; color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 16px; flex: none; }
+.firm-addr { white-space: pre-line; font-size: 13px; line-height: 1.4; margin-bottom: 8px; }
+.firm-add { border: 2px dashed var(--line); background: transparent; border-radius: var(--radius); font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 160px; }
+.firm-add:hover { border-color: var(--accent); color: var(--accent-d); }
+.firm-rule { margin: 0 0 10px; padding-left: 20px; line-height: 1.7; }
+.firm-ph { border-collapse: collapse; width: 100%; font-size: 13px; }
+.firm-ph td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }

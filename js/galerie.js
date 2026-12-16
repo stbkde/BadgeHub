@@ -296,7 +296,18 @@
     return BF.Render.thumb(t, side).then(function (d) { thumbs[k] = d; return d; });
   }
 
+  /* Galerie als großes Fenster über der Vorlagenübersicht */
+  var openRoot = null;
+  G.open = function () {
+    var box = BF.h('div', { class: 'gal-root' });
+    openRoot = box;
+    G.render(box);
+    var p = BF.dialog({ title: '✨ Vorlagengalerie', body: box, xwide: true, buttons: [{ label: 'Schließen', value: null }] });
+    var all = document.querySelectorAll('.modal'); all[all.length - 1].classList.add('gal-modal');
+    return p.then(function () { openRoot = null; });
+  };
   G.render = function (root) {
+    root.innerHTML = '';
     var all = G.all();
     var q = BF.normalize(st.q);
     var list = all.filter(function (t) {
@@ -305,7 +316,7 @@
       if (q && BF.normalize(t.name + ' ' + t.category + ' ' + t.description).indexOf(q) < 0) return false;
       return true;
     });
-    var lay = BF.h('div', { class: 'lib-layout' });
+    var lay = BF.h('div', { class: 'lib-layout gal-layout' });
     var side = BF.h('div');
     side.appendChild(BF.h('h4', { text: 'Kategorien', style: 'margin-top:4px' }));
     var ul = BF.h('ul', { class: 'cat-list' });
@@ -327,7 +338,7 @@
     side.appendChild(fm);
     side.appendChild(BF.h('div', { class: 'gal-info' }, [
       BF.h('b', { text: '🔒 Originale bleiben unverändert' }),
-      BF.h('span', { text: 'Übernimm eine Vorlage, dann erscheint eine Kopie unter „Meine Vorlagen“. Nur die Kopie kannst du bearbeiten.' })
+      BF.h('span', { text: 'Übernimm eine Vorlage, dann erscheint eine Kopie in deiner Vorlagenübersicht. Nur die Kopie kannst du bearbeiten.' })
     ]));
     lay.appendChild(side);
 
@@ -355,7 +366,7 @@
           BF.h('button', { class: 'btn small', text: 'Vorschau', onclick: function () { G.detail(t, root); } }),
           BF.h('span', { class: 'spacer' }),
           copies.length
-            ? BF.h('button', { class: 'btn small', text: 'In Meine Vorlagen öffnen', onclick: function () { BF.App.show('editor'); BF.Editor.open(copies[0].id); } })
+            ? BF.h('button', { class: 'btn small', text: 'Bearbeiten', title: 'Deine übernommene Kopie im Editor öffnen', onclick: function () { closeGallery(); BF.App.show('editor'); BF.Editor.open(copies[0].id); } })
             : BF.h('button', { class: 'btn small primary', text: '＋ Übernehmen', onclick: function () { take(t, root); } })
         ])
       ]);
@@ -369,6 +380,7 @@
   function take(t, root) {
     return G.adopt(t).then(function (n) {
       BF.Library.render();
+      if (openRoot) G.render(openRoot);
       return BF.dialog({
         title: 'Vorlage übernommen',
         body: BF.h('div', {}, [
@@ -376,10 +388,14 @@
           BF.h('p', { class: 'muted', text: 'Das Original in der Galerie bleibt unverändert. Du kannst es jederzeit noch einmal übernehmen.' })
         ]),
         buttons: [{ label: 'Weiter stöbern', value: null }, { label: 'Jetzt bearbeiten', value: 'edit', primary: true }]
-      }).then(function (v) { if (v === 'edit') { BF.App.show('editor'); BF.Editor.open(n.id); } });
+      }).then(function (v) { if (v === 'edit') { closeGallery(); BF.App.show('editor'); BF.Editor.open(n.id); } });
     });
   }
   G.take = take;
+  function closeGallery() {
+    var m = document.querySelector('.gal-modal'); if (!m) return;
+    var x = m.querySelector('.modal-head .icon-btn'); if (x) x.click();
+  }
 
   G.detail = function (t, root) {
     var copies = G.copiesOf(t.id);
@@ -393,7 +409,7 @@
       BF.h('p', {}, [BF.h('b', { text: t.name }), document.createTextNode(' · ' + t.category + ' · ' + (t.orientation === 'portrait' ? 'Hochformat' : 'Querformat') + (t.back.enabled ? ' · beidseitig' : ' · einseitig'))]),
       BF.h('p', { text: t.description }),
       BF.h('p', { class: 'muted', text: 'Verwendete Felder: ' + Object.keys(used).join(', ') }),
-      BF.h('div', { class: 'notice', text: '🔒 Galerie-Vorlagen sind schreibgeschützt. „Übernehmen“ legt eine bearbeitbare Kopie unter „Meine Vorlagen“ an.' }),
+      BF.h('div', { class: 'notice', text: '🔒 Galerie-Vorlagen sind schreibgeschützt. „Übernehmen“ legt eine bearbeitbare Kopie in deiner Vorlagenübersicht an.' }),
       copies.length ? BF.h('div', { class: 'notice warn', text: 'Schon übernommen als: ' + copies.map(function (c) { return '„' + c.name + '“'; }).join(', ') + '. Nochmal übernehmen legt eine weitere Kopie an.' }) : null
     ]);
     BF.dialog({ title: 'Vorschau', body: body, wide: true, buttons: [{ label: 'Schließen', value: null }, { label: copies.length ? 'Nochmal übernehmen' : '＋ Übernehmen', value: 'take', primary: true }] })

@@ -387,7 +387,7 @@
   /* ---------- Ansicht: Daten & Einstellungen ---------- */
   var dataTab = 'store';
   var DATA_TABS = [
-    ['store', '📁 Datenspeicher'], ['backup', '💾 Sicherung'], ['io', '🔄 Import & Export'],
+    ['store', '📁 Datenspeicher'], ['firms', '🏢 Firmen'], ['backup', '💾 Sicherung'], ['io', '🔄 Import & Export'],
     ['general', '⚙ Allgemein'], ['shortcut', '🖥 Verknüpfung'], ['maint', '🧹 Wartung']
   ];
   App.renderData = function (tab) {
@@ -402,13 +402,59 @@
     });
     page.appendChild(tabs);
     var body = BF.h('div', { class: 'settings-body' });
-    ({ store: tabStore, backup: tabBackup, io: tabIO, general: tabGeneral, shortcut: tabShortcut, maint: tabMaint }[dataTab] || tabStore)(body);
+    ({ store: tabStore, firms: tabFirms, backup: tabBackup, io: tabIO, general: tabGeneral, shortcut: tabShortcut, maint: tabMaint }[dataTab] || tabStore)(body);
     page.appendChild(body);
     root.appendChild(page);
   };
 
   function panel(title, children, extra) {
     return BF.h('div', Object.assign({ class: 'card-panel' }, extra || {}), [BF.h('h3', { text: title })].concat(children));
+  }
+
+  /* --- Firmen (ENTWURF): mehrere Firmenprofile für Ausweise --- */
+  var FIRMS_DEMO = [
+    { id: 'f1', name: 'Musterwerk GmbH & Co. KG', kind: 'Hauptfirma', street: 'Beispielweg 12', city: '12345 Musterstadt', phone: '01234 5678-0', extra: 'RB-Nr.: DE/XX/00000-00', color: '#c8323c', std: true, used: '3 Vorlagen · 4 Abteilungen' },
+    { id: 'f2', name: 'Musterwerk Logistik GmbH', kind: 'Unterfirma', street: 'Hafenstraße 5', city: '12346 Musterhafen', phone: '01234 9876-0', extra: '', color: '#1f5fa8', used: '1 Vorlage · 2 Abteilungen' },
+    { id: 'f3', name: 'Muster Service & Facility AG', kind: 'Partnerfirma', street: 'Am Werkstor 1', city: '12345 Musterstadt', phone: '01234 1111-0', extra: 'Im Auftrag der Musterwerk GmbH & Co. KG', color: '#2e8b4a', used: 'nicht zugeordnet' }
+  ];
+  function tabFirms(body) {
+    body.appendChild(BF.h('p', { class: 'muted', style: 'max-width:860px', text: 'Hinterlege hier die Firmen, die auf deinen Ausweisen stehen: deine Hauptfirma, Unterfirmen und Partnerfirmen. Vorlagen aus der Vorlagengalerie füllen Name, Anschrift und Logo dann automatisch aus.' }));
+    var grid = BF.h('div', { class: 'firm-grid' });
+    FIRMS_DEMO.forEach(function (f) {
+      grid.appendChild(BF.h('div', { class: 'card-panel firm-card' }, [
+        BF.h('div', { class: 'firm-top' }, [
+          BF.h('div', { class: 'firm-logo', style: 'background:' + f.color, text: f.name.split(' ').slice(0, 2).map(function (w) { return w[0]; }).join('') }),
+          BF.h('div', { style: 'flex:1;min-width:0' }, [BF.h('b', { text: f.name }), BF.h('div', {}, [BF.h('span', { class: 'pill', text: f.kind }), f.std ? BF.h('span', { class: 'pill ok', text: '★ Standard', style: 'margin-left:6px' }) : null])])
+        ]),
+        BF.h('div', { class: 'firm-addr', text: f.street + '\n' + f.city + '\nTelefon ' + f.phone + (f.extra ? '\n' + f.extra : '') }),
+        BF.h('small', { class: 'muted', text: 'Verwendet: ' + f.used }),
+        BF.h('div', { class: 'row', style: 'gap:6px;margin-top:10px' }, [
+          BF.h('button', { class: 'btn small', text: 'Bearbeiten' }),
+          f.std ? null : BF.h('button', { class: 'btn small', text: 'Als Standard' }),
+          BF.h('span', { class: 'spacer' }),
+          f.std ? null : BF.h('button', { class: 'icon-btn', text: '🗑', title: 'Löschen' })
+        ])
+      ]));
+    });
+    grid.appendChild(BF.h('button', { class: 'firm-add', text: '＋ Firma hinzufügen' }));
+    body.appendChild(grid);
+    body.appendChild(BF.h('div', { class: 'settings-grid g-2', style: 'margin-top:16px' }, [
+      panel('Welche Firma steht auf dem Ausweis?', [
+        BF.h('ol', { class: 'firm-rule' }, [
+          BF.h('li', {}, [BF.h('b', { text: 'Vorlage' }), document.createTextNode(' – fest eingestellte Firma (z. B. Partnerfirma-Ausweis)')]),
+          BF.h('li', {}, [BF.h('b', { text: 'Mitarbeiter' }), document.createTextNode(' – Firma direkt beim Mitarbeiter gewählt')]),
+          BF.h('li', {}, [BF.h('b', { text: 'Abteilung' }), document.createTextNode(' – Firma der Abteilung (z. B. Lager → Logistik GmbH)')]),
+          BF.h('li', {}, [BF.h('b', { text: 'Standard' }), document.createTextNode(' – sonst die mit ★ markierte Hauptfirma')])
+        ]),
+        BF.h('p', { class: 'muted', text: 'Die erste Stufe, die eine Firma nennt, gewinnt. So druckt dieselbe Vorlage für jede Unterfirma die richtige Anschrift und das richtige Logo.' })
+      ]),
+      panel('Platzhalter für Vorlagen', [
+        BF.h('table', { class: 'firm-ph' }, [
+          ['{Firmenname}', 'Musterwerk Logistik GmbH'], ['{Firmenanschrift}', 'Hafenstraße 5, 12346 Musterhafen (mehrzeilig)'], ['{Firmentelefon}', '01234 9876-0'], ['{Firmenzusatz}', 'z. B. RB-Nr. oder „Im Auftrag der …“'], ['Bildfeld „Firmenlogo“', 'Logo der gewählten Firma']
+        ].map(function (r) { return BF.h('tr', {}, [BF.h('td', {}, [BF.h('code', { text: r[0] })]), BF.h('td', { text: r[1] })]); })),
+        BF.h('p', { class: 'muted', style: 'margin-top:8px', text: 'Die bisherigen Felder {Firma} und {FirmaAdresse} für Dienstleister bleiben wie sie sind.' })
+      ])
+    ]));
   }
 
   /* --- Datenspeicher --- */

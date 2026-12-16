@@ -2,7 +2,7 @@
 (function () {
   var L = {};
   BF.Library = L;
-  var root, st = { cat: '', q: '', checked: {}, tab: 'mine' };
+  var root, st = { cat: '', q: '', checked: {} };
   var thumbs = {};
 
   L.init = function () {
@@ -16,19 +16,9 @@
     return BF.Render.thumb(t, side).then(function (d) { thumbs[key] = d; return d; });
   }
   L.thumb = thumb;
-  L.showTab = function (tab) { st.tab = tab; };
 
   L.render = function () {
     root.innerHTML = '';
-    // Reiter: Meine Vorlagen | Vorlagengalerie
-    var tabs = BF.h('div', { class: 'tabs lib-tabs' });
-    [['mine', 'Meine Vorlagen', BF.state.templates.length], ['gallery', 'Vorlagengalerie', BF.Galerie.all().length]].forEach(function (x) {
-      var b = BF.h('button', { class: st.tab === x[0] ? 'active' : '' }, [document.createTextNode(x[1] + ' '), BF.h('span', { class: 'pill', text: String(x[2]) })]);
-      b.onclick = function () { st.tab = x[0]; L.render(); };
-      tabs.appendChild(b);
-    });
-    root.appendChild(tabs);
-    if (st.tab === 'gallery') { BF.Galerie.render(root); return; }
     var cats = BF.allCategories();
     var all = BF.sortedTemplates();
     var q = BF.normalize(st.q);
@@ -72,9 +62,9 @@
       BF.h('h2', { text: st.cat || 'Alle Vorlagen' }), search,
       BF.h('span', { class: 'spacer' }),
       checkedIds.length ? BF.h('button', { class: 'btn', text: '📦 Paket exportieren (' + checkedIds.length + ')', onclick: function () { exportPackage(checkedIds); } }) : null,
+      BF.h('button', { class: 'btn gal-open', text: '✨ Vorlagengalerie', title: '30 fertige Vorlagen ansehen und übernehmen', onclick: function () { BF.Galerie.open(); } }),
       BF.h('button', { class: 'btn', text: '📦 Alle exportieren', title: 'Alle Vorlagen als ein Paket herunterladen', onclick: function () { exportPackage(list.map(function (t) { return t.id; })); } }),
       BF.h('button', { class: 'btn', text: '📂 Vorlage laden…', onclick: function () { BF.pickFile('.ausweis,.ausweispaket,.json', true).then(L.loadFiles); } }),
-      BF.h('button', { class: 'btn', text: '✨ Aus der Galerie…', onclick: function () { st.tab = 'gallery'; L.render(); } }),
       BF.h('button', { class: 'btn primary', text: '＋ Neue Vorlage', onclick: newTpl })
     ]));
     main.appendChild(BF.h('p', { class: 'muted', style: 'margin-top:-6px', text: 'Vorlagendateien (.ausweis) per Drag & Drop hier ablegen, um sie zu laden. Jede Vorlage lässt sich als einzelne Datei (inkl. Bilder) herunterladen und verschicken.' }));
