@@ -145,13 +145,21 @@
     var no = inp('number');
     no.addEventListener('input', function () { no.value = no.value.toUpperCase(); e.number = no.value.trim(); });
     var dl = BF.h('datalist', { id: 'dl-companies' });
-    BF.contractorCompanies().forEach(function (c) { dl.appendChild(BF.h('option', { value: c })); });
+    // bekannte Dienstleister-Firmen und Partnerfirmen aus Einstellungen → Firmen zur Auswahl
+    var dlNames = BF.contractorCompanies().slice();
+    BF.Companies.all().forEach(function (c) { if ((c.kind === 'Partnerfirma' || c.kind === 'Sonstige') && dlNames.indexOf(c.name) < 0) dlNames.push(c.name); });
+    dlNames.forEach(function (c) { dl.appendChild(BF.h('option', { value: c })); });
     var comp = inp('company'); comp.setAttribute('list', 'dl-companies');
     var street = inp('companyStreet'), city = inp('companyCity'), phone = inp('companyPhone');
     street.placeholder = 'z. B. Musterstraße 1'; city.placeholder = 'z. B. 12345 Musterstadt'; phone.placeholder = 'z. B. 01234 12345-0';
     // bekannte Firma gewählt: Anschrift von einem anderen Dienstleister dieser Firma übernehmen (nur leere Felder)
     function fillFromCompany() {
-      var a = C.companyAddress(e.company, e.id); if (!a) return;
+      var a = C.companyAddress(e.company, e.id);
+      if (!a) {
+        var prof = BF.Companies.all().find(function (c) { return BF.normalize(c.name).trim() === BF.normalize(e.company || '').trim(); });
+        if (prof) a = { companyStreet: prof.street || '', companyCity: prof.city || '', companyPhone: prof.phone || '' };
+      }
+      if (!a) return;
       if (!e.companyStreet) { e.companyStreet = a.companyStreet; street.value = a.companyStreet; }
       if (!e.companyCity) { e.companyCity = a.companyCity; city.value = a.companyCity; }
       if (!e.companyPhone) { e.companyPhone = a.companyPhone; phone.value = a.companyPhone; }
@@ -190,14 +198,15 @@
     setUnlimited(!!e.validUnlimited);
     var untilBox = BF.h('div', {}, [BF.field('Gültig bis *', untilI), BF.h('label', { class: 'chk', style: 'display:flex;margin:-4px 0 8px;font-size:13px' }, [unl, 'unbegrenzt gültig'])]);
 
+    var fnI = inp('firstName');
     var photo = BF.Employees.photoBox(e);
     var form = BF.h('div', { style: 'flex:1' }, [
-      BF.h('div', { class: 'grid2' }, [BF.field('Vorname *', inp('firstName')), BF.field('Nachname *', inp('lastName'))]),
-      BF.h('div', { class: 'grid2' }, [BF.field('Firma *', comp), BF.field('Ausweisnummer *', no, 'Wird automatisch vergeben (DL-0001 …)')]), dl,
+      BF.h('div', { class: 'grid2' }, [BF.field('Firma des Dienstleisters *', comp, 'Für wen arbeitet die Person? Liste zum Auswählen oder neu eintippen.'), BF.field('Ausweisnummer *', no, 'Wird automatisch vergeben (DL-0001 …)')]), dl,
+      BF.h('div', { class: 'grid2' }, [BF.field('Vorname *', fnI), BF.field('Nachname *', inp('lastName'))]),
       BF.h('div', { class: 'grid3' }, [BF.field('Straße und Hausnr. der Firma', street), BF.field('PLZ und Ort', city), BF.field('Telefon der Firma', phone)]),
       BF.h('p', { class: 'muted', style: 'font-size:12px;margin:-6px 0 10px', text: 'Steht auf dem Ausweis unter „Mitarbeiter der Firma:“. Bei einer bekannten Firma wird die Anschrift automatisch übernommen.' }),
       BF.h('div', { class: 'grid2' }, [BF.field('Einsatzbereich / Tätigkeit', inp('area')), BF.field('Ansprechpartner bei uns', inp('contact'))]),
-      BF.Companies.personField(e),
+      BF.Companies.personField(e, true),
       BF.h('div', { class: 'grid3' }, [BF.field('Gültig ab', inp('validFrom', 'date')), untilBox, BF.field('Status', stat)]),
       quick,
       BF.field('Notiz (wird nicht gedruckt)', note),
@@ -206,7 +215,7 @@
     var body = BF.h('div', { class: 'row', style: 'align-items:flex-start;gap:18px' }, [photo.el, form]);
     return BF.dialog({
       title: orig ? 'Dienstleister bearbeiten' : 'Neuer Dienstleister', body: body, wide: true,
-      onOpen: photo.attach, onClose: photo.detach,
+      onOpen: function (b, cl) { photo.attach(b, cl); setTimeout(function () { var f = e.company ? fnI : comp; f.focus(); if (f.select) f.select(); }, 60); }, onClose: photo.detach,
       buttons: [{ label: 'Abbrechen', value: null }].concat(orig ? [] : [{ label: 'Speichern & neu (gleiche Firma)', value: 'new' }]).concat([{ label: 'Speichern & drucken', value: 'print' }, { label: 'Speichern', value: 'save', primary: true }]),
       validate: function () {
         e.firstName = (e.firstName || '').trim(); e.lastName = (e.lastName || '').trim(); e.company = (e.company || '').trim(); e.number = (e.number || '').trim().toUpperCase();

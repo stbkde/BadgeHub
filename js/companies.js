@@ -53,11 +53,13 @@
   };
 
   /* Feld im Personen-Dialog (nur bei mehr als einer Firma sinnvoll) */
-  C.personField = function (e) {
+  C.personField = function (e, contractor) {
     if (C.all().length < 2) return null;
-    var sel = C.select(e.companyId, 'Wie Abteilung bzw. Standardfirma');
+    var sel = C.select(e.companyId, contractor ? 'Standardfirma' : 'Wie Abteilung bzw. Standardfirma');
     sel.onchange = function () { e.companyId = sel.value; };
-    return BF.field('Firma auf dem Ausweis', sel, 'Steht als {Firmenname}/{Firmenanschrift} und mit Logo auf dem Ausweis.');
+    return contractor
+      ? BF.field('Ausweis ausgestellt von (optional)', sel, 'Eure Firma, deren Logo und Anschrift auf dem Ausweis steht ({Firmenname}). Nicht die Firma des Dienstleisters.')
+      : BF.field('Firma auf dem Ausweis', sel, 'Steht als {Firmenname}/{Firmenanschrift} und mit Logo auf dem Ausweis.');
   };
 
   /* ---------- Bearbeiten ---------- */
