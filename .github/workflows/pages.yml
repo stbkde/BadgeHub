@@ -29,6 +29,13 @@ jobs:
           tar --exclude=./.git --exclude=./.gitignore --exclude=./.github --exclude=./website \
               --exclude=./docs --exclude=./README.md --exclude=./_site -cf - . | tar -xf - -C _site/app
           cp docs/app-tour.mp4 _site/docs/
+          # Versionsstempel: offene BadgeHub-Fenster vergleichen damit und bieten „Jetzt aktualisieren“ an.
+          # Dateien mit ?v=<Commit> laden, damit nach dem Aktualisieren nichts Altes aus dem Browser-Cache kommt.
+          ver=$(grep -oP "BF\.VERSION = '\K[^']+" js/about.js)
+          build=${GITHUB_SHA::12}
+          printf "/* Automatisch beim Veröffentlichen erzeugt. */\nwindow.BADGEHUB_BUILD = { version: '%s', build: '%s', date: '%s' };\n" \
+            "$ver" "$build" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > _site/app/version.js
+          sed -i -E "s#(src|href)=\"((js|lib|css)/[^\"?]+|version\.js)\"#\1=\"\2?v=$build\"#g" _site/app/index.html
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -1036,6 +1036,7 @@
       bindShareUi();
       App.show('print');  // BadgeHub startet immer im Druck
       App.checkReminder();
+      BF.Update.init();
       window.addEventListener('beforeunload', function (e) {
         if (BF.Editor.isDirty()) { e.preventDefault(); e.returnValue = ''; }
       });
