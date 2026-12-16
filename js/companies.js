@@ -46,8 +46,13 @@
   function save() { BF.saveSettings(); BF.bus.emit('companies'); }
 
   /* Auswahlfeld für Vorlage, Person, Abteilung. '' = automatisch / nicht festgelegt */
+  /* Anzeigename; bei gleichnamigen Firmen mit Ort, damit man sie unterscheiden kann */
+  C.label = function (c) {
+    var same = C.all().filter(function (x) { return BF.normalize(x.name).trim() === BF.normalize(c.name).trim(); }).length > 1;
+    return c.name + (same ? ', ' + ([c.street, c.city].filter(Boolean).join(', ') || 'ohne Anschrift') : '');
+  };
   C.select = function (value, emptyLabel) {
-    var opts = [{ value: '', label: emptyLabel }].concat(C.all().map(function (c) { return { value: c.id, label: c.name + (c.kind ? ' (' + c.kind + ')' : '') }; }));
+    var opts = [{ value: '', label: emptyLabel }].concat(C.all().map(function (c) { return { value: c.id, label: C.label(c) + (c.kind ? ' (' + c.kind + ')' : '') }; }));
     if (value && !C.byId(value)) value = '';
     return BF.select(opts, value || '');
   };
@@ -100,8 +105,10 @@
       validate: function () {
         c.name = (c.name || '').trim();
         if (!c.name) return 'Bitte den Namen der Firma eingeben.';
-        var dup = C.all().find(function (x) { return x.id !== c.id && BF.normalize(x.name).trim() === BF.normalize(c.name); });
-        if (dup) return 'Eine Firma mit diesem Namen gibt es bereits.';
+        // gleicher Name ist erlaubt (z. B. Standorte), nur nicht mit derselben Anschrift (Stephan 16.12.)
+        var n = function (v) { return BF.normalize(v || '').trim(); };
+        var dup = C.all().find(function (x) { return x.id !== c.id && n(x.name) === n(c.name) && n(x.street) === n(c.street) && n(x.city) === n(c.city); });
+        if (dup) return 'Diese Firma gibt es bereits mit derselben Anschrift. Für einen weiteren Standort bitte eine andere Anschrift eintragen.';
         return null;
       }
     }).then(function (ok) {
@@ -122,7 +129,7 @@
   C.remove = function (id) {
     var c = C.byId(id); if (!c) return Promise.resolve();
     var u = C.usage(id);
-    var msg = 'Firma „' + c.name + '“ löschen?' + (u.total ? ' Sie ist ' + usageText(u) + ' zugeordnet. Dort gilt danach die Standardfirma.' : '');
+    var msg = 'Firma „' + C.label(c) + '“ löschen?' + (u.total ? ' Sie ist ' + usageText(u) + ' zugeordnet. Dort gilt danach die Standardfirma.' : '');
     return BF.confirm('Firma löschen', msg, 'Löschen', true).then(function (ok) {
       if (!ok) return;
       var ops = [];

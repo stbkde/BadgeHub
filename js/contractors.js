@@ -156,7 +156,8 @@
     function fillFromCompany() {
       var a = C.companyAddress(e.company, e.id);
       if (!a) {
-        var prof = BF.Companies.all().find(function (c) { return BF.normalize(c.name).trim() === BF.normalize(e.company || '').trim(); });
+ var profs = BF.Companies.all().filter(function (c) { return BF.normalize(c.name).trim() === BF.normalize(e.company || '').trim(); });
+        var prof = profs.length === 1 ? profs[0] : null; // mehrere Standorte gleichen Namens: Anschrift nicht raten
         if (prof) a = { companyStreet: prof.street || '', companyCity: prof.city || '', companyPhone: prof.phone || '' };
       }
       if (!a) return;
