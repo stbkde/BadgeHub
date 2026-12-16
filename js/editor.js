@@ -723,7 +723,7 @@
         if (/svg/.test(f.type)) return d;
         return BF.downscaleDataURL(d, 1600, /png|gif/.test(f.type) ? 'image/png' : 'image/jpeg', 0.92);
       }).then(function (src) {
-        el.src = src;
+        el.src = src; el.logo = '';
         R.getImg(src);
         commit(); buildProps(); draw();
       });
@@ -958,6 +958,17 @@
   }
 
   function imageProps(P, el) {
+    var logoOn = el.logo === 'company';
+    P.appendChild(chk('Firmenlogo verwenden', logoOn, function (v) { el.logo = v ? 'company' : ''; draw(); commit(); buildProps(); }));
+    if (logoOn) {
+      var co = BF.Companies.resolve(st.tpl, previewEmp());
+      P.appendChild(BF.h('div', { class: 'notice', text: 'Hier erscheint beim Drucken das Logo der zuständigen Firma (Vorlage → Person → Abteilung → Standard). Logos hinterlegst du unter Einstellungen → Firmen.' + (co && co.id !== '_sample' && !co.logo ? ' Für „' + co.name + '“ ist noch kein Logo hinterlegt.' : '') }));
+      if (!BF.Companies.all().length) P.appendChild(BF.h('button', { class: 'btn small', style: 'margin-bottom:10px', text: 'Firma anlegen…', onclick: function () { BF.Companies.edit(null).then(function () { draw(); buildProps(); }); } }));
+      var fit0 = BF.select([{ value: 'contain', label: 'Einpassen (ganzes Bild)' }, { value: 'cover', label: 'Füllen (beschneiden)' }, { value: 'stretch', label: 'Strecken' }], el.fit || 'contain');
+      fit0.onchange = function () { setProp(el, 'fit', fit0.value); };
+      P.appendChild(BF.field('Darstellung', fit0));
+      return;
+    }
     if (el.src) P.appendChild(BF.h('img', { src: el.src, style: 'max-width:100%;max-height:90px;display:block;margin:0 auto 8px;background:var(--panel-2);border-radius:4px' }));
     else P.appendChild(BF.h('div', { class: 'notice warn', text: 'Noch kein Bild. Dieses Feld ist ein Platzhalter – es wird nicht gedruckt, solange es leer ist.' }));
     P.appendChild(BF.h('div', { class: 'row', style: 'margin-bottom:10px' }, [
@@ -1137,6 +1148,12 @@
 
   function buildCardProps(P) {
     var t = st.tpl;
+    function companyField() {
+      var sel = BF.Companies.select(t.companyId, 'Automatisch');
+      sel.onchange = function () { t.companyId = sel.value; draw(); commit(); };
+      var hint = BF.Companies.all().length ? 'Automatisch = Firma der Person, sonst der Abteilung, sonst die Standardfirma. Gilt für {Firmenname}, {Firmenanschrift} usw. und das Firmenlogo.' : 'Noch keine Firma angelegt (Einstellungen → Firmen). Bis dahin zeigt die Vorschau eine Beispielfirma.';
+      return BF.field('Firma auf dem Ausweis', sel, hint);
+    }
     P.appendChild(BF.h('div', { class: 'props-title' }, [BF.h('h3', { text: '🪪 Karte / Vorlage' })]));
     P.appendChild(BF.h('p', { class: 'muted', style: 'font-size:12px', text: 'Kein Element ausgewählt. Klicken Sie auf ein Element, um es zu bearbeiten.' }));
     var name = BF.h('input', { type: 'text', value: t.name });
@@ -1153,6 +1170,7 @@
     var ori = BF.select([{ value: 'landscape', label: 'Querformat (85,6 × 54 mm)' }, { value: 'portrait', label: 'Hochformat (54 × 85,6 mm)' }], t.orientation || 'landscape');
     ori.onchange = function () { t.orientation = ori.value; commit(); fitZoom(); };
     P.appendChild(BF.field('Format', ori));
+    P.appendChild(companyField());
     P.appendChild(BF.h('p', { class: 'muted', style: 'font-size:12px;margin-top:-4px', text: 'Version ' + (t.version || 1) + ' · geändert ' + BF.formatDateTime(t.modified) }));
 
     P.appendChild(BF.h('h4', { text: 'Verwendung' }));

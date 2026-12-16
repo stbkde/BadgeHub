@@ -168,12 +168,15 @@
     var name = BF.h('input', { type: 'text', value: d.name });
     var short = BF.h('input', { type: 'text', value: d.short || '', maxlength: '10' });
     var color = BF.h('input', { type: 'color', value: d.color || '#1f6fb2' });
+    var compSel = BF.Companies.select(d.companyId, 'Standardfirma');
+    compSel.onchange = function () { d.companyId = compSel.value; };
     var pal = BF.h('div', { class: 'row', style: 'gap:4px;flex-wrap:wrap' }, PALETTE.map(function (c) {
       return BF.h('button', { class: 'swatch', style: { background: c, width: '22px', height: '22px', cursor: 'pointer', padding: 0 }, title: c, onclick: function () { color.value = c; } });
     }));
     var body = BF.h('div', {}, [
       BF.h('div', { class: 'grid2' }, [BF.field('Name *', name), BF.field('Kürzel', short, 'Platzhalter {AbteilungKuerzel}')]),
       BF.h('div', { class: 'field' }, [BF.h('span', { text: 'Farbe (für Ausweis-Elemente mit „Abteilungsfarbe“)' }), BF.h('div', { class: 'row' }, [color, pal])]),
+      BF.Companies.all().length > 1 ? BF.field('Firma auf dem Ausweis', compSel, 'Für alle Mitarbeiter dieser Abteilung, sofern bei der Person nichts anderes eingestellt ist.') : null,
       orig && count(d.id) ? BF.h('div', { class: 'notice', text: 'Eine Umbenennung wirkt sofort für alle ' + count(d.id) + ' Mitarbeiter dieser Abteilung.' }) : null
     ]);
     return BF.dialog({

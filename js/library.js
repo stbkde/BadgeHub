@@ -8,6 +8,7 @@
   L.init = function () {
     root = BF.$('#view-library');
     BF.bus.on('templates', function () { if (root.classList.contains('active')) L.render(); });
+    BF.bus.on('companies', function () { thumbs = {}; });
   };
 
   function thumb(t, side) {

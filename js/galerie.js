@@ -1,13 +1,18 @@
-/* BadgeHub – Vorlagengalerie (ENTWURF / Prototyp)
+/* BadgeHub – Vorlagengalerie (Stephan 16.12.)
    Fertige Vorlagen, die mit der App mitgeliefert werden. Sie stehen nur hier im Code, werden nie in der
    Datenbank gespeichert und sind damit unveränderlich. „Übernehmen“ legt eine Kopie in „Meine Vorlagen“ an;
    erst diese Kopie ist bearbeitbar. Herkunft steht in t.gallery = { id, version }. */
 (function () {
   var G = {};
   BF.Galerie = G;
-  var E = function (type, props) { return BF.Defaults.element(type, props); };
-  var ADDR1 = 'Musterwerk GmbH & Co. KG · Beispielweg 12 · 12345 Musterstadt';
-  var ADDR = 'Musterwerk GmbH & Co. KG\nBeispielweg 12\n12345 Musterstadt\nTelefon 01234 5678-0';
+  /* Logo-Bildfelder zeigen das Logo der zuständigen Firma (Einstellungen → Firmen) */
+  var E = function (type, props) {
+    var el = BF.Defaults.element(type, props);
+    if (type === 'image' && el.name === 'Logo') { el.logo = 'company'; el.label = 'Firmenlogo'; }
+    return el;
+  };
+  var ADDR1 = '{Firmenzeile}';
+  var ADDR = '{Firmenblock}';
 
   function base(id, name, cat, desc, portrait) {
     var t = BF.Defaults.newTemplate(name, cat);
@@ -100,7 +105,7 @@
     t.front.elements = [
       E('rect', { name: 'Kopfband', x: 0, y: 0, w: 54, h: 22, fill: o.color }),
       E('text', { name: 'Titel', text: o.title, x: 3, y: 3, w: 48, h: 7, size: o.titleSize || 14, bold: true, color: '#ffffff', align: 'center', valign: 'middle', fit: 'shrink' }),
-      E('text', { name: 'Untertitel', text: o.sub || 'Musterwerk GmbH & Co. KG', x: 3, y: 10, w: 48, h: 3.4, size: 6.5, color: '#ffffff', align: 'center', fit: 'shrink' }),
+      E('text', { name: 'Untertitel', text: o.sub || '{Firmenname}', x: 3, y: 10, w: 48, h: 3.4, size: 6.5, color: '#ffffff', align: 'center', fit: 'shrink' }),
       E('photo', { name: 'Mitarbeiterfoto', x: 13, y: 15, w: 28, h: 28, shape: 'round', borderColor: '#ffffff', borderWidth: 1 }),
       E('text', { name: 'Vorname', text: '{Vorname}', x: 3, y: 46, w: 48, h: 5, size: 11, align: 'center', fit: 'shrink' }),
       E('text', { name: 'Nachname', text: '{Nachname}', x: 3, y: 51, w: 48, h: 6, size: 13, bold: true, align: 'center', fit: 'shrink' }),
@@ -129,7 +134,7 @@
     t.personalized = !!o.personal;
     t.front.elements = [
       E('image', { name: 'Logo', label: 'Logo', x: 7, y: 4, w: 40, h: 10, fit: 'contain' }),
-      E('text', { name: 'Veranstaltung', text: o.sub || 'Musterwerk Hausmesse 2027', x: 3, y: 16, w: 48, h: 4, size: 7.5, align: 'center', color: '#555555', fit: 'shrink' }),
+      E('text', { name: 'Veranstaltung', text: o.sub || '{Firmenname} · Hausmesse', x: 3, y: 16, w: 48, h: 4, size: 7.5, align: 'center', color: '#555555', fit: 'shrink' }),
       E('text', { name: 'Vorname', text: o.personal ? '{Vorname}' : '', x: 3, y: 27, w: 48, h: 7, size: 15, bold: true, align: 'center', fit: 'shrink' }),
       E('text', { name: 'Nachname', text: o.personal ? '{Nachname}' : '', x: 3, y: 34, w: 48, h: 6, size: 12, align: 'center', fit: 'shrink' }),
       E('text', { name: 'Firma', text: o.personal ? '{Firma}' : '', x: 3, y: 41, w: 48, h: 4, size: 8, align: 'center', color: '#555555', fit: 'shrink' }),
@@ -201,8 +206,8 @@
     if (t.orientation === 'portrait') {
       t.back.elements = [
         E('rect', { name: 'Band', x: 0, y: 0, w: 54, h: 4, fill: color }),
-        E('text', { name: 'Hinweis', text: 'Dieser Ausweis ist nicht übertragbar und bleibt Eigentum der Musterwerk GmbH & Co. KG. Bei Verlust bitte sofort melden.', x: 4, y: 9, w: 46, h: 14, size: 6.5, align: 'center', wrap: true }),
-        E('text', { name: 'Adresse', text: 'Musterwerk GmbH & Co. KG\nBeispielweg 12\n12345 Musterstadt', x: 4, y: 25, w: 46, h: 10, size: 6.5, bold: true, align: 'center' }),
+        E('text', { name: 'Hinweis', text: 'Dieser Ausweis ist nicht übertragbar und bleibt Eigentum der {Firmenname}. Bei Verlust bitte sofort melden.', x: 4, y: 9, w: 46, h: 14, size: 6.5, align: 'center', wrap: true }),
+        E('text', { name: 'Adresse', text: '{Firmenname}\n{Firmenanschrift}', x: 4, y: 25, w: 46, h: 10, size: 6.5, bold: true, align: 'center' }),
         E('barcode', { name: 'Barcode', x: 7, y: 42, w: 40, h: 12, fontSize: 6.5 }),
         E('text', { name: 'Gültigkeit', text: 'Gültig bis {GueltigBis}', x: 4, y: 58, w: 46, h: 3.4, size: 7, align: 'center' }),
         E('line', { name: 'Unterschriftslinie', x: 8, y: 75, w: 38, h: 0.2, strokeWidth: 0.2, color: '#555555' }),
@@ -212,7 +217,7 @@
     }
     t.back.elements = [
       E('rect', { name: 'Band', x: 0, y: 0, w: t.orientation === 'portrait' ? 54 : 85.6, h: 4, fill: color }),
-      E('text', { name: 'Hinweis', text: 'Dieser Ausweis ist nicht übertragbar und bleibt Eigentum der\nMusterwerk GmbH & Co. KG. Bei Verlust bitte sofort melden.', x: 5, y: 8, w: 75.6, h: 7, size: 6.5, align: 'center' }),
+      E('text', { name: 'Hinweis', text: 'Dieser Ausweis ist nicht übertragbar und bleibt Eigentum der\n{Firmenname}. Bei Verlust bitte sofort melden.', x: 5, y: 8, w: 75.6, h: 7, size: 6.5, align: 'center' }),
       E('text', { name: 'Adresse', text: ADDR1, x: 5, y: 16, w: 75.6, h: 3, size: 6.5, bold: true, align: 'center', fit: 'shrink' }),
       E('barcode', { name: 'Barcode', x: 22.8, y: 23, w: 40, h: 12, fontSize: 6.5 }),
       E('text', { name: 'Unterschrift', text: 'Unterschrift Inhaber/in', x: 47, y: 48.5, w: 34, h: 2.6, size: 5.5, align: 'center', color: '#555555' }),
@@ -241,9 +246,9 @@
       hochKopf('dl-hoch', 'Dienstleister Hochformat', 'Dienstleister', 'Hochformat mit Firma als Untertitel und Ansprechpartner.', { title: 'DIENSTLEISTER', sub: '{Firma}', color: C.orange, line: 'Ansprechpartner: {Ansprechpartner}' }),
       klassisch('dl-klassisch', 'Fremdfirma mit Anschrift', 'Dienstleister', 'Im Stil des klassischen Ausweises, oben links steht die Anschrift der Fremdfirma.', { title: 'Dienstleister-Ausweis', color: C.orange, addrText: '{FirmaAdresse}', dateText: 'bis {GueltigBis}', line: '{Einsatzbereich}' }),
 
-      grossText('bs-rot', 'Besucher Rot', 'Besucher', 'Großes „BESUCHER“, fortlaufende Nummer mit QR-Code. Nicht personalisiert.', { title: 'BESUCHER', color: C.rot, sub: 'Musterwerk GmbH & Co. KG' }),
+      grossText('bs-rot', 'Besucher Rot', 'Besucher', 'Großes „BESUCHER“, fortlaufende Nummer mit QR-Code. Nicht personalisiert.', { title: 'BESUCHER', color: C.rot, sub: '{Firmenname}' }),
       grossText('bs-gast', 'Gast Grün', 'Besucher', 'Freundlich in Grün für Gäste. Fortlaufende Nummer, nicht personalisiert.', { title: 'GAST', color: C.gruen, titleSize: 40, sub: 'Herzlich willkommen!' }),
-      hochGross('bs-hoch', 'Besucher Hochformat', 'Besucher', 'Hochformat mit Schreibfeld für den Namen und fortlaufender Nummer.', { title: 'BESUCHER', color: C.rot, sub: 'Musterwerk GmbH & Co. KG' }),
+      hochGross('bs-hoch', 'Besucher Hochformat', 'Besucher', 'Hochformat mit Schreibfeld für den Namen und fortlaufender Nummer.', { title: 'BESUCHER', color: C.rot, sub: '{Firmenname}' }),
       grossText('bs-lieferant', 'Lieferant', 'Besucher', 'Für Fahrer und Lieferanten. Hinweis auf den Lieferbereich.', { title: 'LIEFERANT', color: C.grau, sub: 'Nur Wareneingang und Laderampe', note: 'Zutritt nur zum Lieferbereich. Bitte an der Pforte abgeben.' }),
 
       band('az-azubi', 'Auszubildende', 'Ausbildung', 'Für Azubis: Ausbildungsberuf und Ausbildungsjahr in der Zeile darunter.', { title: 'AUSZUBILDENDE/R', color: C.lila, titleSize: 12, l1: '{Funktion}', l3: 'Ausbildung bis {GueltigBis}' }),
@@ -258,14 +263,14 @@
       funktion('si-ersthelfer', 'Ersthelfer', 'Sicherheit & Erste Hilfe', 'Grün mit weißem Kreuz, Ausbildung gültig bis.', { title: 'ERSTHELFER', sub: 'Im Notfall bin ich für dich da.', color: '#1f8f4e', symbol: 'cross' }),
       funktion('si-brandschutz', 'Brandschutzhelfer', 'Sicherheit & Erste Hilfe', 'Rot, für ausgebildete Brandschutzhelfer.', { title: 'BRANDSCHUTZHELFER', sub: 'Brand melden: Notruf 112', color: '#c62828', symbol: 'B' }),
       funktion('si-evakuierung', 'Evakuierungshelfer', 'Sicherheit & Erste Hilfe', 'Grün, für Räumungs- und Evakuierungshelfer.', { title: 'EVAKUIERUNGSHELFER', sub: 'Bei Alarm: Ruhe bewahren, Sammelplatz aufsuchen.', color: '#2e7d32', symbol: 'E' }),
-      funktion('si-sicherheit', 'Sicherheitsdienst', 'Sicherheit & Erste Hilfe', 'Schwarz für Werkschutz und Sicherheitsdienst.', { title: 'SICHERHEITSDIENST', sub: 'Musterwerk GmbH & Co. KG', color: C.schwarz, symbol: 'S', l2: 'Gültig bis {GueltigBis}' }),
+      funktion('si-sicherheit', 'Sicherheitsdienst', 'Sicherheit & Erste Hilfe', 'Schwarz für Werkschutz und Sicherheitsdienst.', { title: 'SICHERHEITSDIENST', sub: '{Firmenname}', color: C.schwarz, symbol: 'S', l2: 'Gültig bis {GueltigBis}' }),
 
       zutritt('zp-zutritt', 'Zutrittskarte', 'Zutritt & Parken', 'Ohne Foto: große Nummer und Barcode, z. B. für Türen und Zeiterfassung.', { title: 'ZUTRITTSKARTE', color: C.grau }),
       park('zp-park', 'Parkausweis', 'Zutritt & Parken', 'Großes „P“, Feld für das Kennzeichen zum Beschriften.', { title: 'PARKAUSWEIS', sub: 'Mitarbeiter-parkplatz', color: C.blau }),
       grossText('zp-ersatz', 'Ersatzausweis', 'Zutritt & Parken', 'Tagesausweis, wenn jemand den eigenen vergessen hat. Fortlaufende Nummer.', { title: 'ERSATZAUSWEIS', titleSize: 24, color: C.gelb, sub: 'Nur heute gültig', note: 'Bitte am Ende des Tages an der Pforte abgeben.' }),
 
       band('vs-mitglied', 'Mitgliedsausweis', 'Verein & Schule', 'Für Vereine: Mitglied seit, Mitgliedsnummer, QR-Code.', { title: 'MITGLIEDSAUSWEIS', color: C.bordeaux, titleSize: 12, l1: 'Mitglied seit {Eintrittsdatum}', l2: '{Funktion}', l3: 'Gültig bis {GueltigBis}' }),
-      hochKopf('vs-schule', 'Schülerausweis', 'Verein & Schule', 'Hochformat mit Klasse (Abteilung) und Schuljahr.', { title: 'SCHÜLERAUSWEIS', titleSize: 12, sub: 'Musterschule Musterstadt', color: C.petrol, line: 'Klasse {Abteilung}' })
+      hochKopf('vs-schule', 'Schülerausweis', 'Verein & Schule', 'Hochformat mit Klasse (Abteilung) und Schuljahr.', { title: 'SCHÜLERAUSWEIS', titleSize: 12, sub: '{Firmenname}', color: C.petrol, line: 'Klasse {Abteilung}' })
     ];
   };
   var cache = null;
@@ -291,7 +296,8 @@
   var st = { cat: '', q: '', fmt: '' };
   var thumbs = {};
   function thumb(t, side) {
-    var k = t.id + side;
+    var co = BF.Companies.standard();
+    var k = t.id + side + '|' + (co ? JSON.stringify(co).length + co.name : '');
     if (thumbs[k]) return Promise.resolve(thumbs[k]);
     return BF.Render.thumb(t, side).then(function (d) { thumbs[k] = d; return d; });
   }
@@ -340,6 +346,12 @@
       BF.h('b', { text: '🔒 Originale bleiben unverändert' }),
       BF.h('span', { text: 'Übernimm eine Vorlage, dann erscheint eine Kopie in deiner Vorlagenübersicht. Nur die Kopie kannst du bearbeiten.' })
     ]));
+    var std = BF.Companies.standard();
+    side.appendChild(BF.h('div', { class: 'gal-info' }, [
+      BF.h('b', { text: '🏢 ' + (std ? std.name : 'Noch keine Firma angelegt') }),
+      BF.h('span', { text: std ? 'Firmenname, Anschrift und Logo kommen aus Einstellungen → Firmen.' : 'Die Vorschau zeigt eine Beispielfirma. Leg deine Firma an, dann erscheinen hier gleich dein Name, deine Anschrift und dein Logo.' }),
+      std ? null : BF.h('button', { class: 'btn small', style: 'margin-top:6px;align-self:flex-start', text: 'Firma anlegen…', onclick: function () { BF.Companies.edit(null).then(function (c) { if (c) { thumbs = {}; G.render(root); } }); } })
+    ]));
     lay.appendChild(side);
 
     var main = BF.h('div');
@@ -385,7 +397,8 @@
         title: 'Vorlage übernommen',
         body: BF.h('div', {}, [
           BF.h('p', {}, [document.createTextNode('„'), BF.h('b', { text: n.name }), document.createTextNode('“ ist jetzt in deinen Vorlagen. Setz dort dein Logo ein und pass Farben und Texte an.')]),
-          BF.h('p', { class: 'muted', text: 'Das Original in der Galerie bleibt unverändert. Du kannst es jederzeit noch einmal übernehmen.' })
+          BF.h('p', { class: 'muted', text: 'Das Original in der Galerie bleibt unverändert. Du kannst es jederzeit noch einmal übernehmen.' }),
+          BF.Companies.all().length ? null : BF.h('div', { class: 'notice warn', text: 'Tipp: Leg unter Einstellungen → Firmen deine Firma mit Anschrift und Logo an. Bis dahin bleiben Firmenname, Anschrift und Logo auf dem Ausweis leer.' })
         ]),
         buttons: [{ label: 'Weiter stöbern', value: null }, { label: 'Jetzt bearbeiten', value: 'edit', primary: true }]
       }).then(function (v) { if (v === 'edit') { closeGallery(); BF.App.show('editor'); BF.Editor.open(n.id); } });

@@ -407,10 +407,12 @@
       if (s === 'back' && !tpl.back.enabled) return;
       (tpl[s].elements || []).forEach(function (el) {
         if (el.type === 'barcode' && !el.hidden) {
-          var v = R.fill(el.value || '{Mitarbeiternummer}', e, el);
+          var v = R.fill(el.value || '{Mitarbeiternummer}', e, el, { tpl: tpl });
           if (!R.barcodeValid(v, el.format)) notes.push(['err', 'Barcode „' + el.name + '“ kann den Wert „' + v + '“ im Format ' + el.format + ' nicht darstellen.']);
         }
-        if (el.type === 'image' && !el.src && !el.hidden) notes.push(['', 'Bildfeld „' + el.name + '“ ist noch leer (z. B. Logo) und bleibt beim Druck frei. Im Editor ein Bild einsetzen.']);
+        if (el.type === 'image' && !el.hidden && !R.imageSrc(el, tpl, e)) notes.push(['', el.logo === 'company'
+          ? 'Für die Firma „' + ((BF.Companies.resolve(tpl, e) || {}).name || '–') + '“ ist kein Logo hinterlegt. Das Bildfeld „' + el.name + '“ bleibt beim Druck frei (Einstellungen → Firmen).'
+          : 'Bildfeld „' + el.name + '“ ist noch leer (z. B. Logo) und bleibt beim Druck frei. Im Editor ein Bild einsetzen.']);
       });
     });
     notes.forEach(function (n) {

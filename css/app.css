@@ -1049,3 +1049,10 @@ html[data-theme=dark] .gal-open { background: #2c2140; border-color: #4a3670; co
 .firm-rule { margin: 0 0 10px; padding-left: 20px; line-height: 1.7; }
 .firm-ph { border-collapse: collapse; width: 100%; font-size: 13px; }
 .firm-ph td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.firm-logo { background: var(--accent); }
+.firm-logo.has-img { background: #fff; border: 1px solid var(--line); padding: 3px; }
+.firm-logo.has-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.firm-logo-edit { border: 1px dashed var(--line); border-radius: 8px; padding: 10px; text-align: center; background: var(--panel-2); min-height: 90px; display: flex; flex-direction: column; justify-content: center; }
+.firm-logo-edit img { max-width: 100%; max-height: 80px; object-fit: contain; margin: 0 auto; }
+html[data-theme=dark] .firm-logo.has-img { background: #fff; }
+html[data-theme=dark] .firm-logo-edit { background: #121b26; }

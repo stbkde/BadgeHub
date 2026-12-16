@@ -183,7 +183,8 @@
       BF.h('div', { class: 'grid2' }, [BF.field('Vorname *', fn), BF.field('Nachname *', ln)]),
       BF.h('div', { class: 'grid2' }, [BF.field('Mitarbeiternummer *', no, 'Buchstaben und Ziffern, eindeutig'), BF.h('div', { class: 'field' }, [BF.h('span', { text: 'Abteilung' }), BF.h('div', { class: 'row' }, [deptSel, newDept])])]),
       BF.h('div', { class: 'grid3' }, [BF.field('Eintrittsdatum', inp('entryDate', 'date')), BF.field('Gültig bis', inp('validUntil', 'date')), BF.field('Status', stat)]),
-      BF.h('div', { class: 'grid2' }, [BF.field('Firma (z. B. Unterfirma)', inp('company')), BF.field('Funktion / Position', inp('role'))]),
+      BF.h('div', { class: 'grid2' }, [BF.field(BF.Companies.all().length > 1 ? 'Firma als Text (Platzhalter {Firma})' : 'Firma (z. B. Unterfirma)', inp('company')), BF.field('Funktion / Position', inp('role'))]),
+      BF.Companies.personField(e),
       credBox,
       BF.field('Notiz (wird nicht gedruckt)', note),
       orig ? BF.h('p', { class: 'muted', style: 'font-size:12px', text: 'Zuletzt geändert: ' + BF.formatDateTime(orig.modified) + (orig.lastPrinted ? ' · zuletzt gedruckt: ' + BF.formatDateTime(orig.lastPrinted) : '') }) : null

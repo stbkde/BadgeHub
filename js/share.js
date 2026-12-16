@@ -21,7 +21,7 @@
 
   var DIRS = { employees: 'mitarbeiter', departments: 'abteilungen', templates: 'vorlagen', printlog: 'druckprotokoll' };
   var STORES = Object.keys(DIRS);
-  var SHARED_KEYS = ['categories', 'defaultTemplateId', 'contractorTemplateId', 'contractorsMigrated', 'dlAddressTpl', 'visitorTpl', 'loginTpl', 'visitorCounters', 'missingPhoto', 'ribbonImages', 'defaultPassword', 'loginCode'];
+  var SHARED_KEYS = ['categories', 'defaultTemplateId', 'contractorTemplateId', 'contractorsMigrated', 'dlAddressTpl', 'visitorTpl', 'loginTpl', 'visitorCounters', 'missingPhoto', 'ribbonImages', 'defaultPassword', 'loginCode', 'companies', 'defaultCompanyId'];
   Share.SHARED_KEYS = SHARED_KEYS;
   var POLL_MS = 10000, FULL_SCAN_MS = 300000, KEEP_BACKUPS = 14;
 

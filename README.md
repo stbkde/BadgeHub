@@ -21,6 +21,8 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendru
 
 - **Vorlagen-Editor** mit Texten, Platzhaltern (`{Vorname}`, `{Abteilung}`, `{GueltigBis}` …), Bildern, Mitarbeiterfoto, Barcode und QR-Code, Vorder- und Rückseite, Raster, Sicherheitsrand, Mehrfachauswahl und Rückgängig
 - **Vorlagenbibliothek** mit Kategorien und Kachelvorschau; einzelne Vorlagen als `.ausweis`-Datei weitergeben
+- **Vorlagengalerie** mit 30 fertigen, schreibgeschützten Vorlagen (Mitarbeiter, Dienstleister, Besucher, Ausbildung, Veranstaltung, Ersthelfer & Co., Parken, Verein & Schule) zum Übernehmen und Anpassen
+- **Mehrere Firmen** (Hauptfirma, Unterfirmen, Partnerfirmen) mit Anschrift und Logo; die richtige Firma kommt je nach Vorlage, Person oder Abteilung automatisch auf den Ausweis
 - **Mitarbeiter, Dienstleister und Abteilungen** verwalten, inklusive Foto (Datei, Webcam, Zwischenablage, Zuschnitt), Gültigkeit und Status
 - **Drucken**: Ausweis wählen, Person suchen, drucken; Stapeldruck, Besucherausweise mit fortlaufender Nummer, Druckprotokoll und Statistik
 - **Druckkalibrierung** mit Kalibrierkarte, mm-Versatz, Skalierung, Wendedruck für einseitige Geräte und Text als Vektorschrift für scharfen Schwarzdruck
@@ -37,6 +39,8 @@ BadgeHub ist eine kleine Windows-Anwendung für den Ausweisdruck auf **Kartendru
 | ![Mitarbeiter](docs/screenshots/05-mitarbeiter.png) | ![Dienstleister](docs/screenshots/06-dienstleister.png) |
 | **Abteilungen mit Handlungsbedarf** | **Vorlagenbibliothek** |
 | ![Abteilungen](docs/screenshots/07-abteilungen.png) | ![Vorlagen](docs/screenshots/08-vorlagen.png) |
+| **Vorlagengalerie** | **Firmen** |
+| ![Vorlagengalerie](docs/screenshots/16-vorlagengalerie.png) | ![Firmen](docs/screenshots/17-firmen.png) |
 | **Vorlagen-Editor** | **Drucker & Kalibrierung** |
 | ![Editor](docs/screenshots/09-editor.png) | ![Kalibrierung](docs/screenshots/04-kalibrierung.png) |
 | **Dunkler Modus** | **Willkommen beim ersten Start** |

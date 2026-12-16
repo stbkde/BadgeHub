@@ -197,6 +197,7 @@
       BF.h('div', { class: 'grid3' }, [BF.field('Straße und Hausnr. der Firma', street), BF.field('PLZ und Ort', city), BF.field('Telefon der Firma', phone)]),
       BF.h('p', { class: 'muted', style: 'font-size:12px;margin:-6px 0 10px', text: 'Steht auf dem Ausweis unter „Mitarbeiter der Firma:“. Bei einer bekannten Firma wird die Anschrift automatisch übernommen.' }),
       BF.h('div', { class: 'grid2' }, [BF.field('Einsatzbereich / Tätigkeit', inp('area')), BF.field('Ansprechpartner bei uns', inp('contact'))]),
+      BF.Companies.personField(e),
       BF.h('div', { class: 'grid3' }, [BF.field('Gültig ab', inp('validFrom', 'date')), untilBox, BF.field('Status', stat)]),
       quick,
       BF.field('Notiz (wird nicht gedruckt)', note),

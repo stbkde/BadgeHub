@@ -294,7 +294,7 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
   <tr><td><b>Logo „BadgeHub“</b></td><td>Führt aus jedem Bereich zurück zur Übersicht aller Ausweise im Bereich Drucken.</td></tr>
   <tr><td><b>Drucken</b></td><td>Ausweis wählen, Person wählen, drucken. Dazu Druckprotokoll, Statistik und Drucker-Einstellungen. <a href="#drucken">Mehr</a></td></tr>
   <tr><td><b>Mitarbeiter · Dienstleister · Abteilungen</b></td><td>Personen und Abteilungen verwalten, mit Foto, Gültigkeit und Status. <a href="#mitarbeiter">Mehr</a></td></tr>
-  <tr><td><b>Vorlagen</b></td><td>Bibliothek aller Ausweisvorlagen, Vorlagen als Datei weitergeben. <a href="#vorlagen">Mehr</a></td></tr>
+  <tr><td><b>Vorlagen</b></td><td>Bibliothek aller Ausweisvorlagen, Vorlagengalerie mit 30 fertigen Vorlagen, Vorlagen als Datei weitergeben. <a href="#vorlagen">Mehr</a></td></tr>
   <tr><td><b>Vorlagen bearbeiten</b></td><td>Der Editor für Vorder- und Rückseite. <a href="#editor">Mehr</a></td></tr>
   <tr><td><b>Made with ♥ in Fulda</b></td><td>Öffnet „Über BadgeHub“ mit Version, Lizenz und Links. <a href="#ueber">Mehr</a></td></tr>
   <tr><td><b>● Datenordner</b></td><td>Erscheint, wenn ein gemeinsamer Datenordner verbunden ist: grün = verbunden, orange = Zugriff erlauben, rot = nicht erreichbar.</td></tr>
@@ -513,6 +513,46 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
   <li>Jede Vorlage hat eine <b>Versionsnummer</b> und ein Änderungsdatum. Die Version steht auch im Druckprotokoll.</li>
 </ul>
 <p>Mitgeliefert werden u. a. „Mitarbeiter-Ausweis“, „Mitarbeiter-Ausweis mit Zugang“, „Dienstleister-Ausweis“, „Dienstleister-Ausweis (Firmenadresse)“, „Besucherausweis“ und ein Hochformat-Ausweis für Unterfirmen. Alle verwenden die erfundene „Musterwerk GmbH“ und lassen sich frei anpassen.</p>
+
+<h3 id="galerie">Vorlagengalerie</h3>
+<figure>
+  <img src="img/anleitung/vorlagengalerie.webp" alt="Vorlagengalerie mit fertigen Vorlagen" loading="lazy" width="1280" height="800">
+  <figcaption><b>Vorlagen → ✨ Vorlagengalerie:</b> 30 fertige Vorlagen zum Übernehmen.</figcaption>
+</figure>
+<p>Der Knopf <b>✨ Vorlagengalerie</b> oben in der Vorlagenübersicht öffnet eine Sammlung von 30 fertigen Ausweisen: Mitarbeiter, Dienstleister, Besucher, Ausbildung, Veranstaltung, Sicherheit &amp; Erste Hilfe (z. B. Ersthelfer, Brandschutzhelfer), Zutritt &amp; Parken sowie Verein &amp; Schule.</p>
+<ul>
+  <li>Links nach <b>Kategorie</b> und <b>Format</b> (Quer/Hoch) filtern, oben suchen. <b>Vorschau</b> zeigt Vorder- und Rückseite groß und welche Felder die Vorlage nutzt.</li>
+  <li><b>Übernehmen</b> legt eine Kopie in deiner Vorlagenübersicht an. Erst diese Kopie erscheint beim Drucken und lässt sich im Editor bearbeiten. Sie trägt das Abzeichen „✨ aus der Galerie“.</li>
+  <li>Die Vorlagen in der Galerie selbst sind <b>schreibgeschützt</b> und bleiben immer unverändert. Du kannst eine Vorlage beliebig oft übernehmen, jede Kopie bekommt eine Nummer im Namen.</li>
+  <li>Bereits übernommene Vorlagen zeigt die Galerie mit „✓ Übernommen“; „Bearbeiten“ öffnet dann direkt deine Kopie.</li>
+  <li>Firmenname, Anschrift und Logo kommen automatisch aus <a href="#firmen">Einstellungen → Firmen</a>. Die Vorschau zeigt schon deine Standardfirma (oder eine Beispielfirma, solange keine angelegt ist).</li>
+</ul>
+<div class="box"><b>Gut zu wissen</b>Die Galerie ist in BadgeHub eingebaut und funktioniert ohne Internet. Sie landet nicht im gemeinsamen Datenordner und nicht in Sicherungen, nur deine übernommenen Kopien.</div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chap" id="firmen">
+<h2>Firmen (Hauptfirma, Unterfirmen, Partner)</h2>
+<figure>
+  <img src="img/anleitung/einstellungen-firmen.webp" alt="Reiter Firmen in Daten und Einstellungen" loading="lazy" width="1280" height="800">
+  <figcaption><b>Zahnrad → Firmen:</b> alle Firmen, die auf deinen Ausweisen stehen.</figcaption>
+</figure>
+<p>Unter <b>Zahnrad → Firmen</b> hinterlegst du einmal Name, Anschrift, Telefon, eine Zusatzzeile (z. B. RB-Nr. oder „Im Auftrag der …“) und das <b>Logo</b> jeder Firma. Gerade in großen Unternehmen gibt es mehrere: die <b>Hauptfirma</b>, <b>Unterfirmen</b> und <b>Partnerfirmen</b>. Lege sie alle an und markiere eine mit <b>★ Als Standard</b>.</p>
+<p>Welche Firma auf einem Ausweis steht, entscheidet BadgeHub in dieser Reihenfolge. Die erste Stufe, die eine Firma nennt, gewinnt:</p>
+<ol>
+  <li><b>Vorlage:</b> im Editor unter „Firma auf dem Ausweis“ fest eingestellt (z. B. für einen Partnerfirma-Ausweis).</li>
+  <li><b>Person:</b> im Mitarbeiter- oder Dienstleister-Formular unter „Firma auf dem Ausweis“ gewählt.</li>
+  <li><b>Abteilung:</b> im Abteilungs-Dialog gewählt, z. B. Lager → Logistik GmbH.</li>
+  <li><b>Standard:</b> sonst die mit ★ markierte Firma.</li>
+</ol>
+<p>Die Auswahl bei Person und Abteilung erscheint, sobald mindestens zwei Firmen angelegt sind. So druckt dieselbe Vorlage für jede Unterfirma automatisch die richtige Anschrift und das richtige Logo.</p>
+<h3 id="firmen-vorlagen">Firmenangaben in eigenen Vorlagen</h3>
+<ul>
+  <li>Platzhalter <code>{Firmenname}</code>, <code>{Firmenanschrift}</code>, <code>{Firmentelefon}</code>, <code>{Firmenzusatz}</code>, <code>{Firmenblock}</code> (Name, Anschrift und Telefon untereinander) und <code>{Firmenzeile}</code> (alles in einer Zeile).</li>
+  <li>Für das Logo ein Bildfeld wählen und rechts <b>„Firmenlogo verwenden“</b> einschalten. Fehlt bei einer Firma das Logo, weist die Druckvorschau darauf hin.</li>
+  <li>Die Dienstleister-Felder <code>{Firma}</code> und <code>{FirmaAdresse}</code> bleiben wie bisher: Sie zeigen die Firma des Dienstleisters selbst.</li>
+</ul>
+<p>Firmen gehören zu den gemeinsamen Einstellungen: Sie liegen im gemeinsamen Datenordner und in jeder Komplettsicherung.</p>
 </section>
 
 <!-- ===================================================================== -->
@@ -567,6 +607,8 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
   <tr><td><code>{Einsatzbereich}</code> <code>{Ansprechpartner}</code></td><td>Nur Dienstleister</td></tr>
   <tr><td><code>{FirmaAdresse}</code></td><td>Firma mit Anschrift und Telefon, mehrzeilig (Dienstleister)</td></tr>
   <tr><td><code>{FirmaAnschrift}</code> <code>{FirmaStrasse}</code> <code>{FirmaOrt}</code> <code>{FirmaTelefon}</code></td><td>Teile der Firmenanschrift</td></tr>
+  <tr><td><code>{Firmenname}</code> <code>{Firmenanschrift}</code> <code>{Firmentelefon}</code> <code>{Firmenzusatz}</code></td><td>Angaben der zuständigen Firma aus <a href="#firmen">Einstellungen → Firmen</a></td></tr>
+  <tr><td><code>{Firmenblock}</code> <code>{Firmenzeile}</code></td><td>Firma mit Anschrift und Telefon untereinander bzw. in einer Zeile</td></tr>
   <tr><td><code>{Besuchernummer}</code></td><td>Fortlaufende Nummer bei Besucherausweisen</td></tr>
   <tr><td><code>{Zugangsdaten}</code> <code>{Login}</code> <code>{Passwort}</code></td><td>Login und Passwort für Barcode oder QR-Code (<a href="#zugang">siehe unten</a>)</td></tr>
 </table>
@@ -669,10 +711,11 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
 <!-- ===================================================================== -->
 <section class="chap" id="einstellungen">
 <h2>Daten &amp; Einstellungen im Überblick</h2>
-<p>Das Zahnrad ⚙ oben rechts öffnet die Einstellungen mit sechs Reitern:</p>
+<p>Das Zahnrad ⚙ oben rechts öffnet die Einstellungen mit sieben Reitern:</p>
 <table>
   <tr><th>Reiter</th><th>Inhalt</th></tr>
   <tr><td><b>Datenspeicher</b></td><td>Gemeinsamen Datenordner verbinden, Status, jetzt abgleichen, trennen. Bestand und belegter Speicher. <a href="#datenordner">Mehr</a></td></tr>
+  <tr><td><b>Firmen</b></td><td>Hauptfirma, Unterfirmen und Partnerfirmen mit Anschrift und Logo. <a href="#firmen">Mehr</a></td></tr>
   <tr><td><b>Sicherung</b></td><td>Sicherung herunterladen, tägliche Sicherungen wiederherstellen. <a href="#sicherungen">Mehr</a></td></tr>
   <tr><td><b>Import &amp; Export</b></td><td>.badgehub-Dateien und CSV. <a href="#export">Mehr</a></td></tr>
   <tr><td><b>Allgemein</b></td><td>Sicherheitsrand im Editor, Export-Erinnerung, Standard-Passwort und Format der Zugangsdaten. <a href="#zugang">Mehr</a></td></tr>
