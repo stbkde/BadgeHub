@@ -1013,3 +1013,46 @@ html[data-theme=dark] .offline-bar { background: #3d2a0c; border-bottom-color: #
 .conflict-table tr.diff td:first-child { font-weight: 600; color: inherit; }
 html[data-theme=dark] .conflict-table tr.diff td { background: #3d2f10; }
 @media (max-width: 1600px) { body.share-offline .made-by { display: none; } }
+
+/* ---------- Vorlagengalerie (Entwurf) ---------- */
+.lib-tabs { margin: 0; padding: 8px 20px 0; }
+.lib-tabs .pill { font-size: 11px; margin-left: 4px; }
+.gal-tile .imgs { position: relative; }
+.gal-tile.taken .imgs::after { content: ''; position: absolute; inset: 0; background: rgba(46,139,74,.06); pointer-events: none; }
+.gal-badge { position: absolute; top: 8px; right: 8px; background: var(--ok, #2e8b4a); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+.gal-desc { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.gal-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.gal-seg button { border: 0; background: transparent; padding: 5px 12px; cursor: pointer; font: inherit; color: var(--muted); }
+.gal-seg button.active { background: var(--accent-l); color: var(--accent-d); font-weight: 600; }
+.gal-info { margin-top: 18px; padding: 10px 12px; border-radius: 8px; background: var(--panel-2, #f4f6f9); font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+.gal-info b { color: var(--text); }
+.gal-detail-imgs { display: flex; gap: 14px; justify-content: center; align-items: center; background: var(--panel-2, #eef1f5); padding: 18px; border-radius: 8px; margin-bottom: 12px; }
+.gal-detail-imgs img { max-height: 260px; max-width: 48%; box-shadow: 0 3px 12px rgba(0,0,0,.2); border-radius: 5px; background: #fff; }
+.pill.gal-src { background: #f1eafb; color: #6a3fa0; }
+html[data-theme=dark] .pill.gal-src { background: #2c2140; color: #c9a8f5; }
+html[data-theme=dark] .gal-info, html[data-theme=dark] .gal-detail-imgs { background: #121b26; }
+.gal-open { border-color: #c9b3ea; background: linear-gradient(180deg, #faf6ff, #f1e8fd); color: #5a2f94; font-weight: 600; }
+.gal-open:hover { background: #ebdffb; }
+html[data-theme=dark] .gal-open { background: #2c2140; border-color: #4a3670; color: #d6bdf8; }
+.modal.gal-modal { width: min(1400px, 96vw); height: 92vh; }
+.modal.gal-modal .modal-body { padding: 0; }
+.gal-layout { padding: 14px 18px; }
+.gal-layout > div:first-child { position: sticky; top: 0; align-self: start; }
+.firm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.firm-card { margin: 0; }
+.firm-top { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.firm-top b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+.firm-logo { width: 44px; height: 44px; border-radius: 10px; color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 16px; flex: none; }
+.firm-addr { white-space: pre-line; font-size: 13px; line-height: 1.4; margin-bottom: 8px; }
+.firm-add { border: 2px dashed var(--line); background: transparent; border-radius: var(--radius); font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 160px; }
+.firm-add:hover { border-color: var(--accent); color: var(--accent-d); }
+.firm-rule { margin: 0 0 10px; padding-left: 20px; line-height: 1.7; }
+.firm-ph { border-collapse: collapse; width: 100%; font-size: 13px; }
+.firm-ph td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.firm-logo { background: var(--accent); }
+.firm-logo.has-img { background: #fff; border: 1px solid var(--line); padding: 3px; }
+.firm-logo.has-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.firm-logo-edit { border: 1px dashed var(--line); border-radius: 8px; padding: 10px; text-align: center; background: var(--panel-2); min-height: 90px; display: flex; flex-direction: column; justify-content: center; }
+.firm-logo-edit img { max-width: 100%; max-height: 80px; object-fit: contain; margin: 0 auto; }
+html[data-theme=dark] .firm-logo.has-img { background: #fff; }
+html[data-theme=dark] .firm-logo-edit { background: #121b26; }

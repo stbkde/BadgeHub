@@ -1,6 +1,6 @@
 /* BadgeHub – Über-Dialog (Klick auf „Made with ♥ in Fulda“) */
 (function () {
-  BF.VERSION = '2.4';
+  BF.VERSION = '2.5';
   BF.VERSION_DATE = 'Dezember 2026';
 
   var MIT = 'MIT License\n\nCopyright (c) 2026 Stephan Beier (stbkde)\n\n' +

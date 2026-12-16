@@ -29,6 +29,12 @@
     { key: 'FirmaOrt', label: 'PLZ und Ort der Firma' },
     { key: 'FirmaTelefon', label: 'Telefon der Firma' },
     { key: 'GueltigAb', label: 'Gültig ab' },
+    { key: 'Firmenname', label: 'Firmenname (Einstellungen → Firmen)' },
+    { key: 'Firmenanschrift', label: 'Anschrift der Firma, zweizeilig (Einstellungen → Firmen)' },
+    { key: 'Firmentelefon', label: 'Telefon der Firma (Einstellungen → Firmen)' },
+    { key: 'Firmenzusatz', label: 'Zusatzzeile der Firma, z. B. RB-Nr. (Einstellungen → Firmen)' },
+    { key: 'Firmenblock', label: 'Firma komplett: Name, Anschrift, Telefon untereinander (Einstellungen → Firmen)' },
+    { key: 'Firmenzeile', label: 'Firma in einer Zeile: Name · Straße · Ort · Telefon (Einstellungen → Firmen)' },
     { key: 'Status', label: 'Status' },
     { key: 'Besuchernummer', label: 'Besuchernummer (fortlaufend, nicht personalisierte Ausweise)' },
     { key: 'Zugangsdaten', label: 'Login und Passwort für Barcode/QR-Code (Format unter Einstellungen → Allgemein)' },
@@ -67,6 +73,15 @@
   /* lesbare Form für Vorschau und Klartextzeile */
   R.visibleKeys = function (s) { return String(s || '').replace(/\t/g, ' ⇥ ').replace(/\r/g, ' ⏎').replace(/\n/g, ' ⏎'); };
 
+  /* Vorlage, die gerade gezeichnet wird (für die Firmenwahl Vorlage → Person → Abteilung → Standard) */
+  var curTpl = null;
+  /* Bildfeld mit „Firmenlogo verwenden“: Logo der zuständigen Firma */
+  R.imageSrc = function (el, tpl, emp) {
+    if (el.logo !== 'company') return el.src || '';
+    var c = BF.Companies.resolve(tpl || curTpl, emp);
+    return (c && c.logo) || '';
+  };
+
   R.placeholderValues = function (emp, el, opts) {
     emp = emp || R.SAMPLE;
     opts = opts || {};
@@ -80,7 +95,11 @@
     var cCity = emp.companyCity || (emp._sample ? '12345 Musterstadt' : '');
     var cPhone = emp.companyPhone || (emp._sample ? '01234 56789-0' : '');
     var anschrift = [cStreet, cCity, cPhone ? 'Telefon ' + cPhone : ''].filter(Boolean).join('\n');
+    var co = BF.Companies.resolve(opts.tpl || curTpl, emp) || {};
     return {
+      Firmenname: co.name || '', Firmenanschrift: BF.Companies.address(co), Firmentelefon: co.phone || '', Firmenzusatz: co.extra || '',
+      Firmenblock: co.name ? BF.Companies.block(co) : '',
+      Firmenzeile: co.name ? BF.Companies.line(co) : '',
       Vorname: emp.firstName || '',
       Nachname: emp.lastName || '',
       Name: ((emp.firstName || '') + ' ' + (emp.lastName || '')).trim(),
@@ -159,7 +178,7 @@
       var side = tpl[s];
       if (!side) return;
       if (side.bgImage) srcs.push(side.bgImage);
-      (side.elements || []).forEach(function (el) { if (el.type === 'image' && el.src) srcs.push(el.src); });
+      (side.elements || []).forEach(function (el) { var src = el.type === 'image' && R.imageSrc(el, tpl, emp); if (src) srcs.push(src); });
     });
     if (emp && emp.photo) srcs.push(emp.photo);
     return Promise.all(srcs.map(function (s) { R.getImg(s); return cache[s].p; }));
@@ -341,11 +360,12 @@
         drawText(ctx, el, w, h, k, emp, opts);
         break;
       case 'image': {
-        var img = R.getImg(el.src);
+        var isrc = R.imageSrc(el, null, emp);
+        var img = isrc ? R.getImg(isrc) : null;
         if (img) {
           if (el.radius) { ctx.save(); roundRectPath(ctx, 0, 0, w, h, el.radius * k); ctx.clip(); drawImageFit(ctx, img, 0, 0, w, h, el.fit || 'contain'); ctx.restore(); }
           else drawImageFit(ctx, img, 0, 0, w, h, el.fit || 'contain');
-        } else if (opts.editor) placeholderBox(ctx, w, h, el.src ? 'Bild wird geladen…' : (el.label || 'Bild') + ' – Bild einfügen', k);
+        } else if (opts.editor) placeholderBox(ctx, w, h, isrc ? 'Bild wird geladen…' : el.logo === 'company' ? 'Firmenlogo – unter Einstellungen → Firmen hinterlegen' : (el.label || 'Bild') + ' – Bild einfügen', k);
         break;
       }
       case 'rect': {
@@ -498,6 +518,7 @@
       if (bi) drawImageFit(ctx, bi, 0, 0, W, H, side.bgFit || 'cover');
     }
     var els = side.elements || [];
+    var prevTpl = curTpl; curTpl = tpl;
     els.forEach(function (el, idx) {
       if (el.hidden) return;
       // Text als Schrift nur, wenn kein späteres (darüberliegendes) Element ihn verdecken kann
@@ -511,6 +532,7 @@
       try { drawElement(ctx, el, k, emp, opts); } catch (e) { console.error('Element', el, e); }
       ctx.restore();
     });
+    curTpl = prevTpl;
     ctx.restore();
   };
 

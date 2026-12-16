@@ -387,7 +387,7 @@
   /* ---------- Ansicht: Daten & Einstellungen ---------- */
   var dataTab = 'store';
   var DATA_TABS = [
-    ['store', '📁 Datenspeicher'], ['backup', '💾 Sicherung'], ['io', '🔄 Import & Export'],
+    ['store', '📁 Datenspeicher'], ['firms', '🏢 Firmen'], ['backup', '💾 Sicherung'], ['io', '🔄 Import & Export'],
     ['general', '⚙ Allgemein'], ['shortcut', '🖥 Verknüpfung'], ['maint', '🧹 Wartung']
   ];
   App.renderData = function (tab) {
@@ -402,7 +402,7 @@
     });
     page.appendChild(tabs);
     var body = BF.h('div', { class: 'settings-body' });
-    ({ store: tabStore, backup: tabBackup, io: tabIO, general: tabGeneral, shortcut: tabShortcut, maint: tabMaint }[dataTab] || tabStore)(body);
+    ({ store: tabStore, firms: tabFirms, backup: tabBackup, io: tabIO, general: tabGeneral, shortcut: tabShortcut, maint: tabMaint }[dataTab] || tabStore)(body);
     page.appendChild(body);
     root.appendChild(page);
   };
@@ -410,6 +410,9 @@
   function panel(title, children, extra) {
     return BF.h('div', Object.assign({ class: 'card-panel' }, extra || {}), [BF.h('h3', { text: title })].concat(children));
   }
+
+  /* --- Firmen (Stephan 16.12.) --- */
+  function tabFirms(body) { BF.Companies.renderTab(body, panel, function () { App.renderData('firms'); }); }
 
   /* --- Datenspeicher --- */
   function tabStore(body) {
