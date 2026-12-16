@@ -2,7 +2,7 @@
 (function () {
   var L = {};
   BF.Library = L;
-  var root, st = { cat: '', q: '', checked: {} };
+  var root, st = { cat: '', q: '', checked: {}, tab: 'mine' };
   var thumbs = {};
 
   L.init = function () {
@@ -16,9 +16,19 @@
     return BF.Render.thumb(t, side).then(function (d) { thumbs[key] = d; return d; });
   }
   L.thumb = thumb;
+  L.showTab = function (tab) { st.tab = tab; };
 
   L.render = function () {
     root.innerHTML = '';
+    // Reiter: Meine Vorlagen | Vorlagengalerie
+    var tabs = BF.h('div', { class: 'tabs lib-tabs' });
+    [['mine', 'Meine Vorlagen', BF.state.templates.length], ['gallery', 'Vorlagengalerie', BF.Galerie.all().length]].forEach(function (x) {
+      var b = BF.h('button', { class: st.tab === x[0] ? 'active' : '' }, [document.createTextNode(x[1] + ' '), BF.h('span', { class: 'pill', text: String(x[2]) })]);
+      b.onclick = function () { st.tab = x[0]; L.render(); };
+      tabs.appendChild(b);
+    });
+    root.appendChild(tabs);
+    if (st.tab === 'gallery') { BF.Galerie.render(root); return; }
     var cats = BF.allCategories();
     var all = BF.sortedTemplates();
     var q = BF.normalize(st.q);
@@ -64,6 +74,7 @@
       checkedIds.length ? BF.h('button', { class: 'btn', text: '📦 Paket exportieren (' + checkedIds.length + ')', onclick: function () { exportPackage(checkedIds); } }) : null,
       BF.h('button', { class: 'btn', text: '📦 Alle exportieren', title: 'Alle Vorlagen als ein Paket herunterladen', onclick: function () { exportPackage(list.map(function (t) { return t.id; })); } }),
       BF.h('button', { class: 'btn', text: '📂 Vorlage laden…', onclick: function () { BF.pickFile('.ausweis,.ausweispaket,.json', true).then(L.loadFiles); } }),
+      BF.h('button', { class: 'btn', text: '✨ Aus der Galerie…', onclick: function () { st.tab = 'gallery'; L.render(); } }),
       BF.h('button', { class: 'btn primary', text: '＋ Neue Vorlage', onclick: newTpl })
     ]));
     main.appendChild(BF.h('p', { class: 'muted', style: 'margin-top:-6px', text: 'Vorlagendateien (.ausweis) per Drag & Drop hier ablegen, um sie zu laden. Jede Vorlage lässt sich als einzelne Datei (inkl. Bilder) herunterladen und verschicken.' }));
@@ -82,6 +93,7 @@
           BF.h('b', { text: t.name }),
           BF.h('small', { text: (t.category || 'Ohne Kategorie') + ' · ' + (t.orientation === 'portrait' ? 'Hochformat' : 'Querformat') + (t.back && t.back.enabled ? ' · beidseitig' : ' · einseitig') }),
           BF.h('small', { text: 'Version ' + (t.version || 1) + ' · geändert ' + BF.formatDateTime(t.modified) }),
+          t.gallery ? BF.h('span', { class: 'pill gal-src', text: '✨ aus der Galerie', title: 'Kopie der Galerie-Vorlage „' + ((BF.Galerie.byId(t.gallery.id) || {}).name || '') + '“', style: 'margin-top:4px;margin-right:4px' }) : null,
           t.personalized === false ? BF.h('span', { class: 'pill', text: 'nicht personalisiert (z. B. Besucher)', style: 'margin-top:4px' }) : null
         ]),
         BF.h('div', { class: 'acts' }, [
