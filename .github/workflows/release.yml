@@ -43,6 +43,9 @@ jobs:
             rm -rf build && mkdir -p build
             git archive --format=tar --prefix=BadgeHub/ HEAD | tar -x -C build
             ( cd build/BadgeHub && rm -rf README.md docs website .github .gitignore .gitattributes )
+            # Versionsstempel: liegt das neue ZIP im Programmordner, bieten offene Fenster „Jetzt aktualisieren“ an
+            printf "/* Automatisch beim Veröffentlichen erzeugt. */\nwindow.BADGEHUB_BUILD = { version: '%s', build: '%s', date: '%s' };\n" \
+              "${tag#v}" "${tag}-${GITHUB_SHA::12}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > build/BadgeHub/version.js
             ( cd build && zip -qr -X BadgeHub.zip BadgeHub )
             flags=""
             if [ "$tag" = "$latest" ]; then flags="--latest"; else flags="--latest=false"; fi

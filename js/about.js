@@ -43,7 +43,7 @@
         BF.h('img', { src: 'img/icon.svg', alt: 'BadgeHub-Icon' }),
         BF.h('div', {}, [
           BF.h('h2', { text: 'BadgeHub' }),
-          BF.h('p', { class: 'muted', text: 'Version ' + BF.VERSION + ' · ' + BF.VERSION_DATE })
+          BF.h('p', { class: 'muted', text: 'Version ' + BF.VERSION + ' · ' + ((BF.Update && BF.Update.stamp()) || BF.VERSION_DATE) })
         ])
       ]),
       BF.h('p', { text: 'BadgeHub gestaltet und druckt Mitarbeiter- und Dienstleisterausweise im Scheckkartenformat (CR80) auf einem Kartendrucker. Vorlagen mit Platzhaltern, Fotos, Barcodes und QR-Codes, Verwaltung von Mitarbeitern, Dienstleistern und Abteilungen, Stapeldruck und Druckprotokoll.' }),
