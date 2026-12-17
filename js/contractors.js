@@ -145,9 +145,9 @@
     var no = inp('number');
     no.addEventListener('input', function () { no.value = no.value.toUpperCase(); e.number = no.value.trim(); });
     var dl = BF.h('datalist', { id: 'dl-companies' });
-    // bekannte Dienstleister-Firmen und Partnerfirmen aus Einstellungen → Firmen zur Auswahl
-    var dlNames = BF.contractorCompanies().slice();
-    BF.Companies.all().forEach(function (c) { if ((c.kind === 'Partnerfirma' || c.kind === 'Sonstige') && dlNames.indexOf(c.name) < 0) dlNames.push(c.name); });
+    // bekannte Dienstleister-Firmen und weitere Firmen aus Einstellungen → Firmen (außer der Standardfirma) zur Auswahl
+    var dlNames = BF.contractorCompanies().slice(), stdFirm = BF.Companies.standard();
+    BF.Companies.all().forEach(function (c) { if ((!stdFirm || c.id !== stdFirm.id) && dlNames.indexOf(c.name) < 0) dlNames.push(c.name); });
     dlNames.forEach(function (c) { dl.appendChild(BF.h('option', { value: c })); });
     var comp = inp('company'); comp.setAttribute('list', 'dl-companies');
     var street = inp('companyStreet'), city = inp('companyCity'), phone = inp('companyPhone');
