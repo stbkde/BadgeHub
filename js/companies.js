@@ -4,10 +4,9 @@
 (function () {
   var C = {};
   BF.Companies = C;
-  C.KINDS = ['Hauptfirma', 'Unterfirma', 'Partnerfirma', 'Sonstige'];
 
   /* Beispielfirma nur für Vorschauen, solange keine Firma angelegt ist */
-  C.SAMPLE = { id: '_sample', name: 'Musterwerk GmbH & Co. KG', kind: 'Hauptfirma', street: 'Beispielweg 12', city: '12345 Musterstadt', phone: '01234 5678-0', extra: 'RB-Nr.: DE/XX/00000-00', logo: '' };
+  C.SAMPLE = { id: '_sample', name: 'Musterwerk GmbH & Co. KG', street: 'Beispielweg 12', city: '12345 Musterstadt', phone: '01234 5678-0', extra: 'RB-Nr.: DE/XX/00000-00', logo: '' };
 
   C.all = function () { return (BF.state.settings.companies || []).slice(); };
   C.byId = function (id) { if (!id) return null; return C.all().find(function (c) { return c.id === id; }) || null; };
@@ -52,7 +51,7 @@
     return c.name + (same ? ', ' + ([c.street, c.city].filter(Boolean).join(', ') || 'ohne Anschrift') : '');
   };
   C.select = function (value, emptyLabel) {
-    var opts = [{ value: '', label: emptyLabel }].concat(C.all().map(function (c) { return { value: c.id, label: C.label(c) + (c.kind ? ' (' + c.kind + ')' : '') }; }));
+    var opts = [{ value: '', label: emptyLabel }].concat(C.all().map(function (c) { return { value: c.id, label: C.label(c) }; }));
     if (value && !C.byId(value)) value = '';
     return BF.select(opts, value || '');
   };
@@ -70,10 +69,9 @@
   /* ---------- Bearbeiten ---------- */
   C.edit = function (id) {
     var orig = C.byId(id);
-    var c = orig ? BF.clone(orig) : { id: BF.uid('firma'), name: '', kind: C.all().length ? 'Unterfirma' : 'Hauptfirma', street: '', city: '', phone: '', extra: '', logo: '' };
+    var c = orig ? BF.clone(orig) : { id: BF.uid('firma'), name: '', street: '', city: '', phone: '', extra: '', logo: '' };
     function inp(k, ph) { var i = BF.h('input', { type: 'text', value: c[k] || '', placeholder: ph || '' }); i.oninput = function () { c[k] = i.value; }; return i; }
-    var kind = BF.select(C.KINDS.map(function (k) { return { value: k, label: k }; }), c.kind || 'Hauptfirma');
-    kind.onchange = function () { c.kind = kind.value; };
+    delete c.kind; // Feld „Art“ entfernt (Stephan 17.12.: irrelevant)
     var logoBox = BF.h('div', { class: 'firm-logo-edit' });
     function drawLogo() {
       logoBox.innerHTML = '';
@@ -93,7 +91,7 @@
       BF.h('div', { style: 'width:190px;flex:none' }, [BF.h('div', { class: 'field' }, [BF.h('span', { text: 'Logo' }), logoBox]),
         BF.h('p', { class: 'muted', style: 'font-size:12px', text: 'Erscheint in Bildfeldern, bei denen „Firmenlogo verwenden“ eingeschaltet ist. Am besten PNG mit transparentem Hintergrund.' })]),
       BF.h('div', { style: 'flex:1' }, [
-        BF.h('div', { class: 'grid2' }, [BF.field('Name der Firma *', inp('name', 'z. B. Musterwerk GmbH & Co. KG')), BF.field('Art', kind)]),
+        BF.field('Name der Firma *', inp('name', 'z. B. Musterwerk GmbH & Co. KG')),
         BF.h('div', { class: 'grid2' }, [BF.field('Straße und Hausnr.', inp('street')), BF.field('PLZ und Ort', inp('city'))]),
         BF.h('div', { class: 'grid2' }, [BF.field('Telefon', inp('phone')), BF.field('Zusatzzeile', inp('extra', 'z. B. RB-Nr. oder „Im Auftrag der …“'))]),
         BF.h('p', { class: 'muted', style: 'font-size:12px', text: 'Platzhalter: {Firmenname}, {Firmenanschrift}, {Firmentelefon}, {Firmenzusatz}, {Firmenblock} (alles untereinander) und {Firmenzeile} (alles in einer Zeile).' })
@@ -154,7 +152,7 @@
       grid.appendChild(BF.h('div', { class: 'card-panel firm-card' }, [
         BF.h('div', { class: 'firm-top' }, [
           f.logo ? BF.h('div', { class: 'firm-logo has-img' }, [BF.h('img', { src: f.logo, alt: '' })]) : BF.h('div', { class: 'firm-logo', text: initials || '?' }),
-          BF.h('div', { style: 'flex:1;min-width:0' }, [BF.h('b', { text: f.name, title: f.name }), BF.h('div', {}, [BF.h('span', { class: 'pill', text: f.kind || 'Firma' }), isStd ? BF.h('span', { class: 'pill ok', text: '★ Standard', style: 'margin-left:6px' }) : null])])
+          BF.h('div', { style: 'flex:1;min-width:0' }, [BF.h('b', { text: f.name, title: f.name }), isStd ? BF.h('div', {}, [BF.h('span', { class: 'pill ok', text: '★ Standard' })]) : null])
         ]),
         BF.h('div', { class: 'firm-addr', text: [f.street, f.city, f.phone ? 'Telefon ' + f.phone : '', f.extra].filter(Boolean).join('\n') || '–' }),
         BF.h('small', { class: 'muted', text: 'Verwendet: ' + usageText(C.usage(f.id), isStd) }),
