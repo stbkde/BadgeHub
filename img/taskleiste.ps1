@@ -11,19 +11,29 @@
 # Wird von BadgeHub.vbs, "BadgeHub (Direktdruck).vbs" und "BadgeHub (ohne VBScript).cmd"
 # unsichtbar mitgestartet. Zum Ausprobieren bei offenem BadgeHub auch per Rechtsklick
 # -> "Mit PowerShell ausfuehren".
+#
+# Protokoll fuer die Fehlersuche: %TEMP%\BadgeHub-Taskleiste.log
 
 param(
   [string]$Ico = (Join-Path $PSScriptRoot 'icon.ico'),
   [int]$Warten = 120
 )
 
-if (-not (Test-Path -LiteralPath $Ico)) { exit 1 }
+$log = Join-Path $env:TEMP 'BadgeHub-Taskleiste.log'
+function Log([string]$text) {
+  try { Add-Content -LiteralPath $log -Value ((Get-Date -Format 'HH:mm:ss.fff') + '  ' + $text) } catch { }
+}
+try { Set-Content -LiteralPath $log -Value ('BadgeHub Taskleisten-Symbol, Start ' + (Get-Date)) } catch { }
+Log ('PowerShell ' + $PSVersionTable.PSVersion + ', Sprachmodus ' + $ExecutionContext.SessionState.LanguageMode + ', ICO ' + $Ico)
+
+if (-not (Test-Path -LiteralPath $Ico)) { Log 'FEHLER: icon.ico nicht gefunden'; exit 1 }
 $Ico = (Resolve-Path -LiteralPath $Ico).ProviderPath
 
 # Nur ein Waechter pro Windows-Sitzung
 $mutex = New-Object System.Threading.Mutex($false, 'Local\BadgeHub-Taskleistensymbol')
-try { if (-not $mutex.WaitOne(0)) { exit 0 } } catch [System.Threading.AbandonedMutexException] { }
+try { if (-not $mutex.WaitOne(0)) { Log 'Laeuft schon, beende mich'; exit 0 } } catch [System.Threading.AbandonedMutexException] { }
 
+try {
 Add-Type -ErrorAction Stop -TypeDefinition @'
 using System;
 using System.Collections.Generic;
@@ -93,13 +103,16 @@ public static class BadgeHubSymbol {
   }
 
   // Setzt das Symbol in allen offenen BadgeHub-Fenstern; Rueckgabe = Anzahl Fenster
+  public static string Bericht = "";
+
   public static int Anwenden(string ico) {
+    StringBuilder b = new StringBuilder();
     List<IntPtr> fenster = new List<IntPtr>();
     EnumWindows(delegate (IntPtr h, IntPtr l) { if (IstBadgeHub(h)) fenster.Add(h); return true; }, IntPtr.Zero);
     foreach (IntPtr h in fenster) {
       IntPtr gross = Bild(ico, Groesse(SM_CXICON, h));
       IntPtr klein = Bild(ico, Groesse(SM_CXSMICON, h));
-      if (gross == IntPtr.Zero) continue;
+      if (gross == IntPtr.Zero) { b.AppendLine("FEHLER: icon.ico nicht ladbar (" + Marshal.GetLastWin32Error() + ")"); continue; }
       IntPtr aktuell;
       SendMessageTimeout(h, WM_GETICON, new IntPtr(ICON_BIG), IntPtr.Zero, SMTO_ABORTIFHUNG, 500, out aktuell);
       if (aktuell == gross) continue;
@@ -107,28 +120,41 @@ public static class BadgeHubSymbol {
       SendMessageTimeout(h, WM_SETICON, new IntPtr(ICON_BIG), gross, SMTO_ABORTIFHUNG, 500, out r);
       if (klein != IntPtr.Zero)
         SendMessageTimeout(h, WM_SETICON, new IntPtr(ICON_SMALL), klein, SMTO_ABORTIFHUNG, 500, out r);
+      IntPtr danach;
+      SendMessageTimeout(h, WM_GETICON, new IntPtr(ICON_BIG), IntPtr.Zero, SMTO_ABORTIFHUNG, 500, out danach);
+      b.AppendLine("Fenster " + h.ToString("X") + ": Symbol gesetzt, gross " + Groesse(SM_CXICON, h) + " px, klein " + Groesse(SM_CXSMICON, h) + " px, " + (danach == gross ? "uebernommen" : "NICHT uebernommen"));
     }
+    Bericht = b.ToString();
     return fenster.Count;
   }
 }
 '@
 
+} catch {
+  Log ('FEHLER beim Vorbereiten: ' + $_.Exception.Message)
+  exit 1
+}
+
 [BadgeHubSymbol]::DpiBewusst()
+Log 'Warte auf das BadgeHub-Fenster ...'
 
 $start = Get-Date
 $gefunden = $false
 $ohneFenster = 0
 while ($true) {
   $n = 0
-  try { $n = [BadgeHubSymbol]::Anwenden($Ico) } catch { }
+  try { $n = [BadgeHubSymbol]::Anwenden($Ico) } catch { Log ('FEHLER: ' + $_.Exception.Message) }
+  if ([BadgeHubSymbol]::Bericht) { Log ([BadgeHubSymbol]::Bericht.TrimEnd()) }
   if ($n -gt 0) {
+    if (-not $gefunden) { Log ('Gefunden: ' + $n + ' BadgeHub-Fenster') }
     $gefunden = $true
     $ohneFenster = 0
   } elseif ($gefunden) {
     # BadgeHub geschlossen: noch kurz warten (Neustart, Fensterwechsel), dann beenden
     $ohneFenster++
-    if ($ohneFenster -ge 30) { break }
+    if ($ohneFenster -ge 30) { Log 'BadgeHub geschlossen, Ende'; break }
   } elseif (((Get-Date) - $start).TotalSeconds -gt $Warten) {
+    Log ('Kein BadgeHub-Fenster gefunden nach ' + $Warten + ' s, Ende')
     break
   }
   Start-Sleep -Milliseconds 500
