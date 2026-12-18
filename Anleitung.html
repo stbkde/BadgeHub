@@ -787,6 +787,9 @@ Für <a href="#direktdruck">Direktdruck</a> ohne Druckdialog hinten <code>--kios
 <details class="faq" id="faq-vbs"><summary>Die .vbs-Dateien werden blockiert.</summary>
 <p>Viele Firmen sperren VBScript. Nimm stattdessen die <a href="#verknuepfung">Desktop-Verknüpfung</a> aus dem Zahnrad-Menü oder <code>BadgeHub (ohne VBScript).cmd</code>.</p></details>
 
+<details class="faq" id="faq-taskleiste"><summary>Das Symbol in der Taskleiste ist unscharf.</summary>
+<p>Im App-Fenster gibt der Browser der Taskleiste nur ein kleines 16-Pixel-Bild, Windows vergrößert es. <b>Online-Version:</b> BadgeHub als App installieren (Zahnrad ⚙ → Verknüpfung → <b>Als App installieren</b>) und danach <code>BadgeHub-Online-Verknuepfung.cmd</code> noch einmal ausführen. Die Verknüpfung öffnet dann die installierte App mit scharfem Symbol. <b>Lokale Version:</b> Eine Datei aus einem Ordner lässt der Browser nicht als App installieren. Die Startdateien starten dafür <code>img\taskleiste.ps1</code> mit, das geht aber nur, wo PowerShell-Skripte erlaubt sind.</p></details>
+
 <details class="faq" id="faq-gedruckt-von"><summary>„Gedruckt von“ ist leer.</summary>
 <p>Der Windows-Anmeldename wird nur übergeben, wenn BadgeHub über die Verknüpfung oder eine Startdatei gestartet wird. Danach merkt sich BadgeHub den letzten Namen.</p></details>
 

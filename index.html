@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="img/icon-klein.svg">
 <link rel="icon" type="image/png" sizes="256x256" href="img/icon-256.png">
+<script>/* Online (https) als App installierbar: eigenes, scharfes Symbol in der Taskleiste. Lokal (file://) geht das nicht. */
+if (/^https?:$/.test(location.protocol)) { (function () { var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); })(); }</script>
 <link rel="stylesheet" href="css/app.css">
 <script>
 /* Hell/Dunkel sofort setzen (kein Aufblitzen): gespeicherte Wahl dieses PCs, sonst Windows-Einstellung */
