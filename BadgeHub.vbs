@@ -35,6 +35,16 @@ If DIREKTDRUCK Then args = args & " --kiosk-printing"
 
 sh.Run """" & browser & """" & args, 1, False
 
+' Scharfes Symbol in der Taskleiste: der Browser liefert dem Fenster nur ein 16-px-Bild,
+' img\taskleiste.ps1 setzt unsichtbar die passende Größe aus img\icon.ico (endet mit BadgeHub)
+Dim symbolSkript
+symbolSkript = fso.BuildPath(ordner, "img\taskleiste.ps1")
+If fso.FileExists(symbolSkript) Then
+  On Error Resume Next
+  sh.Run "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File """ & symbolSkript & """", 0, False
+  On Error GoTo 0
+End If
+
 ' ---------------------------------------------------------------------------
 
 ' Windows-Pfad -> file://-Adresse (C:\A B\index.html -> file:///C:/A%20B/index.html,

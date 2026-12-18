@@ -24,3 +24,5 @@ if not exist "%B%" set "B=%ProgramFiles(x86)%\Google\Chrome\Application\chrome.e
 if not exist "%B%" set "B=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"
 if not exist "%B%" (echo Kein passender Browser gefunden. Bitte Google Chrome installieren. & pause & exit /b 1)
 start "" "%B%" --app="%URL%" --profile-directory=BadgeFlow --no-first-run --no-default-browser-check --window-size=1440,900 %EXTRA%
+rem Scharfes Symbol in der Taskleiste (Browser liefert nur 16 px; endet mit BadgeHub)
+if exist "%~dp0img\taskleiste.ps1" start "" /min powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0img\taskleiste.ps1"
