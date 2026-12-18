@@ -5,6 +5,23 @@
   var current = null;
   App.current = function () { return current; };
 
+  /* ---------- Als App installieren (nur online, https) ----------
+     Im App-Fenster (--app) gibt der Browser der Taskleiste nur das 16-px-Favicon, das wirkt unscharf.
+     Als App installiert bekommt BadgeHub die großen Symbole aus manifest.webmanifest. Lokal (file://) geht das nicht. */
+  App.installPrompt = null;
+  App.onInstallChange = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    App.installPrompt = e;
+    if (App.onInstallChange) App.onInstallChange();
+  });
+  window.addEventListener('appinstalled', function () {
+    App.installPrompt = null;
+    App.justInstalled = true;
+    if (BF.toast) BF.toast('BadgeHub ist als App installiert', 'ok');
+    if (App.onInstallChange) App.onInstallChange();
+  });
+
   var VIEWS = {
     editor: function () { if (!BF.Editor.currentId()) BF.Editor.open(BF.state.settings.defaultTemplateId); else BF.Editor.draw(); },
     print: function () { BF.Print.render(); },
@@ -556,8 +573,49 @@
 
   /* --- Verknüpfung --- */
   function tabShortcut(body) {
-    var c = shortcutCard(); c.style.marginTop = '0';
+    var first = App.appLocation().file ? null : installCard();
+    if (first) { first.style.marginTop = '0'; body.appendChild(first); }
+    var c = shortcutCard(); if (!first) c.style.marginTop = '0';
     body.appendChild(c);
+  }
+
+  /* Online: als App installieren, damit die Taskleiste ein scharfes Symbol zeigt */
+  function installCard() {
+    var card = BF.h('div', { class: 'card-panel', style: 'margin-top:16px' });
+    function fill() {
+      card.innerHTML = '';
+      card.appendChild(BF.h('h3', { text: '⭐ Als App installieren (scharfes Symbol in der Taskleiste)' }));
+      if (App.justInstalled) {
+        card.appendChild(BF.h('div', { class: 'notice', html: '<b>✓ Installiert.</b> BadgeHub hat jetzt ein eigenes Fenster mit scharfem Symbol und einen Eintrag im Startmenü. Damit auch die Desktop-Verknüpfung die App öffnet und den Windows-Anmeldenamen übergibt: das Skript <b>BadgeHub-Online-Verknuepfung.cmd</b> (unten) noch einmal ausführen. Dieses Browserfenster kannst du danach schließen.' }));
+        return;
+      }
+      card.appendChild(BF.h('p', { class: 'muted', text: 'Im normalen App-Fenster gibt der Browser der Taskleiste nur ein kleines 16-Pixel-Bild, Windows vergrößert es unscharf. Als installierte App bekommt BadgeHub ein großes, scharfes Symbol. Daten und Einstellungen bleiben dieselben.' }));
+      if (App.installPrompt) {
+        card.appendChild(BF.h('div', { class: 'row', style: 'margin:4px 0 6px' }, [
+          BF.h('button', { class: 'btn primary', text: '⬇ BadgeHub als App installieren', onclick: function () {
+            var p = App.installPrompt; if (!p) return;
+            p.prompt();
+            (p.userChoice || Promise.resolve({})).then(function (r) { if (r && r.outcome === 'accepted') { App.installPrompt = null; App.justInstalled = true; fill(); } });
+          } })
+        ]));
+        card.appendChild(BF.h('p', { style: 'margin-top:0', html: 'Danach das Skript <b>BadgeHub-Online-Verknuepfung.cmd</b> (unten) noch einmal ausführen. Es erkennt die installierte App, und die Verknüpfung öffnet ab dann die App mit scharfem Symbol.' }));
+        return;
+      }
+      // Im App-Fenster bietet der Browser das Installieren meist nicht an: dafür kurz ein normales Browserfenster öffnen
+      var url = App.appLocation().url + '#installieren';
+      card.appendChild(BF.h('div', { class: 'row', style: 'margin:4px 0 6px' }, [
+        BF.h('a', { class: 'btn primary', style: 'text-decoration:none', href: url, target: '_blank', rel: 'noopener', text: '↗ Im Browserfenster öffnen und dort installieren' })
+      ]));
+      card.appendChild(BF.h('ol', { style: 'margin:6px 0 8px 18px;padding:0;line-height:1.6' }, [
+        BF.h('li', { html: 'Auf den Knopf oben klicken. BadgeHub öffnet sich in einem normalen Browserfenster, direkt hier auf dieser Seite.' }),
+        BF.h('li', { html: 'Dort auf <b>BadgeHub als App installieren</b> klicken. Erscheint der Knopf nicht: rechts in der Adressleiste auf das Symbol <b>App installieren</b> klicken, oder im Browsermenü <b>⋯ → Apps</b> bzw. <b>Streamen, speichern und teilen</b> → <b>BadgeHub installieren</b>.' }),
+        BF.h('li', { html: 'Danach das Skript <b>BadgeHub-Online-Verknuepfung.cmd</b> (unten) noch einmal ausführen, damit die Desktop-Verknüpfung die App öffnet.' })
+      ]));
+      card.appendChild(BF.h('p', { class: 'muted', style: 'font-size:12px', text: 'Ist BadgeHub schon installiert, zeigt der Browser hier keinen Knopf an. Das Installieren kann in manchen Firmen von der IT gesperrt sein.' }));
+    }
+    fill();
+    App.onInstallChange = function () { if (card.isConnected) fill(); };
+    return card;
   }
 
   /* --- Wartung --- */
@@ -1034,7 +1092,8 @@
         if (b) b.click();
       }, true);
       bindShareUi();
-      App.show('print');  // BadgeHub startet immer im Druck
+      if (/(^#|&)installieren\b/.test(location.hash)) { App.renderData('shortcut'); App.show('data'); } // aus „Im Browserfenster öffnen“
+      else App.show('print');  // BadgeHub startet immer im Druck
       App.checkReminder();
       BF.Update.init();
       window.addEventListener('beforeunload', function (e) {
